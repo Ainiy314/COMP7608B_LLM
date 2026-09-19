@@ -2,7 +2,7 @@
 name = "adaptive-data-analysis-agent"
 version = "0.1.0"
 description = "Research agent that studies dynamic tool selection, verification, and adaptive revision for LLM-based data analysis."
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -16,7 +16,7 @@ foreach ($candidate in @("py", "python")) {
     if (Test-CommandExists $candidate) { $pythonCmd = $candidate; break }
 }
 if (-not $pythonCmd) {
-    Write-Error "Python was not found on PATH. Install Python 3.10+ from https://www.python.org/downloads/ and re-run this script."
+    Write-Error "Python was not found on PATH. Install Python 3.12+ (the pinned numpy/scipy require it) from https://www.python.org/downloads/ and re-run this script."
     exit 1
 }
 Write-Host "Using Python: $(& $pythonCmd --version)"
