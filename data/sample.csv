@@ -1,0 +1,13 @@
+city,department,sales,satisfaction
+New York,Electronics,250.5,4.2
+New York,Electronics,310.0,4.5
+New York,Grocery,120.3,3.8
+New York,Grocery,140.7,3.9
+Boston,Electronics,180.2,4.0
+Boston,Electronics,200.1,4.1
+Boston,Grocery,90.5,3.5
+Boston,Grocery,,3.6
+Chicago,Electronics,270.9,4.4
+Chicago,Electronics,265.4,4.3
+Chicago,Grocery,110.0,3.7
+Chicago,Grocery,115.6,

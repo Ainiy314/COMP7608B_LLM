@@ -1,0 +1,15 @@
+# Pinned to the exact versions the project was developed and tested with
+# (Python 3.14.5, Windows). Pinning keeps results reproducible and avoids
+# version drift between teammates: e.g. matplotlib >= 3.9 is required (box
+# plots use `tick_labels`), and pandas 3 changed string-column handling.
+# pip refuses to install a pinned version the local Python does not support.
+pandas==3.0.6
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.1.1
+python-dotenv==1.2.3
+openai==3.15.0
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+httpx==0.28.1

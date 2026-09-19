@@ -1,0 +1,11 @@
+date,product,region,sales,quantity
+2026-01-01,Laptop,North,1200,2
+2026-01-02,Phone,South,800,4
+2026-01-03,Laptop,North,1500,3
+2026-01-04,Tablet,East,600,2
+2026-01-05,Phone,South,1000,5
+2026-01-06,Laptop,West,1800,4
+2026-01-07,Tablet,East,900,3
+2026-01-08,Phone,North,700,3
+2026-01-09,Laptop,West,2100,5
+2026-01-10,Tablet,South,1100,4

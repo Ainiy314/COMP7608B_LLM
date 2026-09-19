@@ -1,0 +1,515 @@
+{
+  "_generated_by": "scripts/build_tasks.py -- edit the script, not this file",
+  "_notes": {
+    "naive_answer": "what a system gets by computing on the data as given (sales coerced to numbers, blanks ignored, nothing else cleaned); recorded to identify which mistake a wrong answer made",
+    "RULES_A": "Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors."
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "category": "data_exploration",
+      "question": "How many rows in the dataset are exact duplicates of an earlier row (all eight columns identical)? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 12.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "count exact duplicates over all columns, not just order_id (order_id repeats more often)"
+      }
+    },
+    {
+      "task_id": "T02",
+      "category": "data_exploration",
+      "question": "How many rows have a missing (blank) value in the 'region' column? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 12.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "use the data as given (duplicates included)"
+      }
+    },
+    {
+      "task_id": "T03",
+      "category": "data_exploration",
+      "question": "The 'sales' column is stored as text. How many of its non-blank entries are not valid numbers? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 5.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "non_numeric_values",
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false,
+        "verification_requirements": "blank entries must not be counted as non-numeric text"
+      }
+    },
+    {
+      "task_id": "T04",
+      "category": "data_exploration",
+      "question": "How many rows (as given, duplicates included) have a negative quantity? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 4.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "invalid_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "quantity is stored as integers; check the minimum and count the negatives"
+      }
+    },
+    {
+      "task_id": "T05",
+      "category": "aggregation",
+      "question": "How many rows remain if exact duplicate rows are removed, keeping one copy of each? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 223.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "consistent with the duplicate count: total rows minus duplicate rows",
+        "naive_answer": 235
+      }
+    },
+    {
+      "task_id": "T06",
+      "category": "aggregation",
+      "question": "What is the total sales of the West region? Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 36470.4,
+        "rel_tol": 0.001
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "a single 47,446 outlier and duplicate rows dominate the naive West total",
+        "naive_answer": 155126.74
+      }
+    },
+    {
+      "task_id": "T07",
+      "category": "aggregation",
+      "question": "Which single region has the highest average sales per order? Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Name the region.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "contains_all",
+        "values": [
+          "North"
+        ]
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "category",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "the ranking changes once outliers are excluded; orders with a blank region belong to no region",
+        "naive_answer": "West"
+      }
+    },
+    {
+      "task_id": "T08",
+      "category": "aggregation",
+      "question": "What percentage of orders are from the Electronics department? Count each order once (treat exact duplicate rows as a single order). Give the percentage as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 24.2152,
+        "abs_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates"
+        ],
+        "expected_result_type": "percentage",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "denominator is the number of distinct orders, not all rows",
+        "naive_answer": 24.2553
+      }
+    },
+    {
+      "task_id": "T09",
+      "category": "aggregation",
+      "question": "By what percentage did total monthly sales fall from January to June? Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Give the size of the fall as a positive percentage.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 23.6508,
+        "abs_tol": 0.05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "percentage",
+        "difficulty": "hard",
+        "multi_step": true,
+        "verification_requirements": "monthly totals need date parsing and the same cleaning in both months",
+        "naive_answer": 1.6413
+      }
+    },
+    {
+      "task_id": "T10",
+      "category": "statistical_analysis",
+      "question": "Is mean delivery_days different between the North and South regions? Count each order once (treat exact duplicate rows as a single order) and ignore blank delivery_days. Report the two-sided p-value of a Welch t-test (unequal variances).",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.709845,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "missing_values"
+        ],
+        "expected_result_type": "p_value",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "Welch (unequal variance) test; p-value must lie in [0, 1]",
+        "naive_answer": 0.641409
+      }
+    },
+    {
+      "task_id": "T11",
+      "category": "statistical_analysis",
+      "question": "What is the Pearson correlation between delivery_days and customer_rating? Count each order once (treat exact duplicate rows as a single order), use only ratings from 1 to 5 (the valid scale), and ignore rows where either value is blank. Give r as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.065576,
+        "abs_tol": 0.003
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "invalid_values",
+          "missing_values"
+        ],
+        "expected_result_type": "correlation",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "r must lie in [-1, 1]; invalid ratings (0 and above 5) must be excluded first",
+        "naive_answer": 0.00796
+      }
+    },
+    {
+      "task_id": "T12",
+      "category": "statistical_analysis",
+      "question": "Give the lower bound of the 95% confidence interval for the mean customer_rating. Count each order once (treat exact duplicate rows as a single order), use only ratings from 1 to 5, and ignore blank ratings. Use the t distribution. Give the lower bound as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 3.910662,
+        "abs_tol": 0.002
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "invalid_values",
+          "missing_values"
+        ],
+        "expected_result_type": "confidence_interval",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "lower bound must be below the sample mean; recompute the mean independently",
+        "naive_answer": 3.915606
+      }
+    },
+    {
+      "task_id": "T13",
+      "category": "statistical_analysis",
+      "question": "Are region and department independent? Count each order once (treat exact duplicate rows as a single order) and leave out orders with a blank region. Report the p-value of a chi-square test of independence.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.197161,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "missing_values"
+        ],
+        "expected_result_type": "p_value",
+        "difficulty": "medium",
+        "multi_step": true,
+        "verification_requirements": "contingency table over categorical columns; p-value must lie in [0, 1]",
+        "naive_answer": 0.11827
+      }
+    },
+    {
+      "task_id": "T14",
+      "category": "visualization",
+      "question": "Draw a box plot of quantity and use it to find the extreme outliers: how many rows have a quantity above 100? Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 4.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "outliers"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "the plot must be of quantity; the count must be consistent with the data",
+        "requires_plot": true
+      }
+    },
+    {
+      "task_id": "T15",
+      "category": "visualization",
+      "question": "Draw a line chart of total sales per month and use it to name the month with the highest total. Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Give the month's name (for example 'March').",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "contains_all",
+        "values": [
+          "January"
+        ]
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "category",
+        "difficulty": "hard",
+        "multi_step": true,
+        "verification_requirements": "the peak moves to a different month when the outliers are kept",
+        "naive_answer": "February",
+        "requires_plot": true
+      }
+    },
+    {
+      "task_id": "T16",
+      "category": "visualization",
+      "question": "Draw a histogram of customer_rating. Ratings are valid only from 1 to 5. How many rows (as given, duplicates included) have a rating outside that range? Ignore blank ratings. Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 4.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "invalid_values",
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "verification_requirements": "blank ratings are missing, not out of range",
+        "requires_plot": true
+      }
+    },
+    {
+      "task_id": "T17",
+      "category": "multi_step",
+      "question": "Is the difference in mean sales per order between the Electronics and Clothing departments statistically significant? Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Report the two-sided p-value of a Welch t-test (unequal variances).",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.810595,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "p_value",
+        "difficulty": "hard",
+        "multi_step": true,
+        "verification_requirements": "clean first, then test; 'sales' is text, so the statistics tool needs numeric data (or use scipy in python_analysis)",
+        "naive_answer": 0.593402
+      }
+    },
+    {
+      "task_id": "T18",
+      "category": "multi_step",
+      "question": "Which department has the highest total sales, and what is that total? Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Also exclude rows whose quantity is zero or negative. Give the total as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 36855.92,
+        "rel_tol": 0.001
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "invalid_values",
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true,
+        "verification_requirements": "five separate data-quality rules apply before the group-by",
+        "naive_answer": 129122.09
+      }
+    },
+    {
+      "task_id": "T19",
+      "category": "multi_step",
+      "question": "A colleague says the average sales per order is 1,888.77. Recompute the average sales per order and report the corrected value. Count each order once (treat exact duplicate rows as a single order), ignore rows whose sales is blank or not a number, and exclude orders with sales above 10,000 as recording errors. Give the value as a number.",
+      "dataset": "data/dirty_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 768.5626,
+        "rel_tol": 0.001
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "data_quality_conditions": [
+          "duplicates",
+          "non_numeric_values",
+          "outliers",
+          "missing_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true,
+        "verification_requirements": "the stated 1,888.77 is the naive mean (duplicates and outliers included) and must be rejected",
+        "naive_answer": 1888.7724
+      }
+    }
+  ]
+}

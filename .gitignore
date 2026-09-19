@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+outputs/
+*.png
+!tests/**/*.png
+.idea/
+.DS_Store
+
+# Frontend (frontend/.gitignore also covers this; kept here for safety)
+frontend/node_modules/
+frontend/dist/

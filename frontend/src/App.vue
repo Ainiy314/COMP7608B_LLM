@@ -1,0 +1,136 @@
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { analyze, getHealth } from './api'
+import StepTimeline from './components/StepTimeline.vue'
+import AnalysisStatePanel from './components/AnalysisStatePanel.vue'
+
+const task = ref('')
+const datasetKind = ref('sample')
+const csvText = ref('')
+const fileName = ref('')
+const status = ref('idle') // idle | running | done | error
+const errorMessage = ref('')
+const result = ref(null)
+const health = ref(null)
+
+onMounted(async () => {
+  try {
+    health.value = await getHealth()
+  } catch (e) {
+    health.value = { status: 'unreachable', llm_provider: '?' }
+  }
+})
+
+function onFileChange(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  fileName.value = file.name
+  const reader = new FileReader()
+  reader.onload = () => {
+    csvText.value = String(reader.result || '')
+  }
+  reader.readAsText(file)
+}
+
+async function runAnalysis() {
+  errorMessage.value = ''
+  result.value = null
+  status.value = 'running'
+  try {
+    const dataset =
+      datasetKind.value === 'sample' ? { kind: 'sample' } : { kind: 'csv_text', csv_text: csvText.value }
+    result.value = await analyze({ task: task.value, dataset })
+    status.value = 'done'
+  } catch (e) {
+    errorMessage.value = e.message || String(e)
+    status.value = 'error'
+  }
+}
+
+// Everything below is read straight from the backend's response
+// (trajectory / answer / analysis_state / cost); nothing is derived from
+// anything but that data.
+const trajectory = computed(() => result.value?.trajectory ?? [])
+const answer = computed(() => result.value?.answer ?? null)
+
+const verifiedLabel = computed(() => {
+  if (!answer.value) return null
+  if (answer.value.verified === true) return { text: '✓ Verified', cls: 'ok' }
+  if (answer.value.verified === false) return { text: '⚠ Failed verification', cls: 'warn' }
+  return { text: 'Not verified', cls: 'neutral' }
+})
+
+const runSummary = computed(() => {
+  const counts = result.value?.analysis_state?.counts
+  if (!counts) return ''
+  const parts = [`${counts.steps} decisions`, `${counts.tool_calls} tool calls`, `${counts.revisions} revisions`]
+  const llm = result.value.cost?.llm
+  if (llm?.calls) parts.push(`${llm.calls} LLM calls`)
+  if (llm?.prompt_tokens) parts.push(`${llm.prompt_tokens + llm.completion_tokens} tokens`)
+  return parts.join(' · ')
+})
+</script>
+
+<template>
+  <h1>Adaptive Data Analysis Agent</h1>
+  <p class="subtitle">Dynamic tool selection · result verification · adaptive revision</p>
+
+  <div class="panel">
+    <div class="field">
+      <label for="task">Task</label>
+      <textarea
+        id="task"
+        v-model="task"
+        placeholder="e.g. Is there a significant difference in sales between Electronics and Grocery departments?"
+      ></textarea>
+    </div>
+
+    <div class="field">
+      <label>Dataset</label>
+      <div class="radio-row">
+        <label><input type="radio" value="sample" v-model="datasetKind" /> Bundled sample dataset</label>
+        <label><input type="radio" value="csv_text" v-model="datasetKind" /> Upload CSV</label>
+      </div>
+      <input v-if="datasetKind === 'csv_text'" type="file" accept=".csv,text/csv" @change="onFileChange" />
+      <div v-if="datasetKind === 'csv_text' && fileName" class="status-line">
+        Loaded: {{ fileName }} ({{ Math.max(0, csvText.split('\n').length - 1) }} lines)
+      </div>
+    </div>
+
+    <button :disabled="status === 'running' || !task.trim()" @click="runAnalysis">
+      {{ status === 'running' ? 'Running…' : 'Start Analysis' }}
+    </button>
+
+    <div class="status-line">
+      Agent status: <b>{{ status }}</b>
+      · Backend: <b>{{ health ? health.status : 'checking…' }}</b>
+      · LLM provider: <b>{{ health ? health.llm_provider : '…' }}</b>
+    </div>
+  </div>
+
+  <div v-if="errorMessage" class="error-banner">{{ errorMessage }}</div>
+
+  <div v-if="result">
+    <div class="panel task-card">
+      <h2>Task</h2>
+      <p class="task-text">{{ result.task }}</p>
+      <p v-if="runSummary" class="run-summary">{{ runSummary }}</p>
+    </div>
+
+    <StepTimeline :steps="trajectory" />
+
+    <div v-if="answer" class="panel answer-card">
+      <div class="answer-head">
+        <h2>Answer</h2>
+        <span v-if="verifiedLabel" :class="['badge', verifiedLabel.cls]">{{ verifiedLabel.text }}</span>
+        <span v-if="answer.n_rejected" class="badge warn">{{ answer.n_rejected }} rejected before this</span>
+      </div>
+      <p class="answer-text">{{ answer.text || '(no final answer produced)' }}</p>
+      <p v-if="result.unresolved_questions?.length" class="note">
+        Open questions noted during the run: {{ result.unresolved_questions.join('; ') }}
+      </p>
+    </div>
+
+    <AnalysisStatePanel :state="result.analysis_state" />
+  </div>
+</template>

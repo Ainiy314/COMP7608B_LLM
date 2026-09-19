@@ -1,0 +1,27 @@
+WORK EFFICIENCY RULES
+
+1. First inspect only the files directly relevant to this task.
+2. Do not reread the entire repository unless necessary.
+3. Do not inspect unrelated tests or modules.
+4. Do not repeatedly restart backend/frontend servers unless the task explicitly requires it.
+5. Do not spend time investigating browser-only issues such as favicon, image loading timing, or dev-server noise unless they block the requested functionality.
+6. Prefer targeted tests over repeatedly running the full test suite during development.
+7. Run the full test suite only once after the implementation is complete.
+8. Do not perform exploratory debugging that is unrelated to the requested feature.
+9. Avoid repeatedly printing or reading large command outputs.
+10. Before making another tool call, ask: "Is this necessary to verify the requested change?"
+11. If a problem is unrelated to the current task and does not block the feature, report it instead of fixing it.
+12. Keep the implementation focused on the requested scope.
+13. At the end, provide a concise summary of:
+   - files changed
+   - tests run
+   - test result
+   - remaining issues
+
+TOKEN / TIME BUDGET
+
+Try to complete this task within approximately:
+- 10–20 minutes
+- 30k–50k tokens
+
+If the task unexpectedly requires substantially more work, stop and explain why before continuing with unrelated investigation.
