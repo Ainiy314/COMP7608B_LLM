@@ -130,7 +130,11 @@ class OpenAICompatibleLLM(LLMInterface):
             ) from exc
 
         base_url = base_url or os.environ.get("LLM_BASE_URL") or None
-        self._client = OpenAI(api_key=api_key, base_url=base_url)
+        self._client = OpenAI(
+            api_key=api_key,
+            base_url=base_url,
+            default_headers={"api-key": api_key},
+        )
 
     def complete(self, system: str, user: str) -> str:
         started = time.perf_counter()
