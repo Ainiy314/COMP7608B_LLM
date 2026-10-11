@@ -4,15 +4,26 @@ conclusion is supported by intermediate results").
 Step-level strategies in ``agent/verifier.py`` check one tool observation;
 these checks look at a *candidate final answer* against everything the
 trajectory has computed. Both are executable, LLM-free procedures.
+
+Three checks (RELIABILITY.md sections 3 and 8):
+
+* ``answer_support``    -- there is an answer and some tool ran successfully;
+* ``answer_provenance`` -- the steps the model names as its source really
+  returned what the answer states, and nothing in their chain stands against it;
+* ``answer_grounding``  -- every number is something a step returned (or a
+  number the task itself states).
+
+Passing them means the answer can be traced to executed steps. It does not
+mean the answer is correct.
 """
 
 from __future__ import annotations
 
-import json
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from agent.numbers import NumberMention, evidence_values, extract_numbers, is_supported
+from agent.provenance import output_values, trace_answer
 from agent.state import VerificationResult
 from tools.base import ToolStatus
 
@@ -33,17 +44,22 @@ class AnswerCheck(ABC):
     name: str
 
     @abstractmethod
-    def check(self, state: "AnalysisState", answer: str) -> VerificationResult: ...
+    def check(self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None) -> VerificationResult:
+        """``source_steps`` is what the model declared as the answer's source
+        (``None`` when it declared nothing). Only the provenance check uses it."""
 
 
 class AnalysisSupportCheck(AnswerCheck):
-    """The answer must rest on at least one successful tool run, and must not
-    be given while the most recent tool step is still an unresolved
-    verification failure."""
+    """There is an answer, and it rests on at least one successful tool run.
+
+    Which steps the answer rests on, and whether a failed or unstable step
+    stands against it, is decided by ``AnswerProvenanceCheck``. (This check
+    used to reject an answer whenever the most recent step had failed, even
+    when the answer did not depend on that step.)"""
 
     name = "answer_support"
 
-    def check(self, state: "AnalysisState", answer: str) -> VerificationResult:
+    def check(self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None) -> VerificationResult:
         if not answer.strip():
             return VerificationResult(passed=False, reason="the final answer is empty", method=self.name)
 
@@ -55,66 +71,90 @@ class AnalysisSupportCheck(AnswerCheck):
                 evidence={"n_observations": len(state.observations)},
             )
 
-        step_verifications = [v for v in state.verifications if v.scope == "step"]
-        last_observation = state.last_observation
-        if (
-            step_verifications
-            and last_observation is not None
-            and not step_verifications[-1].passed
-            and step_verifications[-1].step >= last_observation.step
-        ):
-            return VerificationResult(
-                passed=False,
-                reason=(
-                    f"the latest analysis step ({last_observation.step}) failed verification "
-                    f"({step_verifications[-1].reason}) and was not redone"
-                ),
-                method=self.name,
-                evidence={"failed_step": last_observation.step},
-            )
-        return VerificationResult(passed=True, reason="answer is backed by verified tool output", method=self.name)
+        return VerificationResult(passed=True, reason="answer follows at least one successful tool run", method=self.name)
+
+
+class AnswerProvenanceCheck(AnswerCheck):
+    """The answer's source: the steps the model declares must exist, must have
+    returned what the answer states, and their chain must be free of
+    unresolved problems (``agent/provenance.py``).
+
+    * declared step missing or errored, a number returned only by a step that
+      was not declared (source conflict), or a failure in the chain -> failure;
+    * an unstable step in the chain -> unstable;
+    * nothing declared, or nothing in the answer can be tied to the declared
+      steps' output -> unable to check ("source undetermined"): the answer is
+      neither rejected nor reported as a pass;
+    * otherwise pass (or pass with a disclosed sensitivity from the chain).
+
+    A failure outside the chain does not count against the answer. The whole
+    record -- declared, verified and inferred steps kept apart -- is returned
+    in ``evidence["provenance"]``."""
+
+    name = "answer_provenance"
+
+    def check(self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None) -> VerificationResult:
+        record = trace_answer(state, answer, source_steps, _is_exempt)
+        outcome = record["outcome"]
+        if record["reasons"]:
+            reason = "; ".join(record["reasons"])
+        else:
+            reason = f"the declared source step(s) {record['verified_source_steps']} returned what the answer states"
+            if record["disclosed_steps"]:
+                reason += f"; step(s) {record['disclosed_steps']} rest on a stated data-handling choice"
+        return VerificationResult(
+            passed=False, reason=reason, method=self.name, evidence={"provenance": record}, outcome=outcome
+        )
 
 
 class NumericGroundingCheck(AnswerCheck):
-    """Every non-trivial number the answer states must appear in the task or
-    in some tool input/output (up to the rounding the answer uses).
+    """Every non-trivial number the answer states must be something a
+    successful step **returned** (up to the rounding the answer uses), or a
+    number the task itself states.
 
-    A number that appears nowhere was not computed by a tool -- it was
-    recalled or mentally derived by the LLM, which is exactly the error mode
-    this check exists to catch. ``confidence`` is the fraction of checked
-    numbers that were grounded.
+    What was sent to a tool -- the code, the query -- is not a result: a
+    number that only occurs there was typed by the model, not computed. A
+    number repeated from the task is allowed and is reported separately
+    (``task_numbers``); it is not a computed result either. Which step a
+    number belongs to is the provenance check's question, not this one's.
+    ``confidence`` is the fraction of checked numbers that were grounded.
     """
 
     name = "answer_grounding"
 
-    def check(self, state: "AnalysisState", answer: str) -> VerificationResult:
-        sources = [state.task]
+    def check(self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None) -> VerificationResult:
+        returned: list[float] = []
         for obs in state.observations:
             if obs.status is ToolStatus.SUCCESS:
-                sources.append(json.dumps(obs.tool_input, default=str))
-                sources.append(obs.summary)
-                sources.append(json.dumps(obs.data, default=str))
-        evidence = evidence_values(sources)
+                returned.extend(output_values(obs))
+        task_values = evidence_values([state.task])
 
         checked = [m for m in extract_numbers(answer) if not _is_exempt(m)]
         if not checked:
             return VerificationResult(passed=True, reason="answer states no numbers that need a source", method=self.name)
 
-        unsupported = [m.text for m in checked if not is_supported(m, evidence)]
+        computed = [m for m in checked if is_supported(m, returned)]
+        from_task = [m.text for m in checked if m not in computed and is_supported(m, task_values)]
+        unsupported = [m.text for m in checked if m not in computed and m.text not in from_task]
         confidence = 1.0 - len(unsupported) / len(checked)
+        evidence = {"n_checked": len(checked), "n_computed": len(computed), "task_numbers": from_task}
         if unsupported:
             return VerificationResult(
                 passed=False,
-                reason=f"answer states numbers not found in any tool output: {unsupported}",
+                reason=(
+                    f"answer states numbers that no step returned: {unsupported} "
+                    "(a number in code, in a query or recalled from memory is not a computed result)"
+                ),
                 method=self.name,
-                evidence={"unsupported_numbers": unsupported, "n_checked": len(checked)},
+                evidence={**evidence, "unsupported_numbers": unsupported},
                 confidence=confidence,
             )
+        quoted = f"; {len(from_task)} repeated from the task" if from_task else ""
         return VerificationResult(
             passed=True,
-            reason=f"all {len(checked)} stated numbers are found in tool outputs",
+            reason=f"{len(computed)} of {len(checked)} stated numbers were returned by a step{quoted}",
             method=self.name,
-            evidence={"n_checked": len(checked)},
+            evidence=evidence,
             confidence=confidence,
         )
 

@@ -34,6 +34,43 @@ def test_selector_rejects_unknown_tool_and_falls_back(sample_state: AnalysisStat
     assert "guardrail fallback" in decision.reason
 
 
+def test_selector_accepts_sql_analysis_like_any_registered_tool(sample_state: AnalysisState):
+    call = {"action": "call_tool", "tool": "sql_analysis", "arguments": {"query": "SELECT COUNT(*) FROM data"}, "reason": "count"}
+    selector, _ = _selector([json.dumps(call)])
+    decision = selector.select(sample_state)
+    assert (decision.selected_tool, decision.arguments) == ("sql_analysis", {"query": "SELECT COUNT(*) FROM data"})
+
+    missing_query = {"action": "call_tool", "tool": "sql_analysis", "arguments": {}, "reason": "count"}
+    selector, _ = _selector([json.dumps(missing_query)] * 2)
+    assert "guardrail fallback" in selector.select(sample_state).reason
+
+
+def _record(state: AnalysisState, code: str, outcome: str) -> None:
+    from agent.executor import ToolExecutor
+
+    state.next_step()
+    ToolExecutor(ToolRegistry()).execute(state, "python_analysis", {"code": code})
+    state.record_verification(passed=False, reason="r", method="m", outcome=outcome)
+
+
+def test_a_call_that_failed_its_check_may_not_be_repeated_unchanged(sample_state: AnalysisState):
+    _record(sample_state, "result = None", "failure")
+    repeat = {"action": "call_tool", "tool": "python_analysis", "arguments": {"code": "result = None"}, "reason": "again"}
+    selector, _ = _selector([json.dumps(repeat)] * 2)
+    assert "guardrail fallback" in selector.select(sample_state).reason
+
+
+def test_an_unstable_or_unchecked_call_is_not_treated_as_a_failed_one(sample_state: AnalysisState):
+    # Only a failure blocks an identical call: e.g. repeating an unstable call with
+    # keep_duplicates is a different call, and nothing forbids the same one either.
+    for outcome in ("unstable", "unable_to_check"):
+        state = AnalysisState(task="t", dataframe=sample_state.dataframe)
+        _record(state, "result = 1", outcome)
+        repeat = {"action": "call_tool", "tool": "python_analysis", "arguments": {"code": "result = 1"}, "reason": "again"}
+        selector, _ = _selector([json.dumps(repeat)])
+        assert selector.select(state).selected_tool == "python_analysis"
+
+
 def test_selector_rejects_call_tool_missing_required_arguments(sample_state: AnalysisState):
     selector, _ = _selector(
         [json.dumps({"action": "call_tool", "tool": "python_analysis", "arguments": {}, "reason": "..."})] * 2

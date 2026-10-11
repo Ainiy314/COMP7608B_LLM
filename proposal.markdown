@@ -1,36 +1,48 @@
+
+
+% ============================================================
+\section{Group Members}
+% ============================================================
+
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Name} & \textbf{Student ID} & \textbf{Email} \\
+\midrule
+Ruixin Gu   & 3036807210 & u3680721@connect.hku.hk \\
+Zihan Miao  & 3036864270   & u3686427@connect.hku.hk \\
+Jinyan Shen & 3036863305 & u3686330@connect.hku.hk \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
 \section{Project Objective}
 % ============================================================
 
-Our project aims to develop an \textbf{Adaptive Data Analysis Agent}
-that can dynamically select appropriate tools according to the
-requirements of a data analysis task, execute multi-step analysis
-procedures, and verify the correctness and reliability of the generated
-results.
+Our project aims to develop an end-to-end \textbf{Adaptive Data Analysis Agent} that enables analysts to obtain reliable answers to natural-language queries over tabular data through dynamic tool selection, multi-step execution, and result verification.
 
-Specifically, the proposed system will investigate whether an agent can
-improve its data analysis performance by combining \textbf{dynamic tool
-selection}, \textbf{self-observation}, and \textbf{result verification}.
-Rather than following a fixed tool-use workflow, the agent will determine
-which tool should be used at each stage based on the current task state
-and observations obtained from previous tool executions.
+Specifically, the proposed system investigates whether an agent can improve data analysis performance by combining dynamic tool selection, intermediate-state observation, and result verification. Unlike fixed tool-use workflows, the agent adapts tool choices based on the current task state and observations from previous executions.
 
 The project has four main objectives:
 
 \begin{itemize}
+\setlength{\itemsep}{0pt}
 \item dynamically select appropriate tools for different data
 analysis tasks;
 \item execute multi-step data analysis workflows using external
 tools;
-\item monitor and evaluate intermediate analysis results;
+\item observe and verify intermediate analysis results;
 \item detect and correct erroneous results through explicit
 verification and adaptive revision.
 \end{itemize}
 
-The final goal is to determine whether adaptive tool selection and result
-verification can improve the \textbf{accuracy, robustness, and
-efficiency} of LLM-based data analysis agents compared with simpler
-tool-use strategies.
-
+The final goal is to determine whether adaptive tool selection and
+result verification improve the \textbf{accuracy, robustness, and
+cost-effectiveness} of LLM-based data analysis agents, where
+cost-effectiveness is evaluated using tool calls, latency, and token usage.
 
 % ============================================================
 \section{Motivation and Challenges}
@@ -41,19 +53,10 @@ tool-use strategies.
 
 Research and data analysis agents plan investigations, execute
 multi-step analysis, and verify results before producing a final report
-\cite{llmbook2026agents}. Data analysis requires diverse operations such
-as preprocessing, numerical computation, statistical analysis, and
-visualization, and different operations are best served by different
-tools. Effective analysis therefore requires not only correct code or
-queries, but also deciding \emph{which} tool to use at \emph{each} stage.
+\cite{llmbook2026agents}. Such tasks involve preprocessing, computation, statistics, and visualization, where different stages require different operations. Therefore, effective analysis requires \textit{selecting appropriate tools} rather than only generating correct code or queries.
 
-LLM-based agents can call external tools and perform multi-step tasks,
-but many still rely on predefined workflows or simple tool-selection
-rules, which fail when tasks are ambiguous, when intermediate results
-are unexpected, or when the chosen tool is inappropriate. This is
-especially visible in data analysis: recent benchmarks show that even
-the strongest data science agents solve only about one third of
-realistic tasks \cite{dsbench2025}.
+
+LLM-based agents can perform multi-step tool use, but fixed workflows may fail when requirements change or intermediate results are unexpected. DSBench shows that current data science agents still struggle with realistic tasks, with the best-performing agent solving only 34.12\% of tasks \cite{dsbench2025}.
 
 A second issue is \emph{result reliability}. An LLM agent may produce a
 plausible analysis containing numerical or logical errors, and these
@@ -75,29 +78,48 @@ efficiency of LLM-based data analysis agents.
 \subsection{Challenges}
 
 
-\paragraph{Dynamic tool selection.}
-The agent must decide which tool to use at each step, and the best
-choice may change as the analysis progresses. A tool that is useful
-early on may become unnecessary, or even misleading, once the data has
-been cleaned or the question has shifted.
+% \paragraph{Dynamic tool selection.}
+% The agent must decide which tool to use at each step, and the best
+% choice may change as the analysis progresses. A tool that is useful
+% early on may become unnecessary, or even misleading, once the data has
+% been cleaned or the question has shifted.
 
-\paragraph{Error propagation.}
-Data analysis is sequential, and an error in an early step can quietly
-propagate to the final answer. This makes it important to detect and
-correct mistakes before they affect later results, rather than only
-checking the final output.
+% \paragraph{Error propagation.}
+% Data analysis is sequential, and an error in an early step can quietly
+% propagate to the final answer. This makes it important to detect and
+% correct mistakes before they affect later results, rather than only
+% checking the final output.
 
-\paragraph{Result verification.}
-Verification is not straightforward. The agent needs to check whether an
-intermediate or final result is correct, often without access to a
-ground-truth answer, by recomputing values, checking consistency across
-steps, or comparing alternative analysis paths.
+% \paragraph{Result verification.}
+% Verification is challenging because the agent may not have access to a
+% ground-truth answer. It therefore relies on independently checkable
+% signals, such as recomputation, consistency checks, execution status, and
+% agreement between alternative analysis methods.
 
-\paragraph{Adaptation after failure.}
-When verification fails, the agent must decide how to recover: whether
-to retry the same tool with different parameters, switch to another
-tool, or revise an earlier plan. Poor recovery strategies can waste
-steps or lead to repeated failures.e analysis process, such as reducing errors or unnecessary tool calls.
+% \paragraph{Adaptation after failure.}
+% When verification fails, the agent must decide how to recover: whether
+% to retry the same tool with different parameters, switch to another
+% tool, or revise an earlier plan. Poor recovery strategies can waste
+% steps or lead to repeated failures.
+
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \textbf{Dynamic tool selection:}
+The agent must select appropriate tools at each step, as the optimal
+choice may change with the analysis state.
+
+    \item \textbf{Error propagation:}
+    Sequential analysis may cause early errors to propagate to final
+    results, requiring timely detection and correction.
+
+    \item \textbf{Result verification:}
+    Without ground truth, verification relies on independent checks,
+    such as recomputation, consistency validation, and alternative methods.
+
+    \item \textbf{Adaptation after failure:}
+    The agent must recover from failed verification by retrying tools,
+    changing strategies, or revising previous steps.
+\end{enumerate}
 
 
 % ============================================================
@@ -109,11 +131,11 @@ steps or lead to repeated failures.e analysis process, such as reducing errors o
 
 \subsection{Task Understanding}
 
-Given a data analysis query, the agent first identifies the task requirements, available data, expected output, and potentially necessary analysis operations. The agent maintains an evolving analysis state containing relevant information from the task and previous tool executions. This state is updated as the analysis progresses and is used to guide subsequent tool-selection decisions.
+Given a data analysis query, the agent identifies task requirements, available data, expected outputs, and potential operations. It maintains an evolving analysis state from task information and previous executions to guide subsequent tool-selection decisions.
 
 \subsection{Dynamic Tool Selection}
 
-The agent maintains a set of available data-analysis tools, including tools for data inspection, numerical computation, statistical analysis, and visualization. At each decision step, the agent identifies candidate tools that may be suitable for the current subtask and selects one based on the current analysis state.
+The agent maintains a set of available data-analysis tools, including data inspection, Python-based computation, SQL querying, statistical analysis, and visualization tools. At each decision step, the agent identifies candidate tools that may be suitable for the current subtask and selects one based on the current analysis state.
 
 The selection considers several factors, including \textbf{task relevance, expected reliability, estimated execution cost, previous failures, and compatibility with the current analysis state}. Therefore, the agent does not simply follow a predefined tool sequence or select all tools at the beginning of the task. Instead, the selected tool can change as new observations become available.
 
@@ -127,9 +149,10 @@ The agent can therefore continue the analysis, perform additional operations, or
 
 \subsection{Result Verification}
 
-A dedicated verification process is introduced to evaluate intermediate and final results. Depending on the task, verification may include:
+A dedicated verification process is introduced to evaluate intermediate and final results. The agent selects appropriate verification checks based on the task and available evidence.Verification may include:
 
 \begin{itemize}
+\setlength{\itemsep}{0pt}
 \item recomputing numerical results using an independent procedure;
 \item checking consistency between intermediate and final results;
 \item validating results against known constraints or properties;
@@ -184,10 +207,17 @@ draw=black!70
 
 % Verification branches
 \draw[arrow]
-(verify) -- node[left,font=\scriptsize] {FAIL} (revision);
+(verify) -- node[left,font=\scriptsize] {Unreliable} (revision);
 
 \draw[arrow]
-(verify) -- node[right,font=\scriptsize] {PASS} (final);
+(verify) -- node[right,font=\scriptsize] {Reliable: done} (final);
+
+% A reliable intermediate result: continue with the next step
+\draw[arrow]
+(verify.north)
+to[bend right=12]
+node[above,font=\scriptsize] {Reliable: next step}
+(select.north);
 
 % Revision loop
 \draw[arrow]
@@ -200,7 +230,7 @@ to[bend left=25]
 
 
 
-The resulting workflow forms a closed loop in which tool selection and subsequent actions are continuously adapted according to observations and verification results.
+The resulting workflow forms a closed loop in which tool selection and subsequent actions are continuously adapted according to observations and verification results.To avoid repeated failures or unbounded tool use, the agent will impose a maximum number of revision attempts before terminating the analysis.
 
 
 % ============================================================
@@ -210,38 +240,59 @@ The resulting workflow forms a closed loop in which tool selection and subsequen
 \subsection{Experimental Dataset}
 
 Following the task-level evaluation paradigm of DSBench
-\cite{dsbench2025}, we will evaluate the agent on a collection of
-verifiable data-analysis tasks covering data exploration, aggregation,
-statistical analysis, visualization, and multi-step reasoning.
+\cite{dsbench2025}, we evaluate the agent on \textbf{40} verifiable
+data-analysis tasks covering data exploration, aggregation, statistical
+analysis, visualization, and multi-step reasoning.
 
-We will use a subset of existing benchmark tasks together with
-self-constructed tasks based on public tabular datasets. The
-self-constructed tasks will include controlled issues such as missing
-values, duplicates, outliers, and incorrect intermediate assumptions.
-These controlled settings allow us to evaluate not only final-answer
-correctness, but also the agent's ability to detect and recover from
-intermediate errors.
+\paragraph{Task composition.}
+Tasks come from two sources. About 10 tasks are adapted from DSBench to preserve realistic task structures, while the remaining 30 tasks are manually constructed from public tabular datasets to better fit our evaluation setting. The category distribution
+is shown in Table~\ref{tab:tasks}.
 
-Tasks will be selected to ensure objectively verifiable results and
-diverse tool-use requirements. In particular, the task set will include
-tasks that can be solved using different combinations of data
-inspection, numerical computation, statistical analysis, and
-visualization tools. This allows us to evaluate whether the agent can
-select appropriate tools according to the current analysis state rather
-than following a fixed tool sequence.
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Category} & \textbf{Count} & \textbf{Injected issues} \\
+\midrule
+Data exploration & 8 & 3 \\
+Aggregation & 8 & 2 \\
+Trend and root-cause analysis & 8 & 3 \\
+Statistical analysis & 8 & 2 \\
+Data quality and error recovery & 8 & 8 \\
+\midrule
+\textbf{Total} & \textbf{40} & \textbf{18} \\
+\bottomrule
+\end{tabular}
+\caption{Task categories, counts, and number of tasks with injected
+issues. About 45\% of tasks contain controlled data quality problems.}
+\label{tab:tasks}
+\end{table}
 
-Each task will consist of a dataset, a user question, and a
-ground-truth answer or analytical conclusion that can be objectively
-verified. The final task set will be determined during implementation
-and preliminary experiments, while maintaining coverage of different
-analysis types, tool-use requirements, and error conditions.
+\paragraph{Controlled issues.}
+About 18 tasks (45\%) contain injected issues: missing values,
+duplicates, outliers, wrong data types, and incorrect filtering or aggregation assumptions. This lets us evaluate not only final-answer correctness but
+also the agent's ability to detect and recover from intermediate errors.
+\paragraph{Task format and scoring.}
+Each task consists of a dataset, a question, and a ground-truth answer or verifiable conclusion. Numerical answers use 5\% relative tolerance, categorical answers are label-matched, analytical conclusions follow predefined criteria, and visualization tasks are evaluated by chart type, variables, axes, and conclusion support.
+\paragraph{Tool-use metadata.}
+Each task is annotated with a set of acceptable tools (e.g., inspection,
+Python, SQL, statistics, visualization). This annotation supports the
+tool-selection metric and is calibrated by manual review of a sample of
+tasks.
+
+\paragraph{Repetitions and statistics.}
+Because LLM behavior is stochastic and the task set is small, each
+system is run \textbf{3 times} per task. We report mean and bootstrap
+95\% confidence intervals for all main metrics.
+
 
 \subsection{Baselines}
 
-To evaluate the effectiveness of the proposed approach, we will compare
-it with several baselines:
+To evaluate the effectiveness of the proposed approach, We implement these baselines as progressively simplified configurations of the same agent framework.
 
 \begin{enumerate}
+\setlength{\itemsep}{0pt}
 \item \textbf{LLM without external tools:} the model directly
 generates answers without executing external data-analysis tools.
 
@@ -265,49 +316,55 @@ strategy when verification indicates a potential error.
 
 Recent surveys argue that task success alone is insufficient and that
 cost, reliability, and robustness should also be measured
-\cite{kehkashan2026benchmarks}. We therefore evaluate the agents using
-both outcome-level and process-level metrics.
+\cite{kehkashan2026benchmarks}. We evaluate agents from three perspectives: outcome, reliability, and process metrics.
 
 \begin{itemize}
-\item \textbf{Task success rate:} the proportion of tasks for which
-the agent produces a correct final answer.
 
-\item \textbf{Result accuracy:} the numerical or analytical
-accuracy of the final result compared with the ground truth.
 
-\item \textbf{Tool selection appropriateness:} whether the selected
-tool is suitable for the current subtask given the current analysis
-state. This metric does not assume that there is only one correct
-tool, since multiple tools may provide valid solutions.
+\item \textbf{Outcome-level metrics:}
+Task success rate measures the proportion of tasks with correct final
+answers, while result accuracy evaluates the numerical or analytical
+correctness of the final results compared with ground truth.
 
-\item \textbf{Recovery rate:} the proportion of initially failed or
-incorrect analysis trajectories that are successfully corrected
-through verification and adaptive revision.
+\item \textbf{Reliability-level metrics:}
+Recovery rate measures how often initially failed trajectories are
+corrected after verification and revision. Verification effectiveness
+is evaluated using detection rate and false-positive rate, measuring
+whether the agent can identify unreliable results without incorrectly
+rejecting correct ones.
 
-\item \textbf{Efficiency:} the computational and interaction cost
-of completing a task, measured using tool calls, reasoning steps,
-latency, and token usage.
-
-\item \textbf{Verification effectiveness:} the proportion of
-incorrect intermediate or final results that are correctly detected
-by the verification process.
+\item \textbf{Process-level metrics:}
+Tool selection appropriateness measures whether the selected tool belongs
+to the valid tool set annotated for each task. Efficiency measures the
+cost of completing a task using tool calls, execution steps, latency, and
+token usage.
 
 \end{itemize}
 
-Task success rate, result accuracy, and recovery rate will serve as the
-primary evaluation measures, while tool selection appropriateness,
-efficiency, and verification effectiveness will provide additional
-process-level analysis.
 
 \subsection{Ablation Study}
 
-Beyond the four baselines, we will conduct a
-\textbf{2$\times$2 ablation} crossing \emph{fixed vs.\ dynamic tool
-selection} with \emph{verification vs.\ no verification}. This
+The ablation experiments are implemented within the same agent framework
+by enabling or disabling different components. We conduct a
+\textbf{2$\times$2 ablation} comparing four configurations formed by
+fixed/dynamic tool selection and verification/no verification. This
 comparison allows us to separately examine the effects of adaptive tool
 selection and explicit result verification.
 
-We will additionally evaluate the full system with adaptive revision
-disabled. Comparing this setting with the complete system will provide
-evidence about the role of the verification--revision loop in
+We additionally evaluate the full system with adaptive revision disabled
+to study the contribution of the verification--revision loop in
 recovering from incorrect intermediate results.
+
+The proposed design involves a trade-off between verification reliability
+and analysis efficiency. More verification and revision steps may improve
+error detection and recovery, but can increase tool calls, latency, and
+token usage. Therefore, we evaluate both correctness and efficiency and
+limit the number of revision attempts to avoid unnecessary computation.
+
+% ============================================================
+% References
+% ============================================================
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

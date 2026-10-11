@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import StepCard from './StepCard.vue'
 import recovery from '../__fixtures__/trajectory_recovery.json'
 import plot from '../__fixtures__/trajectory_plot.json'
@@ -38,6 +38,36 @@ describe('StepCard header (collapsed)', () => {
   it('shows a revision badge on a step that triggered a revision', () => {
     expect(mount(StepCard, { props: { step: failedTool } }).text()).toContain('Revision')
     expect(mount(StepCard, { props: { step: inspection } }).text()).not.toContain('Revision')
+  })
+})
+
+describe('StepCard copy button', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('copies the whole record of the step, expanded or not, without toggling the card', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const wrapper = mount(StepCard, { props: { step: inspection, expanded: false } })
+
+    await wrapper.get('button.copy-button').trigger('click')
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(inspection)
+    expect(wrapper.emitted('toggle')).toBeUndefined()
+    expect(wrapper.get('button.copy-button').text()).toBe('Copied ✓')
+  })
+
+  it('names the step it copies and says so when copying fails', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } })
+    const wrapper = mount(StepCard, { props: { step: finalAnswer } })
+    const button = wrapper.get('button.copy-button')
+    expect(button.text()).toBe('Copy')
+    expect(button.attributes('aria-label')).toBe(`Copy the record of Step ${finalAnswer.step_index}`)
+
+    await button.trigger('click')
+    await flushPromises()
+    expect(button.text()).toBe('Copy failed')
   })
 })
 
@@ -129,10 +159,29 @@ describe('StepCard error, verification failure and revision', () => {
     expect(wrapper.get('section.revision').text()).toContain('retry: yes')
   })
 
-  it('renders a step whose tool ran but failed verification differently from a tool error', () => {
+  it('renders the other check outcomes each in their own way', () => {
+    const withOutcome = (status, outcome, label) =>
+      open({ ...verificationFailed, status, verification: { ...verificationFailed.verification, outcome, status: label, passed: false } })
+
+    const failed = withOutcome('verification_failed', 'failure', 'FAIL')
+    expect(failed.text()).toContain('Verification failed')
+    expect(failed.get('section.verification').classes()).toContain('fail')
+
+    const notChecked = withOutcome('not_checked', 'unable_to_check', 'UNABLE_TO_CHECK')
+    expect(notChecked.text()).toContain('Not checked')
+    expect(notChecked.get('section.verification').classes()).toContain('neutral')
+
+    // A run saved before outcomes existed only has the two-valued flag.
+    const legacy = open({ ...verificationFailed, verification: { ...verificationFailed.verification, outcome: undefined, passed: false } })
+    expect(legacy.get('section.verification').classes()).toContain('fail')
+  })
+
+  it('renders a step whose result is unstable differently from a tool error and from a failed check', () => {
     const wrapper = open(verificationFailed)
     expect(wrapper.classes()).toContain('status-warn')
-    expect(wrapper.text()).toContain('Verification failed')
+    expect(wrapper.text()).toContain('Unstable result')
+    expect(wrapper.get('section.verification').classes()).toContain('warn')
+    expect(wrapper.get('section.verification').text()).toContain('UNSTABLE')
     expect(wrapper.find('.error-text').exists()).toBe(false) // the tool did not error
     expect(wrapper.get('section.verification').text()).toContain('duplicate_sensitivity')
     expect(wrapper.get('section.revision').text()).toContain('recompute_with_data_cleaning')

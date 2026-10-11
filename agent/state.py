@@ -33,6 +33,73 @@ _step_counter = itertools.count(1)
 MAX_OBSERVATION_DATA_CHARS = 800
 
 
+# ---- check outcomes (RELIABILITY.md section 5) ---------------------------------------------------
+# Every check ends in exactly one of these. Only code assigns them.
+OUTCOME_FAILURE = "failure"
+"""Executable evidence that a check did not hold: the tool raised, a value is
+illegal, two computations of the same quantity differ."""
+OUTCOME_UNSTABLE = "unstable"
+"""The result can be computed but depends on a data-handling choice nobody
+stated (or a method precondition does not hold). Not a failure."""
+OUTCOME_UNABLE = "unable_to_check"
+"""The check could not be carried out (a re-run raised, two results could not
+be compared). Says nothing about whether the result is right."""
+OUTCOME_PASS_DISCLOSED = "pass_disclosed"
+"""The result depends on a choice and the call states that choice; both values
+are in the evidence. Not a claim that the choice is the right one."""
+OUTCOME_PASS = "pass"
+"""The checks that ran found none of the problems they look for. Not a claim
+that the answer is correct."""
+
+OUTCOMES_WORST_FIRST = (OUTCOME_FAILURE, OUTCOME_UNSTABLE, OUTCOME_UNABLE, OUTCOME_PASS_DISCLOSED, OUTCOME_PASS)
+OUTCOME_STATUS = {
+    OUTCOME_FAILURE: "FAIL",
+    OUTCOME_UNSTABLE: "UNSTABLE",
+    OUTCOME_UNABLE: "UNABLE_TO_CHECK",
+    OUTCOME_PASS_DISCLOSED: "PASS_DISCLOSED",
+    OUTCOME_PASS: "PASS",
+}
+OUTCOME_LABELS = {
+    OUTCOME_FAILURE: "failure",
+    OUTCOME_UNSTABLE: "unstable",
+    OUTCOME_UNABLE: "unable to check",
+    OUTCOME_PASS_DISCLOSED: "pass (sensitivity disclosed)",
+    OUTCOME_PASS: "pass",
+}
+PASSING_OUTCOMES = frozenset({OUTCOME_PASS, OUTCOME_PASS_DISCLOSED})
+BLOCKING_OUTCOMES = frozenset({OUTCOME_FAILURE, OUTCOME_UNSTABLE})
+"""Outcomes that keep an answer from being accepted while retries remain."""
+
+ANSWER_UNCHECKED = "unchecked"
+"""An answer no check ran on (verification disabled, or the step budget ran out)."""
+
+# Which retry budget a revision draws on, and what started it.
+BUDGET_TOOL_ERROR = "tool_error"
+BUDGET_CHECK = "check"
+TRIGGER_TOOL_ERROR = "tool_error"
+TRIGGER_CHECK_FAILURE = "check_failure"
+TRIGGER_CHECK_UNSTABLE = "check_unstable"
+
+
+def worst_outcome(outcomes: "list[str] | tuple[str, ...]") -> str:
+    """The outcome several checks combine to: failure > unstable > unable to
+    check > pass (sensitivity disclosed) > pass."""
+    present = set(outcomes)
+    return next((o for o in OUTCOMES_WORST_FIRST if o in present), OUTCOME_PASS)
+
+
+def verified_from_outcome(outcome: str) -> bool | None:
+    """The legacy ``verified`` flag of an answer, derived from its outcome:
+    pass / pass (sensitivity disclosed) -> True; unstable / failure -> False;
+    unchecked / unable to check -> None. Kept for old readers only -- no
+    decision in the agent is taken from it."""
+    if outcome in PASSING_OUTCOMES:
+        return True
+    if outcome in BLOCKING_OUTCOMES:
+        return False
+    return None
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -81,7 +148,11 @@ class ToolSelectionRecord:
 
 @dataclass
 class VerificationResult:
-    """Structured verifier output (CLAUDE.md section 9)."""
+    """Structured verifier output (CLAUDE.md section 9).
+
+    ``outcome`` is the result of the check; ``passed`` is the older two-valued
+    flag and is always derived from it (``True`` only for the two passing
+    outcomes), so the two can never disagree."""
 
     passed: bool
     reason: str
@@ -96,10 +167,28 @@ class VerificationResult:
     scope: str = "step"
     """``"step"`` for a check of one tool observation, ``"final"`` for a
     check of a candidate final answer."""
+    outcome: str = ""
+    """One of the ``OUTCOME_*`` values. Left empty it is taken from ``passed``
+    (``pass`` / ``failure``)."""
+    issues: list[dict[str, Any]] = field(default_factory=list)
+    """For a combined result: every check that did not plainly pass, worst
+    first, as ``{"method", "outcome", "reason"}``."""
+
+    def __post_init__(self) -> None:
+        if not self.outcome:
+            self.outcome = OUTCOME_PASS if self.passed else OUTCOME_FAILURE
+        if self.outcome not in OUTCOME_STATUS:
+            raise ValueError(f"unknown check outcome {self.outcome!r}; expected one of {sorted(OUTCOME_STATUS)}")
+        self.passed = self.outcome in PASSING_OUTCOMES
 
     @property
     def status(self) -> str:
-        return "PASS" if self.passed else "FAIL"
+        return OUTCOME_STATUS[self.outcome]
+
+    @property
+    def blocks_answer(self) -> bool:
+        """Failure or unstable: an answer resting on this is sent back while retries remain."""
+        return self.outcome in BLOCKING_OUTCOMES
 
 
 @dataclass
@@ -114,8 +203,7 @@ class AnswerAttempt:
     step: int
     answer: str
     verified: bool | None
-    """``True``/``False`` = verification passed/failed; ``None`` = not verified
-    (verification disabled, or the answer was a max-steps best effort)."""
+    """Legacy flag, always ``verified_from_outcome(outcome)``."""
     verification_reason: str = ""
     accepted: bool = True
     timestamp: str = field(default_factory=_now)
@@ -123,6 +211,21 @@ class AnswerAttempt:
     """``"selector"`` if the model proposed it as a decision at ``step``;
     ``"max_steps"`` for the best-effort answer synthesized after the step
     budget ran out (it belongs to no decision, though it shares the last step number)."""
+    outcome: str = ""
+    """How the answer checks ended: an ``OUTCOME_*`` value, or ``"unchecked"``."""
+    provenance: dict[str, Any] = field(default_factory=dict)
+    """Where the answer comes from (``agent/provenance.py``), three things
+    kept apart: ``declared_source_steps`` (what the model said; ``None`` if
+    nothing), ``verified_source_steps`` (declared steps whose output really
+    contains what the answer states) and ``inferred_source_steps`` (a guess
+    from number matching when nothing was declared). Also ``source_chain``,
+    ``status`` (``verified`` / ``verified_incomplete`` / ``undetermined`` /
+    ``rejected`` / ``unstable`` / ``not_checked``) and the reasons. Empty for runs saved before this existed."""
+
+    def __post_init__(self) -> None:
+        if not self.outcome:
+            self.outcome = {True: OUTCOME_PASS, False: OUTCOME_FAILURE}.get(self.verified, ANSWER_UNCHECKED)
+        self.verified = verified_from_outcome(self.outcome)
 
 
 @dataclass
@@ -136,6 +239,10 @@ class RevisionRecord:
     should_retry: bool
     details: str = ""
     timestamp: str = field(default_factory=_now)
+    trigger: str = ""
+    """What started it: ``tool_error``, ``check_failure`` or ``check_unstable``."""
+    budget: str = ""
+    """The retry budget it draws on: ``tool_error`` or ``check``."""
 
 
 @dataclass
@@ -153,7 +260,8 @@ class CompletedAction:
     """``"success"`` or ``"error"``."""
     result_view: str
     verification: str | None = None
-    """``"PASS"``/``"FAIL"`` once the step is verified; ``None`` before that
+    """The status of the step check (``PASS``, ``PASS_DISCLOSED``,
+    ``UNABLE_TO_CHECK``, ``UNSTABLE``, ``FAIL``); ``None`` before the check
     or when verification is disabled."""
     verification_reason: str = ""
     interpretation: str = ""
@@ -162,6 +270,8 @@ class CompletedAction:
 
     @property
     def failed(self) -> bool:
+        """The tool raised or a check failed. An unstable or unchecked result
+        is not a failed action."""
         return self.status == "error" or self.verification == "FAIL"
 
 
@@ -226,8 +336,29 @@ class AnalysisState:
 
     step_count: int = 0
     revision_count: int = 0
+    """Retries granted so far, over both budgets."""
+    tool_error_retries: int = 0
+    """Retries granted after a tool raised an error."""
+    check_revisions: int = 0
+    """Retries granted after a check ended in failure or unstable."""
     final_answer: str | None = None
     llm_usage: dict[str, Any] = field(default_factory=dict)
+
+    working_frame_changes: list[dict[str, Any]] = field(default_factory=list)
+    """Every time a tool replaced the shared working dataset (see
+    ``set_working_dataframe``): step, tool, row/column counts before and after,
+    whether the tool edited the frame in place, and the code that did it."""
+    initial_dataframe: pd.DataFrame | None = field(default=None, repr=False)
+    """The dataset as the run received it. Never modified; replaying the logged
+    tool calls from it reproduces the working dataset. Not part of the log."""
+    last_input_dataframe: pd.DataFrame | None = field(default=None, repr=False)
+    """The working dataset the most recent tool ran on, before it ran. Set by
+    the executor, read by verification (e.g. the duplicate-sensitivity check).
+    Not part of the log."""
+
+    def __post_init__(self) -> None:
+        if self.initial_dataframe is None:
+            self.initial_dataframe = self.dataframe
 
     # ---- mutation helpers -------------------------------------------------
 
@@ -327,6 +458,66 @@ class AnalysisState:
             self.intermediate_results[f"step_{self.step_count}_{tool_name}"] = result.data
         return obs
 
+    def set_working_dataframe(
+        self,
+        dataframe: pd.DataFrame,
+        tool_name: str,
+        code: str | None = None,
+        rows_before: int | None = None,
+        columns_before: list[str] | None = None,
+        in_place: bool = False,
+    ) -> None:
+        """Make ``dataframe`` the shared working dataset that every later tool
+        reads. Called when a tool reassigns or edits ``df`` (e.g. a cleaning
+        snippet), so cleaning done in one step is visible to all later steps.
+
+        ``rows_before`` / ``columns_before`` are the shape *before* the tool ran
+        (default: the current working dataset). ``in_place`` records that the
+        tool edited the frame it was handed rather than assigning a new one."""
+        if rows_before is None:
+            rows_before = len(self.dataframe)
+        if columns_before is None:
+            columns_before = [str(c) for c in self.dataframe.columns]
+        self.working_frame_changes.append(
+            {
+                "step": self.step_count,
+                "tool": tool_name,
+                "rows_before": rows_before,
+                "rows_after": len(dataframe),
+                "columns_before": list(columns_before),
+                "columns_after": [str(c) for c in dataframe.columns],
+                "in_place": in_place,
+                "code": code,
+                "rolled_back": False,
+                "rollback_reason": "",
+            }
+        )
+        self.dataframe = dataframe
+
+    def rollback_working_dataframe(self, reason: str) -> dict[str, Any] | None:
+        """Undo the change the current step made to the working dataset, if it
+        made one: every later step reads the dataset as it was before this
+        step. Called when the step's check ends in failure. Returns the change
+        record that was undone, or ``None`` if the step changed nothing."""
+        change = next(
+            (c for c in reversed(self.working_frame_changes) if c["step"] == self.step_count and not c.get("rolled_back")),
+            None,
+        )
+        if change is None or self.last_input_dataframe is None:
+            return None
+        self.dataframe = self.last_input_dataframe
+        change["rolled_back"] = True
+        change["rollback_reason"] = reason
+        return change
+
+    def effective_frame_changes(self) -> list[dict[str, Any]]:
+        """The changes that are part of the working dataset now (not undone)."""
+        return [c for c in self.working_frame_changes if not c.get("rolled_back")]
+
+    def exhausted_budgets(self) -> list[str]:
+        """Retry budgets (``tool_error``, ``check``) that have already refused a retry."""
+        return sorted({r.budget for r in self.revisions if not r.should_retry and r.budget})
+
     def set_subtask(self, subtask: str, step: int | None = None) -> None:
         """Record what the next action is meant to achieve (model-provided)."""
         subtask = subtask.strip()
@@ -372,13 +563,16 @@ class AnalysisState:
         step_checks = [v for v in self.verifications if v.scope == "step"]
         open_failures = []
         for index, check in enumerate(step_checks):
-            if not check.passed and not any(later.passed for later in step_checks[index + 1 :]):
-                open_failures.append({"step": check.step, "method": check.method, "reason": check.reason})
+            if check.blocks_answer and not any(later.passed for later in step_checks[index + 1 :]):
+                open_failures.append(
+                    {"step": check.step, "method": check.method, "reason": check.reason, "outcome": check.outcome}
+                )
         return {
             "last_step_check": (step_checks[-1].status if step_checks else "none"),
             "n_step_checks": len(step_checks),
             "open_failures": open_failures,
-            "rejected_final_answers": sum(1 for a in self.answer_attempts if a.verified is False),
+            "unable_to_check": sum(1 for v in step_checks if v.outcome == OUTCOME_UNABLE),
+            "rejected_final_answers": sum(1 for a in self.answer_attempts if a.outcome in BLOCKING_OUTCOMES),
         }
 
     def record_verification(
@@ -389,6 +583,8 @@ class AnalysisState:
         evidence: dict[str, Any] | None = None,
         confidence: float | None = None,
         scope: str = "step",
+        outcome: str = "",
+        issues: list[dict[str, Any]] | None = None,
     ) -> VerificationResult:
         record = VerificationResult(
             passed=passed,
@@ -398,10 +594,14 @@ class AnalysisState:
             confidence=confidence,
             step=self.step_count,
             scope=scope,
+            outcome=outcome,
+            issues=list(issues or []),
         )
         self.verifications.append(record)
-        if not passed:
+        if record.blocks_answer:  # an unchecked result is not a failure and is not listed as one
             label = "final-answer verification" if scope == "final" else "verification"
+            if record.outcome == OUTCOME_UNSTABLE:
+                label += " (unstable, not a failure)"
             self.failures.append(f"step {self.step_count} {label}: {reason}")
         if scope == "step" and self.completed_actions and self.completed_actions[-1].step == self.step_count:
             self.completed_actions[-1].verification = record.status
@@ -415,7 +615,11 @@ class AnalysisState:
         verification_reason: str = "",
         accepted: bool = True,
         origin: str = "selector",
+        outcome: str = "",
+        provenance: dict[str, Any] | None = None,
     ) -> AnswerAttempt:
+        """``outcome`` decides ``verified``; ``verified`` is only read when no
+        outcome is given (older callers)."""
         attempt = AnswerAttempt(
             step=self.step_count,
             answer=answer,
@@ -423,20 +627,38 @@ class AnalysisState:
             verification_reason=verification_reason,
             accepted=accepted,
             origin=origin,
+            outcome=outcome,
+            provenance=dict(provenance or {}),
         )
         self.answer_attempts.append(attempt)
         return attempt
 
     def record_revision(
-        self, trigger_reason: str, action: str, should_retry: bool, details: str = ""
+        self,
+        trigger_reason: str,
+        action: str,
+        should_retry: bool,
+        details: str = "",
+        trigger: str = "",
+        budget: str = BUDGET_CHECK,
     ) -> RevisionRecord:
-        self.revision_count += 1
+        """Record a revision decision. A granted retry (``should_retry``) uses
+        one unit of its budget; a refused one (budget used up) is recorded but
+        counts nothing."""
+        if should_retry:
+            self.revision_count += 1
+            if budget == BUDGET_TOOL_ERROR:
+                self.tool_error_retries += 1
+            else:
+                self.check_revisions += 1
         record = RevisionRecord(
             step=self.step_count,
             trigger_reason=trigger_reason,
             action=action,
             should_retry=should_retry,
             details=details,
+            trigger=trigger,
+            budget=budget,
         )
         self.revisions.append(record)
         return record
@@ -468,6 +690,8 @@ class AnalysisState:
             "steps": self.step_count,
             "tool_calls": len(self.observations),
             "revisions": self.revision_count,
+            "tool_error_retries": self.tool_error_retries,
+            "check_revisions": self.check_revisions,
             "tool_latency_ms": sum(o.latency_ms or 0.0 for o in self.observations),
             "llm": dict(self.llm_usage),
         }
@@ -499,7 +723,10 @@ class AnalysisState:
             "unresolved_questions": self.unresolved_questions,
             "step_count": self.step_count,
             "revision_count": self.revision_count,
+            "tool_error_retries": self.tool_error_retries,
+            "check_revisions": self.check_revisions,
             "final_answer": self.final_answer,
+            "working_frame_changes": [dict(c) for c in self.working_frame_changes],
         }
 
 

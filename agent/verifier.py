@@ -15,8 +15,20 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from agent.answer_checks import AnalysisSupportCheck, AnswerCheck, NumericGroundingCheck
-from agent.state import AnalysisState, VerificationResult
+from agent.answer_checks import AnalysisSupportCheck, AnswerCheck, AnswerProvenanceCheck, NumericGroundingCheck
+from agent.state import (
+    OUTCOME_FAILURE,
+    OUTCOME_LABELS,
+    OUTCOME_PASS,
+    OUTCOME_PASS_DISCLOSED,
+    OUTCOME_UNABLE,
+    OUTCOME_UNSTABLE,
+    OUTCOMES_WORST_FIRST,
+    PASSING_OUTCOMES,
+    AnalysisState,
+    VerificationResult,
+    worst_outcome,
+)
 from tools.base import ToolStatus
 from tools.python_analysis import PythonAnalysisTool
 
@@ -136,14 +148,30 @@ class RecomputationStrategy(VerificationStrategy):
             reported_mean = observation.data.get("mean")
             return self._compare(manual_mean, reported_mean, "mean")
         except Exception as exc:  # noqa: BLE001 - verification must never crash the agent
+            # Nothing was recomputed, so nothing is known about the reported value.
             return VerificationResult(
-                passed=False, reason=f"recomputation raised {type(exc).__name__}: {exc}", method=self.name
+                passed=False,
+                reason=f"recomputation raised {type(exc).__name__}: {exc}",
+                method=self.name,
+                outcome=OUTCOME_UNABLE,
             )
 
     def _compare(self, manual: float, reported: float | None, label: str) -> VerificationResult:
         if reported is None:
             return VerificationResult(
-                passed=False, reason=f"no reported {label} to compare against", method=self.name
+                passed=False, reason=f"no reported {label} to compare against", method=self.name, outcome=OUTCOME_UNABLE
+            )
+        if np.isnan(manual) and isinstance(reported, float) and np.isnan(reported):
+            # Both computations agree that the statistic does not exist. That is
+            # not a disagreement between them, and it is not a pass either.
+            return VerificationResult(
+                passed=False,
+                reason=(
+                    f"{label} is undefined: the reported value and the independent recomputation are both NaN "
+                    "(the statistic cannot be computed from this data, for example a constant column)"
+                ),
+                method=self.name,
+                evidence={f"manual_{label}": manual, f"reported_{label}": reported, "undefined": True},
             )
         relative_error = abs(manual - reported) / max(1.0, abs(manual))
         ok = relative_error <= self._RELATIVE_TOLERANCE
@@ -177,6 +205,16 @@ class SuspiciousOutputStrategy(VerificationStrategy):
         kind = observation.data.get("kind")
         value = observation.data.get("value")
         problem: str | None = None
+        if value is None and observation.data.get("no_result") and _changed_working_dataset(state, observation):
+            # The snippet's product is the cleaned dataset, not a value: there
+            # is no result to judge. (A NaN or empty result is still judged below.)
+            return VerificationResult(
+                passed=False,
+                reason="the snippet returned no result (None) and changed the working dataset; there is no result value to check",
+                method=self.name,
+                evidence={"kind": kind, "changed_working_dataset": True},
+                outcome=OUTCOME_UNABLE,
+            )
         if value is None:
             problem = "result is None/NaN (code may not have computed what was intended)"
         elif kind == "dataframe":
@@ -198,7 +236,9 @@ class DuplicateSensitivityStrategy(VerificationStrategy):
     rows removed. If the result changes, the answer silently depends on how
     duplicates are treated -- the kind of unhandled data-quality problem the
     proposal's controlled tasks inject. Passes when the dataset has no
-    duplicates or the code already calls ``drop_duplicates``.
+    duplicates, the code already calls ``drop_duplicates``, or the call says
+    duplicates are counted on purpose (``keep_duplicates=true``): that is the
+    agent's explicit decision, and it is recorded in the evidence.
 
     DECISION[D4]: this treats *unacknowledged* duplicates as an error. If a
     task legitimately wants duplicates counted, disable it via
@@ -217,19 +257,24 @@ class DuplicateSensitivityStrategy(VerificationStrategy):
 
     def check(self, state: "AnalysisState", observation: "Observation") -> VerificationResult:
         code = observation.tool_input["code"]
-        n_duplicates = int(state.dataframe.duplicated().sum())
+        # The frame the snippet ran on. By verification time the executor has
+        # already swapped in the snippet's output as the working dataset.
+        frame = state.last_input_dataframe if state.last_input_dataframe is not None else state.dataframe
+        n_duplicates = int(frame.duplicated().sum())
         if n_duplicates == 0:
             return VerificationResult(passed=True, reason="dataset has no exact duplicate rows", method=self.name)
         if "drop_duplicates" in code:
             return VerificationResult(passed=True, reason="code already handles duplicate rows", method=self.name)
 
-        deduplicated = AnalysisState(task=state.task, dataframe=state.dataframe.drop_duplicates())
+        deduplicated = AnalysisState(task=state.task, dataframe=frame.drop_duplicates())
         rerun = PythonAnalysisTool().run(deduplicated, code=code)
         if not rerun.ok:
             return VerificationResult(
-                passed=True,
-                reason=f"could not re-run on deduplicated data ({rerun.error}); duplicate check skipped",
+                passed=False,
+                reason=f"could not re-run on deduplicated data ({rerun.error}); the duplicate check was not done",
                 method=self.name,
+                evidence={"n_duplicate_rows": n_duplicates},
+                outcome=OUTCOME_UNABLE,
             )
 
         original, without_duplicates = observation.data.get("value"), rerun.data.get("value")
@@ -239,19 +284,250 @@ class DuplicateSensitivityStrategy(VerificationStrategy):
                 reason=f"result is unchanged after removing {n_duplicates} duplicate rows",
                 method=self.name,
             )
+        evidence = {
+            "n_duplicate_rows": n_duplicates,
+            "original": _clip(original, self._EVIDENCE_CHARS),
+            "without_duplicates": _clip(without_duplicates, self._EVIDENCE_CHARS),
+        }
+        if _is_number(original) and _is_number(without_duplicates):
+            difference = abs(float(original) - float(without_duplicates))
+            evidence["absolute_difference"] = difference
+            evidence["relative_difference"] = difference / max(abs(float(original)), 1e-12)
+        if observation.tool_input.get("keep_duplicates") is True:
+            return VerificationResult(
+                passed=True,
+                outcome=OUTCOME_PASS_DISCLOSED,
+                reason=(
+                    f"result depends on {n_duplicates} exact duplicate rows; the call states they are "
+                    "counted on purpose (keep_duplicates)"
+                ),
+                method=self.name,
+                evidence={**evidence, "keep_duplicates": True},
+            )
+        # The result is sensitive to this choice; that alone does not make it wrong.
         return VerificationResult(
             passed=False,
+            outcome=OUTCOME_UNSTABLE,
             reason=(
                 f"result changes when {n_duplicates} exact duplicate rows are removed; "
-                "handle duplicates explicitly (e.g. drop_duplicates) or justify counting them"
+                "remove them (e.g. drop_duplicates), or, if the task wants duplicate rows counted, "
+                "repeat the call with keep_duplicates=true"
             ),
             method=self.name,
-            evidence={
-                "n_duplicate_rows": n_duplicates,
-                "original": _clip(original, self._EVIDENCE_CHARS),
-                "without_duplicates": _clip(without_duplicates, self._EVIDENCE_CHARS),
-            },
+            evidence=evidence,
         )
+
+
+class CrossCheckStrategy(VerificationStrategy):
+    """Compares a result with an independent computation of the same quantity.
+
+    A call whose arguments carry ``check_of`` (the step number of an earlier
+    result) is compared with that result. No LLM is involved. The agent chooses
+    which second tool to recompute with (for example ``sql_analysis`` against
+    ``python_analysis``); this strategy only checks that the two agree.
+
+    Either result may be one number, a set of named numbers (a pandas Series, a
+    dict) or a table (SQL rows, a dataframe). The numbers are compared like this:
+
+    1. A number has a name when its result gives it one: a Series/dict key, a
+       table's row label (its non-numeric cells), or a column name of a one-row
+       table. Numbers that carry the same name in both results must agree; if any
+       such pair exists, the check is decided by those pairs alone.
+    2. If no name is shared, the numbers are compared by value: every number of
+       the result with fewer numbers must also occur in the other one.
+
+    Two numbers agree within a small relative tolerance.
+    """
+
+    name = "cross_check"
+    _RELATIVE_TOLERANCE = 1e-6
+    _MAX_LISTED = 5
+
+    def applies_to(self, observation: "Observation") -> bool:
+        return observation.status is ToolStatus.SUCCESS and observation.tool_input.get("check_of") is not None
+
+    def check(self, state: "AnalysisState", observation: "Observation") -> VerificationResult:
+        try:
+            reference_step = int(observation.tool_input["check_of"])
+        except (TypeError, ValueError):
+            return self._unable(f"check_of must be a step number, got {observation.tool_input['check_of']!r}")
+
+        reference = next(
+            (o for o in state.observations if o.step == reference_step and o.status is ToolStatus.SUCCESS),
+            None,
+        )
+        if reference is None or reference.step >= observation.step:
+            return self._unable(f"no earlier successful result at step {reference_step} to check against")
+
+        reference_numbers, checked_numbers = _named_numbers(reference.data), _named_numbers(observation.data)
+        if not reference_numbers or not checked_numbers:
+            return self._unable(
+                f"cross-check needs numbers on both sides; step {reference_step} gives "
+                f"{reference.data.get('kind')} with {len(reference_numbers)} number(s), this step gives "
+                f"{observation.data.get('kind')} with {len(checked_numbers)} number(s)"
+            )
+
+        pairs, missing = self._match(reference_numbers, checked_numbers)
+        disagreements = [p for p in pairs if not self._agree(p["reference"], p["checked"])]
+        evidence = {
+            "reference_step": reference_step,
+            "reference_tool": reference.tool_name,
+            "reference_value": reference.data.get("value") if _is_number(reference.data.get("value")) else None,
+            "checked_tool": observation.tool_name,
+            "checked_value": observation.data.get("value") if _is_number(observation.data.get("value")) else None,
+            "compared": pairs[:50],
+            "without_counterpart": missing[:50],
+            # How much of each result the comparison covered: numbers that have
+            # no partner in the other result are not compared at all.
+            "n_reference_numbers": len(reference_numbers),
+            "n_checked_numbers": len(checked_numbers),
+            "n_compared": len(pairs),
+        }
+        source = f"step {reference_step} ({reference.tool_name})"
+        if disagreements:
+            listed = "; ".join(
+                f"{source} gives {p['reference']}, {observation.tool_name} gives {p['checked']}"
+                + (f" for {p['name']!r}" if p["name"] else "")
+                for p in disagreements[: self._MAX_LISTED]
+            )
+            return VerificationResult(
+                passed=False, reason=f"disagreement: {listed}", method=self.name, evidence=evidence, confidence=0.0
+            )
+        if missing and len(reference_numbers) > 1 and len(checked_numbers) > 1:
+            # Several unnamed numbers on both sides: there is no way to tell which
+            # number of one result corresponds to which number of the other.
+            return VerificationResult(
+                passed=False,
+                reason=(
+                    f"the two results could not be paired: no names are shared and {missing[: self._MAX_LISTED]} "
+                    f"has no equal value in the other result ({source} against {observation.tool_name})"
+                ),
+                method=self.name,
+                evidence=evidence,
+                outcome=OUTCOME_UNABLE,
+            )
+        if missing:
+            return VerificationResult(
+                passed=False,
+                reason=(
+                    f"disagreement: {missing[: self._MAX_LISTED]} has no equal value in the other result "
+                    f"({source} against {observation.tool_name}); no names are shared, so values were compared"
+                ),
+                method=self.name,
+                evidence=evidence,
+                confidence=0.0,
+            )
+        compared = ", ".join(
+            (f"{p['name']}={p['checked']}" if p["name"] else str(p["checked"])) for p in pairs[: self._MAX_LISTED]
+        )
+        larger_side = max(len(reference_numbers), len(checked_numbers))
+        coverage = "" if len(pairs) >= larger_side else f" ({len(pairs)} compared; the larger result has {larger_side} numbers)"
+        return VerificationResult(
+            passed=True,
+            reason=f"agrees with {source} on {len(pairs)} value(s): {compared}{coverage}",
+            method=self.name,
+            evidence=evidence,
+            confidence=1.0,
+        )
+
+    def _match(
+        self, reference: list[tuple[list[str], float]], checked: list[tuple[list[str], float]]
+    ) -> tuple[list[dict[str, Any]], list[float]]:
+        """The pairs of numbers to compare, and the numbers left without a counterpart."""
+        by_name: dict[str, float] = {}
+        for names, value in reference:
+            for name in names:
+                by_name.setdefault(name, value)
+        named: dict[str, dict[str, Any]] = {}
+        for names, value in checked:
+            name = next((n for n in names if n in by_name), None)
+            if name is not None:
+                named.setdefault(name, {"name": name, "reference": by_name[name], "checked": value})
+        if named:
+            return list(named.values()), []
+
+        reference_values, checked_values = [v for _, v in reference], [v for _, v in checked]
+        if len(reference_values) == 1 and len(checked_values) == 1:  # two single numbers are always one pair
+            return [{"name": "", "reference": reference_values[0], "checked": checked_values[0]}], []
+
+        reference_is_smaller = len(reference_values) <= len(checked_values)
+        smaller, larger = (reference_values, checked_values) if reference_is_smaller else (checked_values, reference_values)
+        pairs, missing = [], []
+        for value in smaller:
+            match = next((other for other in larger if self._agree(value, other)), None)
+            if match is None:
+                missing.append(value)
+            elif reference_is_smaller:
+                pairs.append({"name": "", "reference": value, "checked": match})
+            else:
+                pairs.append({"name": "", "reference": match, "checked": value})
+        return pairs, missing
+
+    def _agree(self, a: float, b: float) -> bool:
+        return math.isclose(float(a), float(b), rel_tol=self._RELATIVE_TOLERANCE, abs_tol=1e-9)
+
+    def _unable(self, reason: str) -> VerificationResult:
+        """Nothing was compared, so this says nothing about either result."""
+        return VerificationResult(passed=False, reason=reason, method=self.name, outcome=OUTCOME_UNABLE)
+
+
+def _changed_working_dataset(state: "AnalysisState", observation: "Observation") -> bool:
+    return any(change["step"] == observation.step for change in state.working_frame_changes)
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _named_numbers(data: dict[str, Any]) -> list[tuple[list[str], float]]:
+    """Every number in a tool result, each with the names it can be looked up by
+    (lower-cased; an empty list when the result gives the number no name)."""
+    kind, value = data.get("kind"), data.get("value")
+    if _is_number(value):
+        return [([], value)]
+    if kind == "rows" and isinstance(value, list):  # sql_analysis: column names + rows
+        return _table_numbers([str(c) for c in data.get("columns", [])], value)
+    if kind == "dataframe" and isinstance(value, dict):  # python_analysis: column -> values
+        columns = list(value)
+        n_rows = min((len(v) for v in value.values()), default=0)
+        return _table_numbers(columns, [[value[c][i] for c in columns] for i in range(n_rows)])
+    if isinstance(value, dict):  # a Series or a dict
+        return [([_name(key)], v) for key, v in value.items() if _is_number(v)]
+    if isinstance(value, list):
+        return [([], v) for v in value if _is_number(v)]
+    return []
+
+
+def _table_numbers(columns: list[str], rows: list[list[Any]]) -> list[tuple[list[str], float]]:
+    """A column is numeric if every cell is a number or empty; the other cells of
+    a row are its label."""
+    width = len(columns)
+    rows = [row for row in rows if len(row) == width]
+    numeric = [
+        i
+        for i in range(width)
+        if any(_is_number(row[i]) for row in rows) and all(_is_number(row[i]) or row[i] is None for row in rows)
+    ]
+    labels = [i for i in range(width) if i not in numeric]
+    numbers = []
+    for row in rows:
+        row_label = " | ".join(_name(row[i]) for i in labels)
+        for i in numeric:
+            if not _is_number(row[i]):
+                continue
+            names = []
+            if row_label and len(numeric) == 1:
+                names.append(row_label)
+            if row_label:
+                names.append(f"{row_label} | {_name(columns[i])}")
+            if len(rows) == 1:
+                names.append(_name(columns[i]))
+            numbers.append((names, row[i]))
+    return numbers
+
+
+def _name(value: Any) -> str:
+    return str(value).strip().lower()
 
 
 def _same_value(a: Any, b: Any) -> bool:
@@ -293,43 +569,76 @@ class Verifier:
                     RecomputationStrategy(),
                     SuspiciousOutputStrategy(),
                     DuplicateSensitivityStrategy(),
+                    CrossCheckStrategy(),
                 ]
             )
             if s.name not in disabled
         ]
         self.answer_checks = [
-            c for c in (answer_checks or [AnalysisSupportCheck(), NumericGroundingCheck()]) if c.name not in disabled
+            c
+            for c in (answer_checks or [AnalysisSupportCheck(), AnswerProvenanceCheck(), NumericGroundingCheck()])
+            if c.name not in disabled
         ]
 
     def verify(self, state: "AnalysisState", observation: "Observation") -> VerificationResult:
         applied = [s.check(state, observation) for s in self.strategies if s.applies_to(observation)]
         return _combine(applied, empty_reason="no applicable verification strategy")
 
-    def verify_final(self, state: "AnalysisState", answer: str) -> VerificationResult:
-        applied = [c.check(state, answer) for c in self.answer_checks]
-        return _combine(applied, empty_reason="no final-answer checks enabled")
+    def verify_final(
+        self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None
+    ) -> VerificationResult:
+        """``source_steps``: the steps the model declared as the answer's source.
+        The combined result carries the provenance record (declared, verified
+        and inferred steps kept apart) in ``evidence["provenance"]``."""
+        applied = [c.check(state, answer, source_steps) for c in self.answer_checks]
+        combined = _combine(applied, empty_reason="no final-answer checks enabled")
+        record = next((r.evidence["provenance"] for r in applied if "provenance" in r.evidence), None)
+        if record is not None:
+            combined.evidence = {**combined.evidence, "provenance": record}
+        return combined
 
 
 def _combine(applied: list[VerificationResult], empty_reason: str) -> VerificationResult:
     if not applied:
         return VerificationResult(passed=True, reason=empty_reason, method="none")
 
-    failures = [r for r in applied if not r.passed]
-    if failures:
-        first = failures[0]
+    # Every check that did not plainly pass, worst first (the order checks ran in is kept within one outcome).
+    notable = sorted((r for r in applied if r.outcome != OUTCOME_PASS), key=lambda r: OUTCOMES_WORST_FIRST.index(r.outcome))
+    issues = [{"method": r.method, "outcome": r.outcome, "reason": r.reason} for r in notable]
+    outcome = worst_outcome([r.outcome for r in applied])
+
+    if outcome in PASSING_OUTCOMES:
+        confidences = [r.confidence for r in applied if r.confidence is not None]
+        reason = "passed all applicable checks: " + ", ".join(r.method for r in applied)
+        if notable:
+            reason += "; sensitivity disclosed: " + "; ".join(r.reason for r in notable)
         return VerificationResult(
-            passed=False,
-            reason=first.reason,
-            method=first.method,
-            evidence={"failed_checks": [f.method for f in failures], "details": [r.evidence for r in failures]},
-            confidence=first.confidence,
+            passed=True,
+            reason=reason,
+            method="+".join(r.method for r in applied),
+            evidence={"disclosed": [r.evidence for r in notable]} if notable else {},
+            confidence=(min(confidences) if confidences else None),
+            outcome=outcome,
+            issues=issues,
         )
 
-    confidences = [r.confidence for r in applied if r.confidence is not None]
+    # The worst problem names the result; all reasons are kept so that one
+    # revision can address every problem instead of discovering them one at a time.
+    first = notable[0]
+    reason = first.reason
+    if len(notable) > 1:
+        reason = "; ".join(f"[{r.method}: {OUTCOME_LABELS[r.outcome]}] {r.reason}" for r in notable)
     return VerificationResult(
-        passed=True,
-        reason="passed all applicable checks: " + ", ".join(r.method for r in applied),
-        method="+".join(r.method for r in applied),
-        evidence={},
-        confidence=(min(confidences) if confidences else None),
+        passed=False,
+        reason=reason,
+        method=first.method,
+        evidence={
+            "failed_checks": [r.method for r in notable if r.outcome == OUTCOME_FAILURE],
+            "unstable_checks": [r.method for r in notable if r.outcome == OUTCOME_UNSTABLE],
+            "unable_checks": [r.method for r in notable if r.outcome == OUTCOME_UNABLE],
+            "details": [r.evidence for r in notable],
+        },
+        confidence=first.confidence,
+        outcome=outcome,
+        issues=issues,
     )

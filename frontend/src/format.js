@@ -7,6 +7,7 @@
 const TOOL_LABELS = {
   data_inspection: 'Data Inspection',
   python_analysis: 'Python Analysis',
+  sql_analysis: 'SQL Analysis',
   statistical_analysis: 'Statistical Analysis',
   visualization: 'Visualization',
 }
@@ -14,6 +15,7 @@ const TOOL_LABELS = {
 const TOOL_ICONS = {
   data_inspection: '🔍',
   python_analysis: '🛠',
+  sql_analysis: '🗄',
   statistical_analysis: '📊',
   visualization: '📈',
 }
@@ -38,12 +40,73 @@ const STATUS = {
   completed: { label: 'Completed', symbol: '✓', cls: 'ok' },
   failed: { label: 'Tool error', symbol: '✗', cls: 'fail' },
   verification_failed: { label: 'Verification failed', symbol: '⚠', cls: 'warn' },
+  unstable: { label: 'Unstable result', symbol: '⚠', cls: 'warn' },
+  not_checked: { label: 'Not checked', symbol: '•', cls: 'neutral' },
   rejected: { label: 'Answer rejected', symbol: '✗', cls: 'fail' },
   accepted_with_warning: { label: 'Accepted with warning', symbol: '⚠', cls: 'warn' },
 }
 
 export function statusMeta(status) {
   return STATUS[status] || { label: String(status), symbol: '•', cls: 'neutral' }
+}
+
+// The outcome of a check (agent/state.py OUTCOME_*) -> display text and CSS class.
+// "Checks passed" is deliberate: passing the checks is not the same as being correct.
+const OUTCOMES = {
+  pass: { text: '✓ Checks passed', short: 'checks passed', cls: 'ok', section: 'pass' },
+  pass_disclosed: { text: '✓ Checks passed (sensitivity disclosed)', short: 'passed, disclosed', cls: 'ok', section: 'pass' },
+  unstable: { text: '⚠ Unstable result', short: 'unstable', cls: 'warn', section: 'warn' },
+  failure: { text: '⚠ Checks failed', short: 'checks failed', cls: 'warn', section: 'fail' },
+  unable_to_check: { text: 'Not checked', short: 'not checked', cls: 'neutral', section: 'neutral' },
+  unchecked: { text: 'Not checked', short: 'not checked', cls: 'neutral', section: 'neutral' },
+}
+
+// Runs saved before outcomes existed only carry the two-valued flag.
+export function outcomeMeta(outcome, legacyFlag) {
+  if (outcome && OUTCOMES[outcome]) return OUTCOMES[outcome]
+  if (legacyFlag === true) return OUTCOMES.pass
+  if (legacyFlag === false) return OUTCOMES.failure
+  return OUTCOMES.unchecked
+}
+
+// Where an answer comes from (agent/provenance.py), as one line of text. Three things are
+// kept apart: what the model declared, what the system verified against the steps' output,
+// and what the system only guessed by number matching. Runs saved before provenance
+// existed have no record and show nothing.
+const stepList = (steps) => (steps || []).map((s) => `step ${s}`).join(', ')
+
+export function sourceText(provenance) {
+  if (!provenance || !provenance.status) return ''
+  const declared = provenance.declared_source_steps
+  const declaredText = declared?.length ? `declared by the model: ${stepList(declared)}` : 'no source declared by the model'
+  if (provenance.status === 'verified') {
+    return `Source: ${stepList(provenance.verified_source_steps)} (verified against the step output; ${declaredText})`
+  }
+  if (provenance.status === 'verified_incomplete') {
+    return `Source: ${stepList(provenance.verified_source_steps)} (verified against the step output; ${declaredText}) — but part of the answer could not be checked`
+  }
+  if (provenance.status === 'undetermined') {
+    const inferred = provenance.inferred_source_steps
+    const guess = inferred?.length ? `; number matching suggests ${stepList(inferred)} — a guess, not a verified source` : ''
+    return `Source undetermined (${declaredText}${guess})`
+  }
+  if (provenance.status === 'rejected') return `Source rejected (${declaredText})`
+  if (provenance.status === 'unstable') {
+    return `Source: ${stepList(provenance.verified_source_steps)} — rests on an unstable result (${declaredText})`
+  }
+  return declared?.length ? `Source not checked (${declaredText})` : ''
+}
+
+// The short form used in the run history (evaluation/run_store.py `final_answer.source`).
+export function sourceBadge(source) {
+  if (!source || !source.status || source.status === 'not_recorded' || source.status === 'not_checked') return ''
+  const declared = source.declared?.length ? '' : ', none declared'
+  if (source.status === 'verified') return `source: ${stepList(source.verified)}`
+  if (source.status === 'verified_incomplete') return `source: ${stepList(source.verified)} (not fully checked)`
+  if (source.status === 'undetermined') return `source undetermined${declared}`
+  if (source.status === 'rejected') return 'source rejected'
+  if (source.status === 'unstable') return `source: ${stepList(source.verified)} (unstable)`
+  return ''
 }
 
 // 0.9 -> "0.90"; missing values stay a dash rather than becoming 0.

@@ -29,7 +29,7 @@ import re
 
 from agent.llm import LLMInterface
 
-_TOOLS = ["data_inspection", "python_analysis", "statistical_analysis", "visualization"]
+_TOOLS = ["data_inspection", "python_analysis", "sql_analysis", "statistical_analysis", "visualization"]
 _COMPUTE_TOOLS = {"python_analysis", "statistical_analysis"}
 
 _CLEAN = (
@@ -101,7 +101,7 @@ class ReactiveLLM(LLMInterface):
                 "compute with python_analysis instead",
                 interpretation=f"the previous call failed ({last['result']})",
             )
-        if last["verification"] == "FAIL":
+        if last["verification"] in ("FAIL", "UNSTABLE"):  # a failed check, or a result that depends on duplicate rows
             return self._call(
                 "python_analysis",
                 {"code": _code(question, clean=True)},
@@ -109,12 +109,13 @@ class ReactiveLLM(LLMInterface):
                 interpretation="the check failed because duplicate rows change the result",
             )
 
-        finished = [a for a in actions if a["tool"] in _COMPUTE_TOOLS and a["status"] == "success" and a["verification"] in ("PASS", None)]
+        finished = [a for a in actions if a["tool"] in _COMPUTE_TOOLS and a["status"] == "success" and a["verification"] in ("PASS", "PASS_DISCLOSED", None)]
         if finished:
             value = re.search(r"scalar = (\S+)", finished[-1]["result"]).group(1)
             return {
                 "action": "final_answer",
                 "final_answer": f"The answer is {value}.",
+                "source_steps": [finished[-1]["step"]],  # the step the number was read from
                 "reason": "the verified result contains what the task asks for",
                 "interpretation": f"the computation returned {value}",
             }
@@ -165,7 +166,7 @@ def _parse_actions(prompt: str) -> list[dict]:
     actions: list[dict] = []
     lines = prompt.splitlines()
     for index, line in enumerate(lines):
-        header = re.match(r"\s+\[step (\d+)\] (\w+)\(.*\) -> (success|error)(?: \| verification: (PASS|FAIL))?$", line)
+        header = re.match(r"\s+\[step (\d+)\] (\w+)\(.*\) -> (success|error)(?: \| verification: (PASS_DISCLOSED|PASS|UNABLE_TO_CHECK|UNSTABLE|FAIL))?$", line)
         if not header:
             continue
         result = next((l.split("result:", 1)[1].strip() for l in lines[index + 1 : index + 6] if "result:" in l), "")

@@ -15,3 +15,7 @@ outputs/
 # Frontend (frontend/.gitignore also covers this; kept here for safety)
 frontend/node_modules/
 frontend/dist/
+
+# Local handoff notes and third-party DSBench source data (research use only)
+linshi.txt
+data/dsbench/raw/

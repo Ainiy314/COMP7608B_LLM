@@ -3,11 +3,12 @@ from __future__ import annotations
 from tools.registry import ToolRegistry
 
 
-def test_registry_returns_all_four_semantic_tools():
+def test_registry_returns_all_five_semantic_tools():
     registry = ToolRegistry()
     assert sorted(registry.names()) == [
         "data_inspection",
         "python_analysis",
+        "sql_analysis",
         "statistical_analysis",
         "visualization",
     ]

@@ -38,6 +38,8 @@ class AgentConfigOverrides(BaseModel):
 class AnalyzeRequest(BaseModel):
     task: str
     dataset: DatasetSource = Field(default_factory=DatasetSource)
+    system: str | None = None
+    """Which system to run: one of ``GET /api/systems`` (default ``full_system``)."""
     config: AgentConfigOverrides | None = None
 
 
@@ -71,6 +73,9 @@ class VerificationOut(BaseModel):
     step: int
     passed: bool
     status: str
+    outcome: str | None = None
+    """failure / unstable / unable_to_check / pass_disclosed / pass. ``passed`` is derived from it."""
+    issues: list[dict[str, Any]] = Field(default_factory=list)
     reason: str
     method: str
     evidence: dict[str, Any]
@@ -85,6 +90,8 @@ class RevisionOut(BaseModel):
     should_retry: bool
     details: str
     timestamp: str
+    trigger: str = ""
+    budget: str = ""
 
 
 class EventOut(BaseModel):
@@ -151,11 +158,14 @@ class StateUpdateOut(BaseModel):
     new_findings: list[FindingOut] = Field(default_factory=list)
     action_recorded: dict[str, Any] | None = None
     intermediate_result_key: str | None = None
+    working_dataset_rolled_back: bool = False
     subtask: str = ""
 
 
 class StepVerificationOut(BaseModel):
     status: str
+    outcome: str | None = None
+    issues: list[dict[str, Any]] = Field(default_factory=list)
     passed: bool
     method: str
     reason: str
@@ -170,10 +180,16 @@ class StepRevisionOut(BaseModel):
     action: str
     should_retry: bool
     details: str = ""
+    trigger: str = ""
+    budget: str = ""
 
 
 class StepAnswerOut(BaseModel):
     text: str
+    outcome: str | None = None
+    provenance: dict[str, Any] = Field(default_factory=dict)
+    """declared_source_steps (the model's statement), verified_source_steps, inferred_source_steps,
+    source_chain, status, reasons. Empty for runs saved before provenance existed."""
     verified: bool | None = None
     accepted: bool = True
     verification_reason: str = ""
@@ -210,7 +226,9 @@ class TrajectoryStepOut(BaseModel):
     step_index: int
     step_type: Literal["task_understanding", "tool_action", "final_answer"]
     title: str
-    status: Literal["completed", "failed", "verification_failed", "rejected", "accepted_with_warning"]
+    status: Literal[
+        "completed", "failed", "verification_failed", "unstable", "not_checked", "rejected", "accepted_with_warning"
+    ]
     tool_name: str | None = None
     objective: str = ""
     subtask: str = ""
@@ -230,6 +248,8 @@ class TrajectoryStepOut(BaseModel):
 
 class FinalAnswerOut(BaseModel):
     text: str | None = None
+    outcome: str | None = None
+    provenance: dict[str, Any] = Field(default_factory=dict)
     verified: bool | None = None
     verification_reason: str = ""
     origin: str | None = None
@@ -281,6 +301,25 @@ class AnalyzeResponse(BaseModel):
     analysis_state: AnalysisStateOut | None = None
     """The agent's working memory at the end of the run."""
     cost: dict[str, Any] = Field(default_factory=dict)
+    system: str = ""
+    """The system that ran (its name in ``configs/experiment.json``)."""
+    system_label: str = ""
+    run_id: str = ""
+    """The id this run was saved under (``GET /api/runs/{run_id}`` returns it again)."""
+    working_frame_changes: list[dict[str, Any]] = Field(default_factory=list)
+    """Each time a tool replaced the dataset every later tool reads (step, tool, rows before/after, code)."""
+
+
+class SystemOut(BaseModel):
+    name: str
+    label: str
+    description: str
+    kind: str
+
+
+class SystemsResponse(BaseModel):
+    systems: list[SystemOut]
+    default: str
 
 
 class HealthResponse(BaseModel):

@@ -32,7 +32,7 @@ def test_dynamic_loop_reaches_final_answer(sample_df: pd.DataFrame):
                 "confidence": 0.8,
             }
         ),
-        json.dumps({"action": "final_answer", "final_answer": "the dataset has 12 rows", "reason": "enough info gathered"}),
+        json.dumps({"action": "final_answer", "final_answer": "the dataset has 12 rows", "source_steps": [1], "reason": "enough info gathered"}),
     ]
     agent, _ = _agent(responses)
     state = agent.run("How many rows are in the dataset?", sample_df)
@@ -66,7 +66,11 @@ def test_verification_failure_triggers_revision_then_reselection(sample_df: pd.D
     assert state.observations[1].status.value == "success"
     assert state.revision_count == 1
     assert state.revisions[0].should_retry is True
-    assert state.verifications[-1].passed
+    # The redone step passes its check. The answer states no number and names no source step,
+    # so where it comes from cannot be determined: it is returned, but not as a pass.
+    assert state.verifications[-2].passed
+    assert state.verifications[-1].outcome == "unable_to_check"
+    assert state.answer_attempts[-1].provenance["status"] == "undetermined"
     assert state.final_answer == "mean sales computed"
     # Revision itself made no LLM call -- only the 3 selector/finalize calls did.
     assert len(llm.calls) == 3

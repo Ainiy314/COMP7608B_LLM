@@ -25,9 +25,10 @@ def test_reviser_allows_retry_below_max_revisions(sample_state: AnalysisState):
 def test_reviser_gives_up_at_max_revisions(sample_state: AnalysisState):
     obs = _observation(sample_state)
     verification = VerificationResult(passed=False, reason="boom", method="execution_status")
-    reviser = Reviser(max_revisions=1)
+    reviser = Reviser(max_tool_error_retries=1)
 
-    sample_state.record_revision(trigger_reason="first failure", action="retry", should_retry=True)
+    # A tool error draws on the tool-error budget, so that is the one to use up.
+    sample_state.record_revision(trigger_reason="first failure", action="retry", should_retry=True, budget="tool_error")
     decision = reviser.decide(sample_state, obs, verification)
 
     assert decision.should_retry is False

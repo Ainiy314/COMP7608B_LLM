@@ -52,14 +52,15 @@ describe('AnalysisStatePanel', () => {
   it('lists completed and failed actions separately', () => {
     const wrapper = mount(AnalysisStatePanel, { props: { state, defaultOpen: true } })
     expect(wrapper.text()).toContain('Completed actions (4)')
-    expect(wrapper.text()).toContain('Failed actions (2)')
+    // Only the tool error is a failed action. The result that depends on duplicate rows is
+    // "unstable", which is not a failure, so it stays among the completed actions.
+    expect(wrapper.text()).toContain('Failed actions (1)')
 
     const failedSection = wrapper.findAll('section').find((s) => s.text().startsWith('Failed actions'))
     expect(failedSection.text()).toContain('Statistical Analysis')
     expect(failedSection.text()).toContain('tool error')
-    expect(failedSection.text()).toContain('Python Analysis')
-    expect(failedSection.text()).toContain('verification FAIL')
-    expect(failedSection.text()).toContain('exact duplicate rows are removed')
+    expect(failedSection.text()).not.toContain('Python Analysis')
+    expect(wrapper.text()).toContain('verification UNSTABLE')
   })
 
   it('shows the verification status and the revision history', () => {

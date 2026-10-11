@@ -60,8 +60,16 @@ def _call(tool: str, arguments: dict, objective: str, reason: str, scores: dict[
     )
 
 
-def _answer(text: str, interpretation: str = "") -> str:
-    return json.dumps({"interpretation": interpretation, "action": "final_answer", "final_answer": text, "reason": "the results contain what is needed"})
+def _answer(text: str, interpretation: str = "", source_steps: list[int] | None = None) -> str:
+    return json.dumps(
+        {
+            "interpretation": interpretation,
+            "action": "final_answer",
+            "final_answer": text,
+            "source_steps": source_steps,
+            "reason": "the results contain what is needed",
+        }
+    )
 
 
 def _sample_run(task: str, responses: list[str]) -> dict[str, Any]:
@@ -94,7 +102,7 @@ def build_fixtures() -> dict[str, dict[str, Any]]:
             _call("visualization", {"kind": "histogram", "x": "sales"}, "plot the sales distribution",
                   "the task asks for a distribution, which a histogram shows", {"data_inspection": 0.1, "python_analysis": 0.3, "statistical_analysis": 0.1, "visualization": 0.95},
                   interpretation="12 rows; sales is numeric with one blank"),
-            _answer("The dataset has 12 rows; the histogram of sales was saved.", interpretation="the histogram was created"),
+            _answer("The dataset has 12 rows; the histogram of sales was saved.", interpretation="the histogram was created", source_steps=[1]),
         ],
     )
 
@@ -106,11 +114,11 @@ def build_fixtures() -> dict[str, dict[str, Any]]:
             _understanding("What are the total sales?"),
             _call("data_inspection", {"aspect": "overview"}, "look at the data", "start with inspection",
                   {"data_inspection": 0.95, "python_analysis": 0.5, "statistical_analysis": 0.05, "visualization": 0.05}),
-            _answer("Total sales are 9,999.", interpretation="the overview does not include a sales total"),
+            _answer("Total sales are 9,999.", interpretation="the overview does not include a sales total", source_steps=[1]),
             _call("python_analysis", {"code": "result = round(float(df['sales'].sum()), 1)"}, "compute the total from the data",
                   "the rejected answer was not backed by a computation", {"data_inspection": 0.1, "python_analysis": 0.95, "statistical_analysis": 0.05, "visualization": 0.05},
                   interpretation="the answer was rejected because 9,999 came from no tool"),
-            _answer("Total sales are 2054.2.", interpretation="the computation returned 2054.2"),
+            _answer("Total sales are 2054.2.", interpretation="the computation returned 2054.2", source_steps=[3]),
         ],
     )
     return {"trajectory_recovery": full, "trajectory_plot": plot, "trajectory_rejected_answer": rejected}
@@ -127,5 +135,13 @@ def write_fixtures(directory: Path = FIXTURE_DIR) -> list[Path]:
 
 
 if __name__ == "__main__":
-    for path in write_fixtures():
-        print("wrote", path)
+    import os
+    import tempfile
+
+    from evaluation.run_store import RUNS_DIR_ENV
+
+    # These are scripted runs, not real ones: keep them out of outputs/runs.
+    with tempfile.TemporaryDirectory() as scratch:
+        os.environ[RUNS_DIR_ENV] = scratch
+        for path in write_fixtures():
+            print("wrote", path)

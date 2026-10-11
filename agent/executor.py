@@ -24,8 +24,19 @@ class ToolExecutor:
 
     def execute(self, state: AnalysisState, tool_name: str, arguments: dict[str, Any]) -> Observation:
         started = time.perf_counter()
+        state.last_input_dataframe = state.dataframe
+        rows_before, columns_before = len(state.dataframe), [str(c) for c in state.dataframe.columns]
         result = self._run_tool(tool_name, state, arguments)
         latency_ms = (time.perf_counter() - started) * 1000
+        if result.status is ToolStatus.SUCCESS and result.dataframe is not None:
+            state.set_working_dataframe(
+                result.dataframe,
+                tool_name,
+                code=arguments.get("code"),
+                rows_before=rows_before,
+                columns_before=columns_before,
+                in_place=result.dataframe_edited_in_place,
+            )
         return state.record_observation(
             tool_name, arguments, result, latency_ms=latency_ms, view=self._view(tool_name, result)
         )

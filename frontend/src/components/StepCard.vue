@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { artifactUrl } from '../api'
-import { argumentText, fmtScore, statusMeta, stepIcon, stepSummary, toolLabel } from '../format'
+import { copyText } from '../clipboard'
+import { argumentText, fmtScore, outcomeMeta, sourceText, statusMeta, stepIcon, stepSummary, toolLabel } from '../format'
 
 const props = defineProps({
   step: { type: Object, required: true },
@@ -25,24 +26,43 @@ const stateUpdate = computed(() => props.step.state_update)
 const newFindings = computed(() => stateUpdate.value?.new_findings ?? [])
 const understanding = computed(() => props.step.understanding)
 const answer = computed(() => props.step.answer)
+
+// Copies the step's whole record (what the backend returned for it), not only what is expanded on screen.
+const copyState = ref('idle')
+const copyLabel = computed(() => ({ idle: 'Copy', copied: 'Copied ✓', failed: 'Copy failed' })[copyState.value])
+async function copyRecord() {
+  copyState.value = (await copyText(JSON.stringify(props.step, null, 2))) ? 'copied' : 'failed'
+  setTimeout(() => (copyState.value = 'idle'), 1500)
+}
 </script>
 
 <template>
   <article :class="['step-card', `type-${step.step_type}`, `status-${meta.cls}`]">
-    <button
-      type="button"
-      class="step-header"
-      :aria-expanded="expanded ? 'true' : 'false'"
-      :aria-controls="bodyId"
-      @click="emit('toggle')"
-    >
-      <span class="chevron" aria-hidden="true">{{ expanded ? '▼' : '▶' }}</span>
-      <span class="step-index">{{ label }}</span>
-      <span class="step-icon" aria-hidden="true">{{ icon }}</span>
-      <span class="step-title">{{ step.title }}</span>
-      <span v-if="step.revision" class="badge revision">↻ Revision</span>
-      <span :class="['badge', meta.cls]">{{ meta.symbol }} {{ meta.label }}</span>
-    </button>
+    <div class="step-header-row">
+      <button
+        type="button"
+        class="step-header"
+        :aria-expanded="expanded ? 'true' : 'false'"
+        :aria-controls="bodyId"
+        @click="emit('toggle')"
+      >
+        <span class="chevron" aria-hidden="true">{{ expanded ? '▼' : '▶' }}</span>
+        <span class="step-index">{{ label }}</span>
+        <span class="step-icon" aria-hidden="true">{{ icon }}</span>
+        <span class="step-title">{{ step.title }}</span>
+        <span v-if="step.revision" class="badge revision">↻ Revision</span>
+        <span :class="['badge', meta.cls]">{{ meta.symbol }} {{ meta.label }}</span>
+      </button>
+      <button
+        type="button"
+        :class="['copy-button', copyState]"
+        :aria-label="`Copy the record of ${label}`"
+        title="Copy this step's full record (JSON)"
+        @click="copyRecord"
+      >
+        {{ copyLabel }}
+      </button>
+    </div>
 
     <p v-if="summary.goal" class="step-summary">{{ summary.goal }}</p>
     <p v-if="summary.result" class="step-summary result">{{ summary.result }}</p>
@@ -183,6 +203,7 @@ const answer = computed(() => props.step.answer)
         <section v-if="answer">
           <h4>{{ answer.accepted ? 'Answer' : 'Proposed answer (not returned)' }}</h4>
           <p class="answer-text">{{ answer.text }}</p>
+          <p v-if="sourceText(answer.provenance)" class="note source-line">{{ sourceText(answer.provenance) }}</p>
           <p v-if="answer.note" class="note">{{ answer.note }}</p>
         </section>
         <section v-if="selection?.reason">
@@ -200,7 +221,10 @@ const answer = computed(() => props.step.answer)
       </template>
 
       <!-- Verification and revision (tool actions and final answers) -->
-      <section v-if="step.verification" :class="['verification', step.verification.passed ? 'pass' : 'fail']">
+      <section
+        v-if="step.verification"
+        :class="['verification', outcomeMeta(step.verification.outcome, step.verification.passed).section]"
+      >
         <h4>Verification ({{ step.verification.scope === 'final' ? 'final answer' : 'this step' }})</h4>
         <p>
           <b>{{ step.verification.status }}</b> · {{ step.verification.method }} — {{ step.verification.reason }}

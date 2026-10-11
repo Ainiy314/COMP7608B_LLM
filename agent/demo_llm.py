@@ -27,8 +27,8 @@ import re
 
 from agent.llm import LLMInterface
 
-_TOOLS = ["data_inspection", "python_analysis", "statistical_analysis", "visualization"]
-_ACTION_RE = re.compile(r"\s+\[step (\d+)\] (\w+)\(.*\) -> (success|error)(?: \| verification: (PASS|FAIL))?$")
+_TOOLS = ["data_inspection", "python_analysis", "sql_analysis", "statistical_analysis", "visualization"]
+_ACTION_RE = re.compile(r"\s+\[step (\d+)\] (\w+)\(.*\) -> (success|error)(?: \| verification: (PASS_DISCLOSED|PASS|UNABLE_TO_CHECK|UNSTABLE|FAIL))?$")
 
 _MEANS_CODE = "result = df.groupby('department')['satisfaction'].mean().round(3)"
 
@@ -85,7 +85,8 @@ class DemoLLM(LLMInterface):
         return self._final_answer(actions, interpretation)
 
     def _final_answer(self, actions: list[dict], interpretation: str) -> dict:
-        stats = next(a["result"] for a in reversed(actions) if a["tool"] == "statistical_analysis" and a["status"] == "success")
+        source = next(a for a in reversed(actions) if a["tool"] == "statistical_analysis" and a["status"] == "success")
+        stats = source["result"]
         values = dict(re.findall(r"(\w+)=([-\d.e]+)", stats))
         p = float(values["p_value"])
         verdict = "statistically significant" if p < 0.05 else "not statistically significant"
@@ -97,6 +98,7 @@ class DemoLLM(LLMInterface):
         return {
             "action": "final_answer",
             "final_answer": text,
+            "source_steps": [source["step"]],  # every number in the answer is read from this step's result
             "reason": "the test result and the plot are available",
             "interpretation": interpretation,
         }
@@ -130,5 +132,7 @@ def _parse_actions(prompt: str) -> list[dict]:
         match = _ACTION_RE.match(line)
         if match:
             result = next((l.split("result:", 1)[1].strip() for l in lines[index + 1 : index + 6] if "result:" in l), "")
-            actions.append({"tool": match[2], "status": match[3], "verification": match[4], "result": result})
+            actions.append(
+                {"step": int(match[1]), "tool": match[2], "status": match[3], "verification": match[4], "result": result}
+            )
     return actions

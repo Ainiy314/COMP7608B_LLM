@@ -9,7 +9,7 @@ LLM-free: it reads structured tool output, never free text.
 
 from __future__ import annotations
 
-from agent.state import AnalysisState, DataQualityFinding, Observation, VerificationResult
+from agent.state import BLOCKING_OUTCOMES, AnalysisState, DataQualityFinding, Observation, VerificationResult
 from tools.base import ToolStatus
 
 
@@ -62,8 +62,17 @@ _FINDING_FROM_VERIFICATION = {
 def update_after_verification(state: AnalysisState, verification: VerificationResult) -> list[DataQualityFinding]:
     """Turn a data-quality verification failure into a finding, so later
     decisions know the data issue -- not only that a check failed."""
-    kind = _FINDING_FROM_VERIFICATION.get(verification.method)
-    if verification.passed or kind is None:
-        return []
-    finding = state.add_finding(kind, verification.reason, source="verification")
-    return [finding] if finding else []
+    # A combined result lists every check that did not plainly pass; a single
+    # check's result stands for itself.
+    problems = verification.issues or [
+        {"method": verification.method, "outcome": verification.outcome, "reason": verification.reason}
+    ]
+    added = []
+    for problem in problems:
+        kind = _FINDING_FROM_VERIFICATION.get(problem["method"])
+        if kind is None or problem["outcome"] not in BLOCKING_OUTCOMES:
+            continue
+        finding = state.add_finding(kind, problem["reason"], source="verification")
+        if finding:
+            added.append(finding)
+    return added

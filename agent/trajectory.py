@@ -41,6 +41,8 @@ STEP_STATUSES = (
     "completed",  # the step did what it set out to do (and verified, if verification is on)
     "failed",  # the tool itself returned an error
     "verification_failed",  # the tool ran, but its result failed verification
+    "unstable",  # the tool ran; the result depends on an unstated data-handling choice (not a failure)
+    "not_checked",  # the tool ran; a check could not be carried out
     "rejected",  # a proposed final answer failed verification and was not returned
     "accepted_with_warning",  # an answer was returned although verification failed / was skipped
 )
@@ -63,6 +65,7 @@ _EVENT_KIND = {
     EventType.VERIFICATION_STARTED: "verification",
     EventType.VERIFICATION_COMPLETED: "verification",
     EventType.REVISION_STARTED: "revision",
+    EventType.DATA_ROLLED_BACK: "state_update",
     EventType.FINAL_RESULT: "final_answer",
 }
 
@@ -163,6 +166,8 @@ def analysis_state_snapshot(state: AnalysisState, artifact_url: ArtifactUrl | No
             "steps": state.step_count,
             "tool_calls": len(state.observations),
             "revisions": state.revision_count,
+            "tool_error_retries": state.tool_error_retries,
+            "check_revisions": state.check_revisions,
             "findings": len(state.findings),
         },
     }
@@ -174,6 +179,8 @@ def final_answer_summary(state: AnalysisState) -> dict[str, Any]:
     return {
         "text": state.final_answer,
         "verified": accepted.verified if accepted else None,
+        "outcome": accepted.outcome if accepted else None,
+        "provenance": dict(accepted.provenance) if accepted else {},
         "verification_reason": accepted.verification_reason if accepted else "",
         "origin": accepted.origin if accepted else None,
         "n_attempts": len(state.answer_attempts),
@@ -225,7 +232,7 @@ def _tool_step(
         step_index=n,
         step_type="tool_action",
         title=_TOOL_TITLES.get(selection.selected_tool, selection.selected_tool),
-        status=_tool_status(observation, verification.passed if verification else None),
+        status=_tool_status(observation, verification.outcome if verification else None),
         tool_name=selection.selected_tool,
         objective=state.current_objective,
         subtask=selection.next_objective or (action.subtask if action else ""),
@@ -288,10 +295,13 @@ def _fallback_answer_step(state: AnalysisState, attempt: AnswerAttempt) -> Traje
 # ---- pieces --------------------------------------------------------------------------------------
 
 
-def _tool_status(observation: Observation | None, verification_passed: bool | None) -> str:
+_STATUS_BY_OUTCOME = {"failure": "verification_failed", "unstable": "unstable", "unable_to_check": "not_checked"}
+
+
+def _tool_status(observation: Observation | None, outcome: str | None) -> str:
     if observation is None or observation.status is ToolStatus.ERROR:
         return "failed"
-    return "verification_failed" if verification_passed is False else "completed"
+    return _STATUS_BY_OUTCOME.get(outcome or "", "completed")
 
 
 def _answer_status(attempt: AnswerAttempt | None) -> str:
@@ -299,7 +309,7 @@ def _answer_status(attempt: AnswerAttempt | None) -> str:
         return "completed"
     if not attempt.accepted:
         return "rejected"
-    return "accepted_with_warning" if attempt.verified is False else "completed"
+    return "accepted_with_warning" if attempt.outcome in ("failure", "unstable") else "completed"
 
 
 def _selection_dict(selection: ToolSelectionRecord) -> dict[str, Any]:
@@ -340,6 +350,9 @@ def _state_update_dict(
             {"tool": action.tool, "status": action.status, "verification": action.verification} if action else None
         ),
         "intermediate_result_key": key if key in state.intermediate_results else None,
+        "working_dataset_rolled_back": any(
+            c["step"] == step and c.get("rolled_back") for c in state.working_frame_changes
+        ),
         "subtask": action.subtask if action else state.current_subtask,
     }
 
@@ -347,6 +360,8 @@ def _state_update_dict(
 def _verification_dict(verification) -> dict[str, Any]:
     return {
         "status": verification.status,
+        "outcome": verification.outcome,
+        "issues": [dict(i) for i in verification.issues],
         "passed": verification.passed,
         "method": verification.method,
         "reason": verification.reason,
@@ -362,6 +377,8 @@ def _answer_dict(attempt: AnswerAttempt) -> dict[str, Any]:
         note = "The step budget ran out; this is a best-effort answer and was not verified."
     return {
         "text": attempt.answer,
+        "outcome": attempt.outcome,
+        "provenance": dict(attempt.provenance),
         "verified": attempt.verified,
         "accepted": attempt.accepted,
         "verification_reason": attempt.verification_reason,
@@ -407,6 +424,8 @@ def _event_label(event: AgentEvent) -> str:
         return f"verification {v.get('status', '?')} ({v.get('method', '?')})"
     if kind is EventType.REVISION_STARTED:
         return f"revision: {event.action}"
+    if kind is EventType.DATA_ROLLED_BACK:
+        return "working dataset change undone (the step failed its check)"
     return "final answer recorded"
 
 

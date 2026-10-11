@@ -16,8 +16,8 @@ def _call(tool: str, **arguments) -> str:
     return json.dumps({"action": "call_tool", "tool": tool, "arguments": arguments, "reason": f"use {tool}"})
 
 
-def _answer(text: str) -> str:
-    return json.dumps({"action": "final_answer", "final_answer": text, "reason": "ready"})
+def _answer(text: str, source_steps: list[int] | None = None) -> str:
+    return json.dumps({"action": "final_answer", "final_answer": text, "source_steps": source_steps, "reason": "ready"})
 
 
 def _agent(responses: list[str], **config) -> tuple[Agent, MockLLM]:
@@ -29,9 +29,9 @@ def _agent(responses: list[str], **config) -> tuple[Agent, MockLLM]:
 def test_ungrounded_answer_is_rejected_then_recovered(sample_df: pd.DataFrame):
     responses = [
         _call("python_analysis", code="result = df['sales'].sum()"),
-        _answer("Total sales are 9,999."),  # invented number -> rejected
+        _answer("Total sales are 9,999.", [1]),  # invented number -> rejected
         _call("python_analysis", code="result = round(df['sales'].sum(), 1)"),
-        _answer("Total sales are 2054.2."),
+        _answer("Total sales are 2054.2.", [3]),
     ]
     agent, _ = _agent(responses)
     state = agent.run("What are total sales?", sample_df)
@@ -81,8 +81,11 @@ def test_answer_is_accepted_after_revision_budget_is_exhausted(sample_df: pd.Dat
     assert state.final_answer == "Total sales are 9,999."
     assert [a.accepted for a in state.answer_attempts] == [False, True]
     assert [a.verified for a in state.answer_attempts] == [False, False]
-    assert state.revision_count == 2  # the second record is the "give_up" decision
-    assert state.revisions[-1].should_retry is False
+    # The refused retry is recorded, but it does not count: the budget was already used up.
+    assert (state.revision_count, state.check_revisions) == (1, 1)
+    assert [r.should_retry for r in state.revisions] == [True, False]
+    assert state.revisions[-1].action == "give_up"
+    assert [a.outcome for a in state.answer_attempts] == ["failure", "failure"]
 
 
 def test_verification_disabled_records_unverified_attempt(sample_df: pd.DataFrame):
@@ -96,10 +99,16 @@ def test_verification_disabled_records_unverified_attempt(sample_df: pd.DataFram
 
 def test_disabling_a_check_lets_the_answer_through(sample_df: pd.DataFrame):
     responses = [_call("data_inspection", aspect="overview"), _answer("Total sales are 9,999.")]
-    agent, _ = _agent(responses, disabled_verification_checks=["answer_grounding"])
+    # 9,999 was returned by no step. Two checks object to that: grounding (no step returned it)
+    # and provenance (the answer names no source). With both off the answer goes through.
+    agent, _ = _agent(responses, disabled_verification_checks=["answer_grounding", "answer_provenance"])
     state = agent.run("What are total sales?", sample_df)
 
     assert [a.verified for a in state.answer_attempts] == [True]
+
+    agent, _ = _agent(responses, disabled_verification_checks=["answer_grounding"])
+    state = agent.run("What are total sales?", sample_df)
+    assert [(a.outcome, a.verified) for a in state.answer_attempts] == [("unable_to_check", None)]
 
 
 def test_llm_usage_is_attributed_to_the_run(sample_df: pd.DataFrame):

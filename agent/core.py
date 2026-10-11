@@ -41,7 +41,7 @@ from agent.executor import ToolExecutor
 from agent.llm import LLMInterface
 from agent.revision import Reviser
 from agent.selector import FixedSequenceSelector, SelectorProtocol, ToolSelector
-from agent.state import AnalysisState
+from agent.state import ANSWER_UNCHECKED, OUTCOME_FAILURE, OUTCOME_UNSTABLE, AnalysisState
 from agent.state_update import update_after_observation, update_after_verification
 from agent.understanding import TaskUnderstander
 from agent.verifier import Verifier
@@ -51,12 +51,16 @@ ToolSelectionMode = Literal["dynamic", "fixed"]
 
 _MAX_STEPS_DEFAULT = 8
 _MAX_REVISIONS_DEFAULT = 2
+_MAX_TOOL_ERROR_RETRIES_DEFAULT = 2
 
 
 @dataclass
 class AgentConfig:
     max_steps: int = _MAX_STEPS_DEFAULT
     max_revisions: int = _MAX_REVISIONS_DEFAULT
+    """Revisions allowed after a check ended in failure or unstable."""
+    max_tool_error_retries: int = _MAX_TOOL_ERROR_RETRIES_DEFAULT
+    """Retries allowed after a tool raised an error (a separate budget)."""
     tool_selection_mode: ToolSelectionMode = "dynamic"
     fixed_tool_sequence: list[str] = field(default_factory=list)
     fixed_fill_arguments_with_llm: bool = True
@@ -91,7 +95,9 @@ class Agent:
         self.selector = selector or self._default_selector()
         self.executor = executor or ToolExecutor(self.tools)
         self.verifier = verifier or Verifier(disabled=set(self.config.disabled_verification_checks))
-        self.reviser = reviser or Reviser(max_revisions=self.config.max_revisions)
+        self.reviser = reviser or Reviser(
+            max_revisions=self.config.max_revisions, max_tool_error_retries=self.config.max_tool_error_retries
+        )
         self.understander = understander or TaskUnderstander(self.llm)
 
     def _default_selector(self) -> SelectorProtocol:
@@ -115,6 +121,7 @@ class Agent:
         state = AnalysisState(
             task=task,
             dataframe=dataframe,
+            initial_dataframe=dataframe.copy(),
             dataset_info=dataset_info or _default_dataset_info(dataframe),
         )
         state.add_event(EventType.TASK_STARTED, reason=task)
@@ -161,7 +168,13 @@ class Agent:
             self._execute_and_verify(state, decision.selected_tool or "", decision.arguments)
 
         state.unresolved_questions.append("reached max_steps without a final answer")
-        self._accept_answer(state, self._best_effort_answer(state), verified=None, origin="max_steps")
+        self._accept_answer(
+            state,
+            self._best_effort_answer(state),
+            outcome=ANSWER_UNCHECKED,
+            origin="max_steps",
+            provenance=_unchecked_provenance(None),
+        )
         return state
 
     # ---- internal steps -------------------------------------------------
@@ -210,11 +223,51 @@ class Agent:
             reason=decision.reason,
             candidate_tools=self.tools.names(),
         )
+        # What the model says the answer rests on. A statement: the provenance
+        # check decides what is actually supported.
+        declared = decision.source_steps
         if not self.config.verification_enabled:
-            return self._accept_answer(state, answer, verified=None)
+            return self._accept_answer(
+                state, answer, outcome=ANSWER_UNCHECKED, provenance=_unchecked_provenance(declared)
+            )
 
-        state.add_event(EventType.VERIFICATION_STARTED, action="final_answer")
-        verification = self.verifier.verify_final(state, answer)
+        verification = self._check_answer(state, answer, declared)
+        provenance = verification.evidence.get("provenance") or _unchecked_provenance(declared)
+        # Only failure and unstable keep an answer back.
+        if not verification.blocks_answer:
+            return self._accept_answer(
+                state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+            )
+
+        if not self.config.revision_enabled:
+            what = "failed verification" if verification.outcome == OUTCOME_FAILURE else "is unstable"
+            state.unresolved_questions.append(
+                f"step {state.step_count}: final answer {what}, revision disabled ({verification.reason})"
+            )
+            return self._accept_answer(
+                state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+            )
+
+        if self._revise(state, verification).should_retry:
+            state.record_answer_attempt(
+                answer,
+                verified=None,
+                verification_reason=verification.reason,
+                accepted=False,
+                outcome=verification.outcome,
+                provenance=provenance,
+            )
+            return False
+        return self._accept_answer(
+            state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+        )
+
+    def _check_answer(self, state: AnalysisState, answer: str, declared_sources: list[int] | None = None):
+        """Run the answer checks and record their combined result."""
+        state.add_event(
+            EventType.VERIFICATION_STARTED, action="final_answer", metadata={"declared_source_steps": declared_sources}
+        )
+        verification = self.verifier.verify_final(state, answer, declared_sources)
         state.record_verification(
             passed=verification.passed,
             reason=verification.reason,
@@ -222,35 +275,51 @@ class Agent:
             evidence=verification.evidence,
             confidence=verification.confidence,
             scope="final",
+            outcome=verification.outcome,
+            issues=verification.issues,
         )
         state.add_event(
             EventType.VERIFICATION_COMPLETED,
             action="final_answer",
-            verification={"status": verification.status, "reason": verification.reason, "method": verification.method},
+            verification={
+                "status": verification.status,
+                "outcome": verification.outcome,
+                "reason": verification.reason,
+                "method": verification.method,
+            },
+            metadata={"provenance": _provenance_summary(verification.evidence.get("provenance"))},
         )
-        if verification.passed:
-            return self._accept_answer(state, answer, verified=True, reason=verification.reason)
-
-        if not self.config.revision_enabled:
-            state.unresolved_questions.append(
-                f"step {state.step_count}: final answer failed verification, revision disabled ({verification.reason})"
-            )
-            return self._accept_answer(state, answer, verified=False, reason=verification.reason)
-
-        if self._revise(state, verification).should_retry:
-            state.record_answer_attempt(answer, verified=False, verification_reason=verification.reason, accepted=False)
-            return False
-        return self._accept_answer(state, answer, verified=False, reason=verification.reason)
+        return verification
 
     def _accept_answer(
-        self, state: AnalysisState, answer: str, verified: bool | None, reason: str = "", origin: str = "selector"
+        self,
+        state: AnalysisState,
+        answer: str,
+        outcome: str,
+        reason: str = "",
+        origin: str = "selector",
+        provenance: dict | None = None,
     ) -> bool:
-        state.record_answer_attempt(answer, verified=verified, verification_reason=reason, accepted=True, origin=origin)
+        state.record_answer_attempt(
+            answer,
+            verified=None,
+            verification_reason=reason,
+            accepted=True,
+            origin=origin,
+            outcome=outcome,
+            provenance=provenance,
+        )
         state.final_answer = answer
-        state.add_event(EventType.FINAL_RESULT, reason=answer)
+        state.add_event(
+            EventType.FINAL_RESULT, reason=answer, metadata={"outcome": outcome, "provenance": _provenance_summary(provenance)}
+        )
         return True
 
     def _execute_and_verify(self, state: AnalysisState, tool_name: str, arguments: dict) -> None:
+        """Run one tool call and check its result. A used-up retry budget does
+        not end the run: no further retry of that kind is granted (and none is
+        counted), the model is told so, and it may still take another route
+        within ``max_steps``."""
         state.add_event(EventType.TOOL_STARTED, tool=tool_name)
         observation = self.executor.execute(state, tool_name, arguments)
         state.add_event(
@@ -282,11 +351,18 @@ class Agent:
             method=verification.method,
             evidence=verification.evidence,
             confidence=verification.confidence,
+            outcome=verification.outcome,
+            issues=verification.issues,
         )
         state.add_event(
             EventType.VERIFICATION_COMPLETED,
             tool=tool_name,
-            verification={"status": verification.status, "reason": verification.reason, "method": verification.method},
+            verification={
+                "status": verification.status,
+                "outcome": verification.outcome,
+                "reason": verification.reason,
+                "method": verification.method,
+            },
         )
         exposed = update_after_verification(state, verification)
         if exposed:
@@ -296,12 +372,35 @@ class Agent:
                 metadata={"new_findings": [f.description for f in exposed], "from": "verification"},
             )
 
-        if verification.passed or not self.config.revision_enabled:
-            if not verification.passed:
-                state.unresolved_questions.append(f"step {state.step_count}: verification failed, revision disabled")
+        # A step whose check failed must not leave its change to the working
+        # dataset behind for later steps (RELIABILITY.md section 11). Unstable
+        # and unchecked steps keep their change.
+        if verification.outcome == OUTCOME_FAILURE:
+            self._roll_back_data_change(state, tool_name, verification.reason)
+
+        if not verification.blocks_answer:  # pass, pass (sensitivity disclosed), unable to check
+            return
+        if not self.config.revision_enabled:
+            what = "failed" if verification.outcome == OUTCOME_FAILURE else "unstable"
+            state.unresolved_questions.append(f"step {state.step_count}: verification {what}, revision disabled")
             return
 
         self._revise(state, verification)
+
+    def _roll_back_data_change(self, state: AnalysisState, tool_name: str, reason: str) -> None:
+        change = state.rollback_working_dataframe(reason)
+        if change is None:
+            return
+        if state.completed_actions and state.completed_actions[-1].step == state.step_count:
+            state.completed_actions[-1].verification_reason += (
+                " The change this step made to the working dataset was undone; later steps read the dataset as it was before."
+            )
+        state.add_event(
+            EventType.DATA_ROLLED_BACK,
+            tool=tool_name,
+            reason=reason,
+            metadata={"rows_restored": change["rows_before"], "rows_discarded": change["rows_after"]},
+        )
 
     def _revise(self, state: AnalysisState, verification):
         decision = self.reviser.decide(state, state.last_observation, verification)
@@ -310,17 +409,20 @@ class Agent:
             action=decision.strategy,
             should_retry=decision.should_retry,
             details=decision.reason,
+            trigger=decision.trigger,
+            budget=decision.budget,
         )
         state.add_event(
             EventType.REVISION_STARTED,
             action=decision.strategy,
             reason=decision.reason,
-            metadata={"should_retry": decision.should_retry},
+            metadata={"should_retry": decision.should_retry, "trigger": decision.trigger, "budget": decision.budget},
         )
         if not decision.should_retry:
-            state.unresolved_questions.append(
-                f"step {state.step_count}: verification kept failing after {state.revision_count} revisions"
+            what = "a tool kept raising errors" if decision.budget == "tool_error" else (
+                "the result stayed unstable" if verification.outcome == OUTCOME_UNSTABLE else "verification kept failing"
             )
+            state.unresolved_questions.append(f"step {state.step_count}: {what}; no retries left ({decision.reason})")
         # Control returns to dynamic tool selection: the outer `run` loop's
         # next iteration calls `self.selector.select(state)` again, now
         # informed by the revision + failure just recorded in state.
@@ -332,6 +434,25 @@ class Agent:
             return self.llm.complete("Provide a concise best-effort final answer given the analysis so far.", user_prompt)
         except Exception:  # noqa: BLE001 - never let answer synthesis crash the run
             return "No final answer could be produced; see unresolved_questions and failures in the trajectory."
+
+
+def _unchecked_provenance(declared: list[int] | None) -> dict:
+    """The provenance record of an answer no check ran on. The declaration is
+    kept as what the model said; nothing was verified or inferred."""
+    return {
+        "declared_source_steps": list(declared) if declared else None,
+        "verified_source_steps": [],
+        "inferred_source_steps": [],
+        "source_chain": [],
+        "status": "not_checked",
+        "reasons": [],
+    }
+
+
+def _provenance_summary(provenance: dict | None) -> dict:
+    """The part of a provenance record that goes into the event log."""
+    keys = ("declared_source_steps", "verified_source_steps", "inferred_source_steps", "source_chain", "status")
+    return {k: (provenance or {}).get(k) for k in keys}
 
 
 def _default_dataset_info(df: pd.DataFrame) -> dict:

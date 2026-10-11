@@ -37,7 +37,7 @@ def test_demo_run_shows_every_step_kind_the_page_renders(response):
 def test_every_choice_carries_a_candidate_evaluation_and_the_failure_causes_a_revision(response):
     for step in response.trajectory:
         if step.step_type == "tool_action":
-            assert [c.tool for c in step.selection.candidates] == ["data_inspection", "python_analysis", "statistical_analysis", "visualization"]
+            assert [c.tool for c in step.selection.candidates] == ["data_inspection", "python_analysis", "sql_analysis", "statistical_analysis", "visualization"]
     failed = response.trajectory[3]
     assert "unknown columns" in failed.error
     assert failed.revision.action == "retry_with_corrected_arguments"

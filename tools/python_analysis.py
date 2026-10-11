@@ -50,6 +50,16 @@ _ALLOWED_BUILTINS = {
 }
 
 
+def _same_frame(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    """Same labels, dtypes and values (missing values in the same places count as equal)."""
+    if a is b:
+        return True
+    try:
+        return a.shape == b.shape and list(a.columns) == list(b.columns) and bool(a.equals(b))
+    except Exception:  # noqa: BLE001 - an uncomparable frame is treated as changed
+        return False
+
+
 class PythonAnalysisTool(Tool):
     name = "python_analysis"
     description = (
@@ -58,7 +68,9 @@ class PythonAnalysisTool(Tool):
         "calculations that data inspection alone cannot answer. Provide a "
         "'code' snippet that assigns its answer to a variable named 'result'. "
         "'df', 'pd', 'np', 'scipy', and 'stats' (scipy.stats) are already "
-        "available -- no need to import them. A small set of safe modules "
+        "available -- no need to import them. To clean the data for the steps "
+        "that follow, assign the cleaned frame back to 'df' (e.g. df = df.dropna()): "
+        "every later tool will then use it. A small set of safe modules "
         "(math, statistics, itertools, collections) may also be imported if "
         "needed; other imports (os, sys, subprocess, ...) are blocked."
     )
@@ -78,14 +90,26 @@ class PythonAnalysisTool(Tool):
                     "Must assign the answer to a variable named 'result'. "
                     "Example: \"result = df.groupby('city')['sales'].mean()\""
                 ),
-            }
+            },
+            "keep_duplicates": {
+                "type": "boolean",
+                "description": (
+                    "Optional. Set to true only when the task wants exact duplicate rows counted as "
+                    "they are. Without it, a result that changes once duplicate rows are removed "
+                    "fails verification."
+                ),
+            },
         }
 
     def run(self, state: "AnalysisState", code: str = "", **_: Any) -> ToolResult:
         if not code or not code.strip():
             return self._error("no code provided")
 
-        df = state.dataframe
+        # The snippet works on its own copy, so the shared working dataset only
+        # changes through the result returned below, never as a side effect.
+        original = state.dataframe
+        df = original.copy()
+        before_shape = (len(original), list(original.columns))
         local_ns: dict[str, Any] = {"df": df, "pd": pd, "np": np, "scipy": scipy, "stats": stats}
         stdout = io.StringIO()
         try:
@@ -103,6 +127,8 @@ class PythonAnalysisTool(Tool):
 
         result = local_ns["result"]
         data = _serialize_result(result)
+        if result is None:
+            data["no_result"] = True  # the snippet assigned None (a NaN result is serialized as None too)
         printed = stdout.getvalue().strip()
         summary = f"Executed code; {self.describe_result(data, _SUMMARY_PREVIEW_CHARS)}"
         if printed:
@@ -111,7 +137,31 @@ class PythonAnalysisTool(Tool):
         if printed:
             data["stdout"] = printed
 
-        return ToolResult(tool_name=self.name, status=ToolStatus.SUCCESS, summary=summary, data=data)
+        # Whatever `df` holds after the snippet becomes the shared working
+        # dataset if its contents differ from the frame the snippet received:
+        # a reassignment (`df = df.dropna()`) or an in-place edit
+        # (`df['x'] = df['x'].fillna(0)`), including one that keeps the shape.
+        after = local_ns.get("df")
+        replaced = None
+        if isinstance(after, pd.DataFrame) and not _same_frame(after, original):
+            replaced = after
+        edited_in_place = replaced is not None and replaced is df
+        if replaced is not None and (len(replaced), list(replaced.columns)) == before_shape:
+            summary += " Working dataset changed (values or types, same shape); all later steps use it."
+        elif replaced is not None:
+            summary += (
+                f" Working dataset replaced: {before_shape[0]} -> {len(replaced)} rows, "
+                f"{len(replaced.columns)} columns; all later steps use it."
+            )
+
+        return ToolResult(
+            tool_name=self.name,
+            status=ToolStatus.SUCCESS,
+            summary=summary,
+            data=data,
+            dataframe=replaced,
+            dataframe_edited_in_place=edited_in_place,
+        )
 
     def describe_result(self, data: dict[str, Any], max_chars: int) -> str:
         """Scalars in full; series/dicts/lists as their first entries; a

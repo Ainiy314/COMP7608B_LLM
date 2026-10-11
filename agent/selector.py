@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
 from agent.llm import LLMInterface
+from agent.provenance import normalize_declared_steps
 from agent.state import AnalysisState
 from tools.registry import ToolRegistry
 
@@ -56,7 +57,11 @@ How to decide:
   arguments. If a verification failed, use its stated reason to change your approach.
 - If a data-quality finding affects the result the task asks for, handle it the way the task specifies.
 - When the observations already contain what is needed, give the final answer, quoting numbers
-  exactly as they appear in the results.
+  exactly as they appear in the results, and list in "source_steps" the step numbers whose results
+  the answer states. Only what a step returned counts as a source: not the code you wrote, not the task text.
+- To check an important result independently, compute the same quantity again with a
+  different tool (for example sql_analysis) and pass "check_of": <the step number of that result>.
+  The numbers are compared automatically; a disagreement means one computation is wrong.
 
 Respond with ONLY a JSON object, no prose. To take an action:
 {"interpretation": "<what the latest result tells you; empty on the first step>",
@@ -67,7 +72,8 @@ Respond with ONLY a JSON object, no prose. To take an action:
  "reason": "<why this tool now>",
  "data_quality_findings": ["<optional: facts you established that are not already listed>"]}
 When you can answer the task:
-{"interpretation": "<...>", "action": "final_answer", "final_answer": "<answer text>", "reason": "<why you can answer now>"}
+{"interpretation": "<...>", "action": "final_answer", "final_answer": "<answer text>",
+ "source_steps": [<step numbers whose results the answer states>], "reason": "<why you can answer now>"}
 """
 
 _ARGUMENTS_SYSTEM_PROMPT = """You fill in the arguments of a tool call for a data-analysis agent.
@@ -100,6 +106,10 @@ class SelectorDecision:
     next_objective: str = ""
     findings: list[str] = field(default_factory=list)
     """Data-quality facts the model reports (recorded with source ``"llm"``)."""
+    source_steps: list[int] | None = None
+    """With a final answer: the steps the model says the answer rests on.
+    ``None`` when it declared none (or the declaration was unusable). A
+    statement to be checked by the provenance check, not a fact."""
 
 
 class SelectorProtocol(Protocol):
@@ -182,7 +192,12 @@ class ToolSelector:
             final_answer = raw.get("final_answer")
             if not isinstance(final_answer, str) or not final_answer.strip():
                 raise SelectorError("final_answer action missing non-empty 'final_answer'")
-            return SelectorDecision(action="final_answer", final_answer=final_answer, **common)
+            return SelectorDecision(
+                action="final_answer",
+                final_answer=final_answer,
+                source_steps=normalize_declared_steps(raw.get("source_steps")),  # lenient: never an error
+                **common,
+            )
 
         tool_name = raw.get("selected_tool", raw.get("tool"))
         if not isinstance(tool_name, str) or tool_name not in self.registry:

@@ -9,10 +9,17 @@ explicit so it can be reviewed (DECISION[D7]):
 * **Recovery rate** -- among runs whose *first* candidate answer was wrong,
   the fraction whose *final* answer is right. Exact because every candidate
   answer is recorded and scored, not only the last.
-* **Verification effectiveness** -- over candidate answers that were verified:
-  ``detection_rate`` = P(flagged | answer wrong), ``false_alarm_rate`` =
-  P(flagged | answer right). Reported as a pair, since a verifier that flags
-  everything has perfect detection and is useless.
+* **Verification effectiveness (v1, kept for old summaries)** -- over candidate
+  answers that were verified: ``detection_rate`` = P(flagged | answer wrong),
+  ``false_alarm_rate`` = P(flagged | answer right), both read from the
+  two-valued ``verified`` flag.
+* **Answer alarms (v2)** -- the conclusion of the answer checks set against the
+  answer's ground-truth label, failure / unstable / unable to check kept apart
+  (``answer_alarms``).
+* **Check outcomes** -- counts and rates of the five outcomes for returned
+  answers (``answer_outcomes``, with the check pass rate) and for step checks
+  (``step_check_outcomes``). A check pass rate is not an accuracy.
+* **Source declarations** -- how often an answer named no source step.
 * **Tool selection appropriateness** -- fraction of tool selections that fall
   in the task's ``valid_tools`` set (several tools may be valid). This is
   the coarse, task-level notion; whether a tool was suitable *given the
@@ -27,6 +34,25 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
+
+from agent.state import (
+    ANSWER_UNCHECKED,
+    OUTCOME_FAILURE,
+    OUTCOME_PASS,
+    OUTCOME_PASS_DISCLOSED,
+    OUTCOME_UNABLE,
+    OUTCOME_UNSTABLE,
+    OUTCOMES_WORST_FIRST,
+)
+
+METRICS_VERSION = 2
+"""Written into every summary. Version 1 summaries (before 2026-10-11) have no
+such key; their ``verification`` block is the v1 definition, which version 2
+still reports unchanged next to the new blocks."""
+
+LEGACY_PASSED = "legacy_passed"
+LEGACY_FLAGGED = "legacy_flagged"
+NOT_RECOVERABLE = "not_recoverable"
 
 
 @dataclass
@@ -65,6 +91,11 @@ def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
+def _ratio(numerator: int, denominator: int) -> float | None:
+    """``None`` when there is nothing to divide by: an empty denominator is reported, not turned into 0."""
+    return numerator / denominator if denominator else None
+
+
 def _final_correct(run: RunRecord) -> bool | None:
     """``None`` = not auto-judgeable; a crashed run is a failure."""
     if run.final is None:
@@ -98,14 +129,203 @@ def recovery_rate(runs: list[RunRecord]) -> dict[str, Any]:
 
 
 def verification_effectiveness(runs: list[RunRecord]) -> dict[str, Any]:
+    """Definition v1, kept unchanged so that summaries written before
+    ``METRICS_VERSION`` 2 can be reproduced. It reads the two-valued
+    ``verified`` flag, which lumps failure and unstable together and drops
+    every answer whose flag is ``None``. Use ``answer_alarms`` instead."""
     judged = [a for r in runs for a in r.attempts if a.get("verified") is not None and a.get("correct") is not None]
     wrong = [a for a in judged if not a["correct"]]
     right = [a for a in judged if a["correct"]]
     return {
+        "definition": "v1_verified_flag",
         "detection_rate": (sum(1 for a in wrong if a["verified"] is False) / len(wrong)) if wrong else None,
         "false_alarm_rate": (sum(1 for a in right if a["verified"] is False) / len(right)) if right else None,
         "n_wrong_answers": len(wrong),
         "n_right_answers": len(right),
+    }
+
+
+def answer_conclusion(attempt: dict[str, Any]) -> str:
+    """How the checks ended for one recorded answer.
+
+    A record that carries ``outcome`` is read as it is: one of the five check
+    outcomes, or ``unchecked`` (no check ran on the answer). A record written
+    before outcomes existed only has ``verified``; the five-way outcome cannot
+    be recovered from it, so it gets a category of its own and is never
+    counted as one of the five:
+
+    * ``True``  -> ``legacy_passed`` (the checks of that time passed);
+    * ``False`` -> ``legacy_flagged`` (they held the answer back; whether that
+      would be failure or unstable today is unknown);
+    * ``None``  -> ``not_recoverable``."""
+    outcome = attempt.get("outcome")
+    if outcome in OUTCOMES_WORST_FIRST or outcome == ANSWER_UNCHECKED:
+        return outcome
+    if outcome:
+        return NOT_RECOVERABLE
+    return {True: LEGACY_PASSED, False: LEGACY_FLAGGED}.get(attempt.get("verified"), NOT_RECOVERABLE)
+
+
+def _outcome_distribution(conclusions: list[str]) -> dict[str, Any]:
+    """Counts of the five outcomes and their rates over ``n_checked`` (the
+    items a check ran on and that carry one of the five outcomes)."""
+    counts = {name: conclusions.count(name) for name in OUTCOMES_WORST_FIRST}
+    n_checked = sum(counts.values())
+    n_passed = counts[OUTCOME_PASS] + counts[OUTCOME_PASS_DISCLOSED]
+    return {
+        "n_checked": n_checked,
+        "counts": counts,
+        "rates": {name: _ratio(count, n_checked) for name, count in counts.items()},
+        "check_pass_rate": _ratio(n_passed, n_checked),
+        "unable_to_check_rate": _ratio(counts[OUTCOME_UNABLE], n_checked),
+        "pass_disclosed_rate": _ratio(counts[OUTCOME_PASS_DISCLOSED], n_checked),
+        "pass_disclosed_share_of_passes": _ratio(counts[OUTCOME_PASS_DISCLOSED], n_passed),
+    }
+
+
+def answer_outcomes(runs: list[RunRecord]) -> dict[str, Any]:
+    """How the answer checks ended for the answer each run returned
+    (``RunRecord.final``: the accepted answer, one per run).
+
+    Every rate has the same denominator, ``n_checked``: returned answers that
+    carry one of the five outcomes. Left out of it, and counted separately:
+
+    * ``n_unchecked``       -- no check ran (verification off, the no-tools
+      baseline, an answer synthesized when the steps ran out). This is not
+      ``unable_to_check``, which means a check ran and could not conclude;
+    * ``n_legacy_passed`` / ``n_legacy_flagged`` / ``n_not_recoverable`` --
+      records without an outcome (see ``answer_conclusion``);
+    * ``n_no_answer``       -- runs that returned nothing (crashed).
+
+    ``check_pass_rate`` = (pass + pass_disclosed) / n_checked. It says how
+    often the checks found nothing; it is not an accuracy."""
+    finals = [run.final for run in runs]
+    conclusions = [answer_conclusion(a) for a in finals if a is not None]
+    return {
+        "n_runs": len(runs),
+        "n_no_answer": sum(1 for a in finals if a is None),
+        "n_unchecked": conclusions.count(ANSWER_UNCHECKED),
+        "n_legacy_passed": conclusions.count(LEGACY_PASSED),
+        "n_legacy_flagged": conclusions.count(LEGACY_FLAGGED),
+        "n_not_recoverable": conclusions.count(NOT_RECOVERABLE),
+        **_outcome_distribution(conclusions),
+    }
+
+
+def step_check_outcomes(runs: list[RunRecord]) -> dict[str, Any]:
+    """How the step checks ended, over every step-level check in the stored
+    trajectories (one per verified tool call).
+
+    The denominator of every rate is ``n_checked``: step checks that carry
+    one of the five outcomes. A step check recorded before outcomes existed
+    only says passed / not passed; those are counted in
+    ``n_legacy_passed`` / ``n_legacy_not_passed`` and enter no rate. A tool
+    call no check ran on (verification off) leaves no check record, so it is
+    not in any count here. ``n_runs_without_trajectory`` are runs whose
+    record has no trajectory (crashed, or built by hand)."""
+    with_outcome: list[str] = []
+    legacy_passed = legacy_not_passed = 0
+    for run in runs:
+        for check in (run.trajectory or {}).get("verifications", []):
+            if check.get("scope", "step") != "step":
+                continue
+            if check.get("outcome") in OUTCOMES_WORST_FIRST:
+                with_outcome.append(check["outcome"])
+            elif check.get("passed"):
+                legacy_passed += 1
+            else:
+                legacy_not_passed += 1
+    return {
+        "n_runs_without_trajectory": sum(1 for run in runs if not run.trajectory),
+        "n_legacy_passed": legacy_passed,
+        "n_legacy_not_passed": legacy_not_passed,
+        **_outcome_distribution(with_outcome),
+    }
+
+
+def answer_alarms(runs: list[RunRecord]) -> dict[str, Any]:
+    """Definition v2 of verification effectiveness: what the answer checks
+    concluded, set against whether the answer was right.
+
+    Three things are kept apart:
+
+    * the **conclusion** of the checks on a candidate answer (``answer_conclusion``);
+    * whether that conclusion is an **alarm**: only ``failure`` and
+      ``unstable`` are, the two outcomes that hold an answer back. They are
+      reported separately as well as together. ``unable_to_check`` is not an
+      alarm and not a pass: it stays in the denominator and has its own rate;
+    * the **label**: ``correct`` from scoring the answer against the task's
+      ground truth, which the agent never sees. An answer without a label
+      (a ``manual`` task) is listed under ``unlabelled`` and enters no rate.
+
+    For each label the denominator is ``n_checked``: candidate answers with
+    that label that carry one of the five outcomes. Unchecked answers and
+    records without an outcome are in ``conclusions`` but in no rate.
+
+    Limits: the label is about the answer only. No intermediate result is
+    labelled right or wrong, so nothing here says whether a *step* check
+    caught a wrong intermediate result (``step_labels_available``). And an
+    alarm on a wrong answer does not show the check noticed *what* was wrong."""
+    groups: dict[str, list[str]] = {"wrong": [], "right": [], "unlabelled": []}
+    for run in runs:
+        for attempt in run.attempts:
+            correct = attempt.get("correct")
+            label = "unlabelled" if correct is None else ("right" if correct else "wrong")
+            groups[label].append(answer_conclusion(attempt))
+
+    def block(conclusions: list[str], rates: bool) -> dict[str, Any]:
+        names = (*OUTCOMES_WORST_FIRST, ANSWER_UNCHECKED, LEGACY_PASSED, LEGACY_FLAGGED, NOT_RECOVERABLE)
+        counted = {name: conclusions.count(name) for name in names if name in conclusions}
+        result: dict[str, Any] = {"n_answers": len(conclusions), "conclusions": counted}
+        if not rates:
+            return result
+        n_checked = sum(conclusions.count(name) for name in OUTCOMES_WORST_FIRST)
+        n_failure, n_unstable = conclusions.count(OUTCOME_FAILURE), conclusions.count(OUTCOME_UNSTABLE)
+        n_passed = conclusions.count(OUTCOME_PASS) + conclusions.count(OUTCOME_PASS_DISCLOSED)
+        return {
+            **result,
+            "n_checked": n_checked,
+            "alarm_rate": _ratio(n_failure + n_unstable, n_checked),
+            "failure_rate": _ratio(n_failure, n_checked),
+            "unstable_rate": _ratio(n_unstable, n_checked),
+            "unable_to_check_rate": _ratio(conclusions.count(OUTCOME_UNABLE), n_checked),
+            "pass_rate": _ratio(n_passed, n_checked),
+        }
+
+    return {
+        "definition": "v2_outcomes",
+        "wrong_answers": block(groups["wrong"], rates=True),
+        "right_answers": block(groups["right"], rates=True),
+        "unlabelled": block(groups["unlabelled"], rates=False),
+        "step_labels_available": False,
+    }
+
+
+def source_declarations(runs: list[RunRecord]) -> dict[str, Any]:
+    """How often the model said which steps its answer rests on, and what the
+    provenance check made of it. Counted over the answers the model itself
+    proposed and that carry a provenance record: a best-effort answer
+    synthesized when the step budget ran out can declare nothing, and a run
+    recorded before provenance existed has no record.
+
+    A high missing rate matters because an answer that declares no source is
+    returned as "source undetermined" without being held back."""
+    proposed = [
+        a
+        for r in runs
+        for a in r.attempts
+        if a.get("source_declared") is not None and a.get("origin", "selector") == "selector"
+    ]
+    declared = [a for a in proposed if a["source_declared"]]
+    statuses: dict[str, int] = {}
+    for attempt in proposed:
+        status = attempt.get("source_status") or "not_recorded"
+        statuses[status] = statuses.get(status, 0) + 1
+    return {
+        "n_answers": len(proposed),
+        "n_declared": len(declared),
+        "declaration_missing_rate": (1 - len(declared) / len(proposed)) if proposed else None,
+        "source_status_counts": dict(sorted(statuses.items())),
     }
 
 
@@ -145,6 +365,7 @@ def efficiency(runs: list[RunRecord]) -> dict[str, Any]:
 
 def summarize(runs: list[RunRecord]) -> dict[str, Any]:
     return {
+        "metrics_version": METRICS_VERSION,
         "n_runs": len(runs),
         "n_crashed": sum(1 for r in runs if r.error),
         "n_needs_manual_review": sum(1 for r in runs if r.final is not None and r.final.get("correct") is None),
@@ -152,6 +373,10 @@ def summarize(runs: list[RunRecord]) -> dict[str, Any]:
         "result_accuracy": result_accuracy(runs),
         "recovery": recovery_rate(runs),
         "verification": verification_effectiveness(runs),
+        "answer_outcomes": answer_outcomes(runs),
+        "step_check_outcomes": step_check_outcomes(runs),
+        "answer_alarms": answer_alarms(runs),
+        "sources": source_declarations(runs),
         "tool_selection": tool_selection_appropriateness(runs),
         "efficiency": efficiency(runs),
     }

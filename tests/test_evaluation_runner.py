@@ -54,7 +54,7 @@ def _config(**overrides) -> ExperimentConfig:
     return ExperimentConfig(systems=systems, **overrides)
 
 
-def test_shipped_experiment_config_is_valid_and_leaves_decision_d1_open():
+def test_shipped_experiment_config_is_valid_and_fixes_decision_d1():
     config = load_experiment_config(DEFAULT_CONFIG_PATH)
     names = [s.name for s in config.systems]
     assert names == [
@@ -65,7 +65,13 @@ def test_shipped_experiment_config_is_valid_and_leaves_decision_d1_open():
         "dynamic_verification_no_revision",
         "full_system",
     ]
-    assert config.fixed_tool_sequence is None
+    assert config.fixed_tool_sequence == ["data_inspection", "python_analysis"]
+    assert build_system(config.systems[1], config, MockLLM(["x"])) is not None
+
+
+def test_fixed_system_without_sequence_is_refused():
+    config = load_experiment_config(DEFAULT_CONFIG_PATH)
+    config.fixed_tool_sequence = None
     with pytest.raises(ExperimentConfigError, match="fixed_tool_sequence"):
         build_system(config.systems[1], config, MockLLM(["x"]))
 
@@ -82,7 +88,7 @@ def test_run_experiment_runs_every_system_and_scores_answers(tmp_path: Path):
         "The table has 12 rows.",  # no_tools
         _understanding(),  # full_system: task understanding
         json.dumps({"action": "call_tool", "tool": "data_inspection", "arguments": {"aspect": "overview"}, "reason": "count"}),
-        json.dumps({"action": "final_answer", "final_answer": "The dataset has 12 rows.", "reason": "done"}),
+        json.dumps({"action": "final_answer", "final_answer": "The dataset has 12 rows.", "source_steps": [1], "reason": "done"}),
     ]
     records_path = tmp_path / "out" / "records.jsonl"
     records = run_experiment(_tasks(tmp_path), _config(), MockLLM(responses), records_path=records_path)
@@ -105,8 +111,8 @@ def test_run_experiment_records_recovery_after_a_rejected_first_answer(tmp_path:
     responses = [
         _understanding(),
         json.dumps({"action": "call_tool", "tool": "data_inspection", "arguments": {"aspect": "overview"}, "reason": "look"}),
-        json.dumps({"action": "final_answer", "final_answer": "The dataset has 99 rows.", "reason": "guess"}),  # ungrounded + wrong
-        json.dumps({"action": "final_answer", "final_answer": "The dataset has 12 rows.", "reason": "fixed"}),
+        json.dumps({"action": "final_answer", "final_answer": "The dataset has 99 rows.", "source_steps": [1], "reason": "guess"}),  # ungrounded + wrong
+        json.dumps({"action": "final_answer", "final_answer": "The dataset has 12 rows.", "source_steps": [1], "reason": "fixed"}),
     ]
     config = _config()
     config.systems = [config.systems[1]]
@@ -173,3 +179,55 @@ def test_no_tools_baseline_only_shows_a_row_preview_and_makes_one_call():
     assert state.observations == [] and state.tool_selections == []
     assert state.final_answer == "about 30 rows"
     assert state.llm_usage["calls"] == 1
+
+
+# ---- the tool-error retry limit: experiment-wide default, system entry wins -------------------
+
+
+def _write_config(tmp_path: Path, top: dict, systems: list[dict]) -> Path:
+    path = tmp_path / "experiment.json"
+    path.write_text(json.dumps({**top, "systems": systems}), encoding="utf-8")
+    return path
+
+
+def _tool_error_limit(spec: SystemSpec, config: ExperimentConfig) -> tuple[int, int]:
+    agent = build_system(spec, config, MockLLM(["x"]))
+    return agent.config.max_tool_error_retries, agent.reviser.max_tool_error_retries
+
+
+def test_tool_error_retries_default_to_two_when_nothing_is_configured(tmp_path: Path):
+    config = load_experiment_config(_write_config(tmp_path, {}, [{"name": "a"}]))
+    assert config.max_tool_error_retries == 2
+    assert _tool_error_limit(config.systems[0], config) == (2, 2)
+    assert _tool_error_limit(_config().systems[1], _config()) == (2, 2)
+
+
+def test_an_experiment_wide_tool_error_limit_reaches_every_agent_system(tmp_path: Path):
+    config = load_experiment_config(_write_config(tmp_path, {"max_tool_error_retries": 4}, [{"name": "a"}, {"name": "b"}]))
+    assert [_tool_error_limit(spec, config) for spec in config.systems] == [(4, 4), (4, 4)]
+    assert build_system(config.systems[0], config, MockLLM(["x"])).config.max_revisions == 2  # the other budget is untouched
+
+
+def test_a_system_entry_overrides_the_experiment_wide_tool_error_limit(tmp_path: Path):
+    systems = [{"name": "own", "max_tool_error_retries": 0}, {"name": "inherits"}]
+    config = load_experiment_config(_write_config(tmp_path, {"max_tool_error_retries": 4}, systems))
+    assert _tool_error_limit(config.systems[0], config) == (0, 0)
+    assert _tool_error_limit(config.systems[1], config) == (4, 4)
+
+
+@pytest.mark.parametrize("bad", [-1, 1.5, "3", True, None])
+def test_an_invalid_tool_error_limit_is_refused_at_either_level(tmp_path: Path, bad):
+    with pytest.raises(ExperimentConfigError, match="max_tool_error_retries must be an integer >= 0"):
+        load_experiment_config(_write_config(tmp_path, {"max_tool_error_retries": bad}, [{"name": "a"}]))
+    with pytest.raises(ExperimentConfigError, match="a: max_tool_error_retries must be an integer >= 0"):
+        load_experiment_config(_write_config(tmp_path, {}, [{"name": "a", "max_tool_error_retries": bad}]))
+
+
+def test_the_shipped_config_needs_no_new_key_and_keeps_its_behaviour():
+    raw = json.loads(Path(DEFAULT_CONFIG_PATH).read_text(encoding="utf-8"))
+    assert "max_tool_error_retries" not in raw
+    assert all("max_tool_error_retries" not in system for system in raw["systems"])
+
+    config = load_experiment_config(DEFAULT_CONFIG_PATH)
+    agents = [s for s in config.systems if s.kind == "agent"]
+    assert [_tool_error_limit(spec, config) for spec in agents] == [(2, 2)] * len(agents)

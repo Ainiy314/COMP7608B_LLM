@@ -31,6 +31,7 @@ def render_state_for_llm(state: "AnalysisState") -> str:
     if state.candidate_operations:
         lines.append(f"OPERATIONS THAT MAY BE NEEDED (hints, not a plan): {state.candidate_operations}")
     lines.append(f"DATASET: {state.dataset_info}")
+    lines.append(_working_dataset_line(state))
 
     lines.append("")
     lines.extend(_findings_section(state))
@@ -45,9 +46,16 @@ def render_state_for_llm(state: "AnalysisState") -> str:
         for action in failed:
             outcome = "error" if action.status == "error" else "verification FAIL"
             lines.append(f"  - step {action.step} {action.tool}({_arguments_text(action.arguments)}) [{outcome}]")
-    rejected = [a for a in state.answer_attempts if a.verified is False]
+    unstable = [a for a in state.completed_actions if a.verification == "UNSTABLE"]
+    if unstable:
+        lines.append("")
+        lines.append("UNSTABLE RESULTS (not failures; the same call unchanged gives the same result):")
+        for action in unstable:
+            lines.append(f"  - step {action.step} {action.tool}({_arguments_text(action.arguments)})")
+    rejected = [a for a in state.answer_attempts if a.outcome in ("failure", "unstable")]
     if rejected:
-        lines.append(f"REJECTED FINAL ANSWER (failed verification): {rejected[-1].answer!r}")
+        why = "failed verification" if rejected[-1].outcome == "failure" else "rests on an unstable result"
+        lines.append(f"REJECTED FINAL ANSWER ({why}): {rejected[-1].answer!r}")
     if state.failures:
         lines.append(f"FAILURES: {state.failures}")
 
@@ -56,9 +64,48 @@ def render_state_for_llm(state: "AnalysisState") -> str:
     if state.revisions:
         revision = state.revisions[-1]
         lines.append(f"LAST REVISION: action={revision.action} should_retry={revision.should_retry} ({revision.trigger_reason})")
+    for budget in state.exhausted_budgets():
+        lines.append(_NO_RETRIES_LEFT[budget])
     if state.unresolved_questions:
         lines.append(f"UNRESOLVED QUESTIONS: {state.unresolved_questions}")
     return "\n".join(lines)
+
+
+# Shown once a retry budget has refused a retry (RELIABILITY.md section 11).
+_NO_RETRIES_LEFT = {
+    "tool_error": (
+        "NO RETRIES LEFT FOR TOOL ERRORS: do not try the call that raised again. Take a different route "
+        "(another tool or another computation), or answer from the results that passed their checks."
+    ),
+    "check": (
+        "NO REVISIONS LEFT FOR CHECK RESULTS: a further failed or unstable result will not be revised. "
+        "Answer from the results that passed their checks and state what could not be established."
+    ),
+}
+
+
+def _working_dataset_line(state: "AnalysisState") -> str:
+    """The shape every tool will read now, and which steps changed it."""
+    rows, columns = len(state.dataframe), len(state.dataframe.columns)
+    text = f"WORKING DATASET (what every tool reads): {rows} rows x {columns} columns"
+    raw_rows = state.dataset_info.get("n_rows")
+    undone = [c for c in state.working_frame_changes if c.get("rolled_back")]
+    if undone:
+        steps = ", ".join(f"step {c['step']}" for c in undone)
+        undone_text = f"; the change made by {steps} was undone because that step failed its check"
+    else:
+        undone_text = ""
+    effective = state.effective_frame_changes()
+    if not effective:
+        return text + " (unchanged from the input" + undone_text + ")"
+    changes = "; ".join(_change_text(c) for c in effective)
+    return text + f" (input had {raw_rows} rows; changed by {changes}{undone_text})"
+
+
+def _change_text(change: dict) -> str:
+    text = f"step {change['step']} {change['tool']}: {change['rows_before']} -> {change['rows_after']} rows"
+    same_shape = change["rows_before"] == change["rows_after"] and change["columns_before"] == change["columns_after"]
+    return text + (" (values or types changed)" if same_shape else "")
 
 
 def _findings_section(state: "AnalysisState") -> list[str]:
@@ -90,18 +137,31 @@ def _action_lines(action: "CompletedAction") -> list[str]:
     result_lines = (action.result_view or "(no output)").splitlines() or ["(no output)"]
     lines.append(f"      result: {result_lines[0]}")
     lines.extend(f"              {line}" for line in result_lines[1:])
-    if action.verification == "FAIL" and action.verification_reason:
-        lines.append(f"      verification failed because: {action.verification_reason}")
+    if action.verification_reason and action.verification in _REASON_PREFIX:
+        lines.append(f"      {_REASON_PREFIX[action.verification]}: {action.verification_reason}")
     if action.interpretation:
         lines.append(f"      your interpretation: {action.interpretation}")
     return lines
+
+
+# Shown under an action whose check did not plainly pass. Only FAIL means the
+# result was shown to be wrong in some way.
+_REASON_PREFIX = {
+    "FAIL": "verification failed because",
+    "UNSTABLE": "the result is unstable (not a failure)",
+    "UNABLE_TO_CHECK": "one check could not be done (this says nothing about the result)",
+    "PASS_DISCLOSED": "passed with a stated choice",
+}
 
 
 def _verification_line(state: "AnalysisState") -> str:
     status = state.verification_status()
     text = f"VERIFICATION STATUS: last step check={status['last_step_check']}, step checks={status['n_step_checks']}"
     if status["open_failures"]:
-        open_ = "; ".join(f"step {f['step']} {f['method']}: {f['reason']}" for f in status["open_failures"])
+        open_ = "; ".join(
+            f"step {f['step']} {f['method']}{' (unstable)' if f.get('outcome') == 'unstable' else ''}: {f['reason']}"
+            for f in status["open_failures"]
+        )
         text += f", OPEN FAILURES (not yet redone successfully): {open_}"
     else:
         text += ", no open failures"

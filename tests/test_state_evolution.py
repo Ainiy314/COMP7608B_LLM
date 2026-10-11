@@ -120,13 +120,16 @@ def test_a_data_quality_verification_failure_becomes_a_finding():
 
 def test_verification_status_tracks_open_failures(sample_state: AnalysisState):
     assert sample_state.verification_status() == {
-        "last_step_check": "none", "n_step_checks": 0, "open_failures": [], "rejected_final_answers": 0,
+        "last_step_check": "none", "n_step_checks": 0, "open_failures": [], "unable_to_check": 0,
+        "rejected_final_answers": 0,
     }
     _act(sample_state, "python_analysis", {"code": "result = 1"})
     sample_state.record_verification(False, "result changes without duplicates", "duplicate_sensitivity")
     status = sample_state.verification_status()
     assert status["last_step_check"] == "FAIL"
-    assert status["open_failures"] == [{"step": 1, "method": "duplicate_sensitivity", "reason": "result changes without duplicates"}]
+    assert status["open_failures"] == [
+        {"step": 1, "method": "duplicate_sensitivity", "reason": "result changes without duplicates", "outcome": "failure"}
+    ]
 
     _act(sample_state, "python_analysis", {"code": "result = 2"})
     sample_state.record_verification(True, "ok", "execution_status")

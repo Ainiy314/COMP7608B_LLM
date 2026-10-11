@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import random
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -22,6 +22,7 @@ from agent.core import Agent, AgentConfig
 from agent.llm import LLMInterface
 from baselines.no_tools import NoToolsBaseline
 from evaluation.metrics import RunRecord
+from evaluation.run_store import save_run
 from evaluation.scoring import score_answer
 from evaluation.tasks import EvalTask
 from tools.registry import ToolRegistry
@@ -42,6 +43,8 @@ class SystemSpec:
     """``"agent"`` (an ``Agent`` configuration) or ``"no_tools"`` (Baseline 1)."""
     agent_config: dict[str, Any] = field(default_factory=dict)
     """Overrides applied on top of the experiment-wide agent defaults."""
+    label: str = ""
+    description: str = ""
 
 
 @dataclass
@@ -52,9 +55,13 @@ class ExperimentConfig:
     tasks_path: str = "data/tasks.json"
     max_steps: int = 8
     max_revisions: int = 2
+    max_tool_error_retries: int = 2
+    """Experiment-wide default; a system entry that sets it takes precedence."""
     fixed_tool_sequence: list[str] | None = None
     fixed_fill_arguments_with_llm: bool = True
     no_tools_max_rows: int = 20
+    ui_systems: list[str] = field(default_factory=list)
+    """The systems the web UI offers, in display order (see ``service.list_systems``)."""
 
 
 _AGENT_FIELDS = {f.name for f in fields(AgentConfig)}
@@ -77,6 +84,10 @@ def load_experiment_config(path: str | Path = DEFAULT_CONFIG_PATH) -> Experiment
     config = ExperimentConfig(systems=systems, **raw)
     if config.repeats < 1:
         raise ExperimentConfigError("repeats must be >= 1")
+    _check_retry_limit(config.max_tool_error_retries, "max_tool_error_retries")
+    missing_ui = [n for n in config.ui_systems if n not in names]
+    if missing_ui:
+        raise ExperimentConfigError(f"ui_systems refers to unknown systems: {missing_ui}")
     return config
 
 
@@ -84,6 +95,8 @@ def _parse_system(entry: dict[str, Any]) -> SystemSpec:
     entry = {k: v for k, v in entry.items() if not k.startswith("_")}
     name = entry.pop("name", None)
     kind = entry.pop("kind", "agent")
+    label = entry.pop("label", "")
+    description = entry.pop("description", "")
     if not name:
         raise ExperimentConfigError("every system needs a 'name'")
     if kind not in ("agent", "no_tools"):
@@ -91,17 +104,45 @@ def _parse_system(entry: dict[str, Any]) -> SystemSpec:
     unknown = set(entry) - _AGENT_FIELDS
     if unknown:
         raise ExperimentConfigError(f"{name}: unknown AgentConfig fields {sorted(unknown)}")
-    return SystemSpec(name=name, kind=kind, agent_config=entry)
+    if "max_tool_error_retries" in entry:
+        _check_retry_limit(entry["max_tool_error_retries"], f"{name}: max_tool_error_retries")
+    return SystemSpec(name=name, kind=kind, agent_config=entry, label=label, description=description)
 
 
-def build_system(spec: SystemSpec, config: ExperimentConfig, llm: LLMInterface) -> Any:
-    """A fresh runnable system (object with ``run(task, dataframe)``)."""
+def _check_retry_limit(value: Any, where: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ExperimentConfigError(f"{where} must be an integer >= 0, got {value!r}")
+
+
+def with_overrides(spec: SystemSpec, overrides: dict[str, Any]) -> SystemSpec:
+    """``spec`` with per-request AgentConfig overrides layered on top (``None`` = keep).
+    Used by the API so a single run can change a setting without a new system entry."""
+    overrides = {k: v for k, v in overrides.items() if v is not None}
+    if not overrides:
+        return spec
+    if spec.kind == "no_tools":
+        raise ExperimentConfigError(f"system {spec.name!r} has no agent settings to override")
+    unknown = set(overrides) - _AGENT_FIELDS
+    if unknown:
+        raise ExperimentConfigError(f"unknown override fields {sorted(unknown)}")
+    return replace(spec, agent_config={**spec.agent_config, **overrides})
+
+
+def build_system(
+    spec: SystemSpec, config: ExperimentConfig, llm: LLMInterface, tools: ToolRegistry | None = None
+) -> Any:
+    """A fresh runnable system (object with ``run(task, dataframe)``).
+
+    This is the single place the four baselines are constructed: the experiment
+    runner and the web API both call it, so a system means the same thing in
+    both. ``tools`` lets the caller choose where tools write their output."""
     if spec.kind == "no_tools":
         return NoToolsBaseline(llm, max_rows=config.no_tools_max_rows)
 
     settings: dict[str, Any] = {
         "max_steps": config.max_steps,
         "max_revisions": config.max_revisions,
+        "max_tool_error_retries": config.max_tool_error_retries,
         "fixed_fill_arguments_with_llm": config.fixed_fill_arguments_with_llm,
         **spec.agent_config,
     }
@@ -112,7 +153,7 @@ def build_system(spec: SystemSpec, config: ExperimentConfig, llm: LLMInterface) 
                 "in the experiment config (experimental-design decision D1, see DECISIONS.md)"
             )
         settings["fixed_tool_sequence"] = list(config.fixed_tool_sequence)
-    return Agent(llm=llm, tools=ToolRegistry(), config=AgentConfig(**settings))
+    return Agent(llm=llm, tools=tools or ToolRegistry(), config=AgentConfig(**settings))
 
 
 def run_one(
@@ -148,6 +189,10 @@ def run_one(
             {
                 "answer": attempt.answer,
                 "verified": attempt.verified,
+                "outcome": attempt.outcome,
+                "origin": attempt.origin,
+                "source_status": attempt.provenance.get("status"),
+                "source_declared": bool(attempt.provenance.get("declared_source_steps")) if attempt.provenance else None,
                 "accepted": attempt.accepted,
                 "correct": score.correct,
                 "accuracy": score.accuracy,
@@ -157,6 +202,14 @@ def run_one(
     record.selected_tools = [s.selected_tool for s in state.tool_selections if s.selected_tool != "(none)"]
     record.cost = state.cost()
     record.trajectory = state.to_log_dict()
+    save_run(
+        state,
+        system=spec.name,
+        system_label=spec.label,
+        source="experiment",
+        task_id=task.task_id,
+        ground_truth=task.ground_truth,
+    )
     return record
 
 

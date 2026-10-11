@@ -38,11 +38,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from tools.registry import default_tools
 from tools.visualization import REPO_ROOT
 
 CATEGORIES = {"data_exploration", "aggregation", "statistical_analysis", "visualization", "multi_step"}
 GROUND_TRUTH_TYPES = {"number", "contains_all", "manual"}
-TOOL_NAMES = {"data_inspection", "python_analysis", "statistical_analysis", "visualization"}
+TOOL_NAMES = frozenset(tool.name for tool in default_tools())
+"""The names a task may list in ``valid_tools``: exactly the registered tools,
+read from the registry so the two cannot drift apart. Which of them a given
+task lists is the task author's decision, not derived from this set."""
 
 
 class TaskFormatError(ValueError):

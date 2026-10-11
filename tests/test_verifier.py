@@ -5,6 +5,34 @@ from agent.verifier import Verifier
 from tools.statistical_analysis import StatisticalAnalysisTool
 
 
+def test_an_undefined_pearson_r_is_reported_as_undefined_not_as_a_mismatch():
+    """A constant column makes r NaN in the tool and in the recomputation. The
+    two agree; the step still must not pass, and the reason must say why."""
+    import pandas as pd
+
+    from agent.verifier import RecomputationStrategy
+
+    df = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0], "y": [5.0, 5.0, 5.0, 5.0]})
+    state = AnalysisState(task="t", dataframe=df, initial_dataframe=df.copy(), dataset_info={})
+    arguments = {"test": "pearsonr", "columns": ["x", "y"]}
+    result = StatisticalAnalysisTool().run(state, **arguments)
+    state.next_step()
+    obs = state.record_observation("statistical_analysis", arguments, result)
+
+    recomputation = RecomputationStrategy().check(state, obs)
+    assert recomputation.outcome == "failure" and not recomputation.passed
+    assert "undefined" in recomputation.reason and "mismatch" not in recomputation.reason
+    assert recomputation.evidence["undefined"] is True
+
+    combined = Verifier().verify(state, obs)
+    assert combined.outcome == "failure" and "mismatch" not in combined.reason
+
+    # A reported value against an undefined recomputation is still a real disagreement.
+    obs.data["r"] = 0.5
+    disagreement = RecomputationStrategy().check(state, obs)
+    assert disagreement.outcome == "failure" and "mismatch" in disagreement.reason
+
+
 def test_verifier_passes_valid_pearsonr(sample_state: AnalysisState):
     tool = StatisticalAnalysisTool()
     result = tool.run(sample_state, test="pearsonr", columns=["sales", "satisfaction"])

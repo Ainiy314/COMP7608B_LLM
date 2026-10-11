@@ -1,0 +1,245 @@
+{
+  "_generated_by": "scripts/build_dsbench_tasks.py -- edit the script, not this file",
+  "_notes": {
+    "source": "Adapted from DSBench (Jing et al., ICLR 2025), data-analysis tasks from ModelOff. Research and educational use only.",
+    "official_answer": "the answer DSBench publishes for the original multiple-choice question",
+    "naive_answer": "a plausible wrong answer (D02: lines instead of invoices; D09: home games only)"
+  },
+  "tasks": [
+    {
+      "task_id": "D01",
+      "category": "aggregation",
+      "question": "The data is sales data from a hardware store for the first 6 months of 2013. It has a line for each different item type sold on each invoice; one or more lines may belong to a single invoice. Quantity is the quantity of that item type sold on that invoice. Each invoice is associated with one Manager On Duty and one Sales Person. Over the entire analysis period, what was the quantity of item 10 sold while John Jones was the Manager on duty?",
+      "dataset": "data/dsbench/hardware_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 554.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000034 question1",
+        "official_answer": "B (closest to 600)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "D02",
+      "category": "aggregation",
+      "question": "The data is sales data from a hardware store for the first 6 months of 2013. It has a line for each different item type sold on each invoice; one or more lines may belong to a single invoice. Quantity is the quantity of that item type sold on that invoice. Each invoice is associated with one Manager On Duty and one Sales Person. How many invoices did sales person Sally create over the analysis period?",
+      "dataset": "data/dsbench/hardware_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 650.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000034 question5",
+        "official_answer": "D (650)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false,
+        "naive_answer": 985
+      }
+    },
+    {
+      "task_id": "D03",
+      "category": "multi_step",
+      "question": "The data is sales data from a hardware store for the first 6 months of 2013. It has a line for each different item type sold on each invoice; one or more lines may belong to a single invoice. Quantity is the quantity of that item type sold on that invoice. Each invoice is associated with one Manager On Duty and one Sales Person. During the month of February, how many postal codes bought more than 400 products by quantity?",
+      "dataset": "data/dsbench/hardware_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 5.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000034 question7",
+        "official_answer": "C (5)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D04",
+      "category": "multi_step",
+      "question": "The data is sales data from a hardware store for the first 6 months of 2013. It has a line for each different item type sold on each invoice; one or more lines may belong to a single invoice. Quantity is the quantity of that item type sold on that invoice. Each invoice is associated with one Manager On Duty and one Sales Person. What was the invoice number of the largest invoice by revenue that sales person Wendel wrote during the analysis period?",
+      "dataset": "data/dsbench/hardware_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 143.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000034 question10",
+        "official_answer": "A (143)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D05",
+      "category": "multi_step",
+      "question": "The data is sales data from a hardware store for the first 6 months of 2013. It has a line for each different item type sold on each invoice; one or more lines may belong to a single invoice. Quantity is the quantity of that item type sold on that invoice. Each invoice is associated with one Manager On Duty and one Sales Person. Only considering postal codes 3013, 3017 and 3031, which item code had the highest total profit during the month of February?",
+      "dataset": "data/dsbench/hardware_sales.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 17.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000034 question13",
+        "official_answer": "C (17)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D06",
+      "category": "data_exploration",
+      "question": "The data is one year of hourly electricity usage from a smart meter, one record per hour, provided in a poorly structured and unsorted format. The hour identifies when the hour starts, so 8AM is from 8:00AM until 8:59AM. What is the average electricity usage per hour in February, in kWh?",
+      "dataset": "data/dsbench/electricity_usage.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.832915,
+        "abs_tol": 0.001
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000032 question2",
+        "official_answer": "D (0.833kWh)",
+        "data_quality_conditions": [
+          "unstructured_text",
+          "unsorted"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D07",
+      "category": "aggregation",
+      "question": "The data is one year of hourly electricity usage from a smart meter, one record per hour, provided in a poorly structured and unsorted format. The hour identifies when the hour starts, so 8AM is from 8:00AM until 8:59AM. Which day of the week has the highest average usage?",
+      "dataset": "data/dsbench/electricity_usage.csv",
+      "ground_truth": {
+        "type": "contains_all",
+        "values": [
+          "Sunday"
+        ]
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000032 question3",
+        "official_answer": "A (Sunday)",
+        "data_quality_conditions": [
+          "unstructured_text",
+          "unsorted"
+        ],
+        "expected_result_type": "category",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D08",
+      "category": "multi_step",
+      "question": "The data is one year of hourly electricity usage from a smart meter, one record per hour, provided in a poorly structured and unsorted format. The hour identifies when the hour starts, so 8AM is from 8:00AM until 8:59AM. What is the highest amount of electricity used in a continuous 4 hour period, in kWh?",
+      "dataset": "data/dsbench/electricity_usage.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 17.237,
+        "abs_tol": 0.001
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000032 question4",
+        "official_answer": "A (17.237kWh)",
+        "data_quality_conditions": [
+          "unstructured_text",
+          "unsorted"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "D09",
+      "category": "aggregation",
+      "question": "The data has one row for each of the 380 games of a football league season in which each of 20 teams plays every other team twice. Team_H is the home team and Team_A the away team; Score_H and Score_A are the goals each scored. A team receives 3 points for a win, 1 point for a draw and 0 points for a loss. How many goals did Bari score in the season?",
+      "dataset": "data/dsbench/league_games.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 33.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000010 question1",
+        "official_answer": "C (33)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false,
+        "naive_answer": 18
+      }
+    },
+    {
+      "task_id": "D10",
+      "category": "multi_step",
+      "question": "The data has one row for each of the 380 games of a football league season in which each of 20 teams plays every other team twice. Team_H is the home team and Team_A the away team; Score_H and Score_A are the goals each scored. A team receives 3 points for a win, 1 point for a draw and 0 points for a loss. How many teams finished the season with more than 50 points?",
+      "dataset": "data/dsbench/league_games.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 11.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "DSBench 00000010 question3",
+        "official_answer": "D (11)",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    }
+  ]
+}

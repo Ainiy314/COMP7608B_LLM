@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import recovery from './__fixtures__/trajectory_recovery.json'
-import { argumentText, fmtScore, statusMeta, stepIcon, stepSummary, toolLabel, truncate } from './format'
+import { argumentText, fmtScore, outcomeMeta, sourceBadge, sourceText, statusMeta, stepIcon, stepSummary, toolLabel, truncate } from './format'
 
 const steps = recovery.trajectory
 
@@ -75,5 +75,50 @@ describe('stepSummary (collapsed one-liners come from real step fields)', () => 
 
   it('has nothing to say for a step without goal or observation', () => {
     expect(stepSummary({ step_type: 'tool_action' })).toEqual({ goal: '', result: '' })
+  })
+})
+
+describe('where an answer comes from', () => {
+  const base = { declared_source_steps: [3], verified_source_steps: [3], inferred_source_steps: [] }
+
+  it('keeps the declaration of the model, the verified source and a guess apart', () => {
+    expect(sourceText({ ...base, status: 'verified' })).toBe(
+      'Source: step 3 (verified against the step output; declared by the model: step 3)',
+    )
+    const undeclared = { declared_source_steps: null, verified_source_steps: [], inferred_source_steps: [2, 4], status: 'undetermined' }
+    expect(sourceText(undeclared)).toBe(
+      'Source undetermined (no source declared by the model; number matching suggests step 2, step 4 — a guess, not a verified source)',
+    )
+    expect(sourceText({ ...base, verified_source_steps: [], status: 'rejected' })).toBe('Source rejected (declared by the model: step 3)')
+    expect(sourceText({ ...base, status: 'unstable' })).toContain('rests on an unstable result')
+    expect(sourceText({ ...base, verified_source_steps: [], status: 'not_checked' })).toBe('Source not checked (declared by the model: step 3)')
+  })
+
+  it('does not call a verified source undetermined just because one check could not be done', () => {
+    const text = sourceText({ ...base, status: 'verified_incomplete' })
+    expect(text).toContain('Source: step 3 (verified against the step output')
+    expect(text).toContain('part of the answer could not be checked')
+    expect(text).not.toContain('undetermined')
+  })
+
+  it('has a short form for the run history', () => {
+    expect(sourceBadge({ status: 'verified', declared: [3], verified: [3], inferred: [] })).toBe('source: step 3')
+    expect(sourceBadge({ status: 'verified_incomplete', declared: [3], verified: [3], inferred: [] })).toBe('source: step 3 (not fully checked)')
+    expect(sourceBadge({ status: 'undetermined', declared: null, verified: [], inferred: [2] })).toBe('source undetermined, none declared')
+    expect(sourceBadge({ status: 'undetermined', declared: [2], verified: [], inferred: [] })).toBe('source undetermined')
+    expect(sourceBadge({ status: 'not_recorded', declared: null, verified: [], inferred: [] })).toBe('')
+    expect(sourceBadge(undefined)).toBe('')
+  })
+
+  it('shows nothing for a run saved before sources were recorded', () => {
+    expect(sourceText(undefined)).toBe('')
+    expect(sourceText({})).toBe('')
+    expect(sourceText({ declared_source_steps: null, status: 'not_checked' })).toBe('')
+  })
+
+  it('never shows an unchecked or undetermined answer as a pass', () => {
+    expect(outcomeMeta('unable_to_check').text).toBe('Not checked')
+    expect(outcomeMeta('unstable').text).not.toContain('passed')
+    expect(outcomeMeta(undefined, null).text).toBe('Not checked')
   })
 })

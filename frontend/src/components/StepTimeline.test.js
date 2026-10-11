@@ -37,7 +37,7 @@ describe('StepTimeline', () => {
       '✓ Completed',
       '✓ Completed',
       '✗ Tool error',
-      '⚠ Verification failed',
+      '⚠ Unstable result',
       '✓ Completed',
       '✓ Completed',
     ])

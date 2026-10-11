@@ -8,11 +8,25 @@ import rejected from './__fixtures__/trajectory_rejected_answer.json'
 vi.mock('./api', () => ({
   analyze: vi.fn(),
   getHealth: vi.fn(),
+  getRun: vi.fn(),
+  getRuns: vi.fn(),
+  getSystems: vi.fn(),
   artifactUrl: (path) => `http://backend${path}`,
 }))
 
-import { analyze, getHealth } from './api'
+import { analyze, getHealth, getRuns, getSystems } from './api'
 import App from './App.vue'
+
+// The four baselines, as GET /api/systems returns them (labels/descriptions from configs/experiment.json).
+const SYSTEMS = {
+  default: 'full_system',
+  systems: [
+    { name: 'no_tools', label: 'B1 · LLM without tools', description: 'No tools.', kind: 'no_tools' },
+    { name: 'fixed_no_verification', label: 'B2 · Fixed tool-use agent', description: 'Fixed order.', kind: 'agent' },
+    { name: 'dynamic_no_verification', label: 'B3 · Dynamic, no verification', description: 'No checks.', kind: 'agent' },
+    { name: 'full_system', label: 'B4 · Proposed adaptive agent', description: 'Everything on.', kind: 'agent' },
+  ],
+}
 
 async function run(wrapper, task = 'Is the difference significant?') {
   await wrapper.get('textarea').setValue(task)
@@ -23,6 +37,8 @@ async function run(wrapper, task = 'Is the difference significant?') {
 beforeEach(() => {
   vi.resetAllMocks()
   getHealth.mockResolvedValue({ status: 'ok', llm_provider: 'deepseek' })
+  getSystems.mockResolvedValue(SYSTEMS)
+  getRuns.mockResolvedValue([])
 })
 
 describe('App', () => {
@@ -34,11 +50,33 @@ describe('App', () => {
     expect(wrapper.get('button:not(.step-header)').attributes('disabled')).toBeDefined() // no task yet
   })
 
-  it('sends the task and dataset to the backend', async () => {
+  it('sends the task, dataset and the default system to the backend', async () => {
     analyze.mockResolvedValue(recovery)
     const wrapper = mount(App)
     await run(wrapper, 'my task')
-    expect(analyze).toHaveBeenCalledWith({ task: 'my task', dataset: { kind: 'sample' } })
+    expect(analyze).toHaveBeenCalledWith({ task: 'my task', dataset: { kind: 'sample' }, system: 'full_system' })
+  })
+
+  it('offers the four baselines and runs the one the user picks', async () => {
+    analyze.mockResolvedValue(recovery)
+    const wrapper = mount(App)
+    await flushPromises()
+
+    const options = wrapper.findAll('#system option').map((o) => o.text())
+    expect(options).toEqual(SYSTEMS.systems.map((s) => s.label))
+    expect(wrapper.get('#system').element.value).toBe('full_system')
+    expect(wrapper.text()).toContain('Everything on.')
+
+    await wrapper.get('#system').setValue('no_tools')
+    await run(wrapper, 'my task')
+    expect(analyze).toHaveBeenCalledWith({ task: 'my task', dataset: { kind: 'sample' }, system: 'no_tools' })
+  })
+
+  it('shows which system produced the run', async () => {
+    analyze.mockResolvedValue({ ...recovery, system: 'full_system', system_label: 'B4 · Proposed adaptive agent' })
+    const wrapper = mount(App)
+    await run(wrapper)
+    expect(wrapper.get('.task-card').text()).toContain('System: B4 · Proposed adaptive agent')
   })
 
   it('shows Task, then the agent trajectory, the answer, and a collapsed Analysis State', async () => {
@@ -50,7 +88,9 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Agent Trajectory')
     expect(wrapper.findAll('.timeline-list .step-card')).toHaveLength(recovery.trajectory.length)
     expect(wrapper.get('.answer-card').text()).toContain(recovery.answer.text)
-    expect(wrapper.get('.answer-card').text()).toContain('✓ Verified')
+    expect(wrapper.get('.answer-card').text()).toContain('✓ Checks passed')
+    expect(wrapper.get('.answer-card .source-line').text()).toContain('verified against the step output')
+    expect(wrapper.get('.answer-card .source-line').text()).toContain('declared by the model')
     expect(wrapper.get('.state-panel').text()).toContain('Analysis State')
     expect(wrapper.find('.state-body').exists()).toBe(false)
 
@@ -94,13 +134,13 @@ describe('App', () => {
   })
 
   it('handles a response with an empty trajectory and no analysis state', async () => {
-    analyze.mockResolvedValue({ ...recovery, trajectory: [], analysis_state: null, answer: { ...recovery.answer, text: null, verified: null } })
+    analyze.mockResolvedValue({ ...recovery, trajectory: [], analysis_state: null, answer: { ...recovery.answer, text: null, verified: null, outcome: 'unchecked' } })
     const wrapper = mount(App)
     await run(wrapper)
 
     expect(wrapper.text()).toContain('No steps were recorded for this run.')
     expect(wrapper.get('.answer-card').text()).toContain('(no final answer produced)')
-    expect(wrapper.get('.answer-card').text()).toContain('Not verified')
+    expect(wrapper.get('.answer-card').text()).toContain('Not checked')
     await wrapper.get('button.state-header').trigger('click')
     expect(wrapper.text()).toContain('No analysis state is available')
   })

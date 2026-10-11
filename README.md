@@ -129,14 +129,15 @@ cd frontend && npm run build   # production build
     A rejected answer sends the agent back to tool selection.
   * `understanding.py` -- `TaskUnderstander`: one LLM call that restates
     the objective and expected output; hints only, not a tool plan.
-  * `revision.py` -- `Reviser`: bounded by `max_revisions`, hands control
+  * `revision.py` -- `Reviser`: two separate budgets (`max_tool_error_retries`
+    for tool errors, `max_revisions` for check results), hands control
     back to `ToolSelector` rather than picking the next tool itself.
   * `core.py` -- `Agent`: orchestrates the loop only; no selection,
     execution, or verification logic lives here.
   * `events.py` -- `AgentEvent`/`EventType`, the real-time-ready event
     log stored on `AnalysisState.events` (a future WebSocket/SSE endpoint
     can just forward these; no agent redesign needed).
-* `tools/` -- the four semantic tools and `ToolRegistry`/`ToolSpec`. Each
+* `tools/` -- the five semantic tools and `ToolRegistry`/`ToolSpec`. Each
   tool defines `describe_result()`, the compact form of its output that the
   LLM reads (scalars in full, series/dataframes as previews, plots as their
   underlying numbers) -- never a raw DataFrame or image.
@@ -158,34 +159,33 @@ cd frontend && npm run build   # production build
 
 ## Tools
 
-`tools/registry.py` registers exactly four semantic tools (CLAUDE.md
-section 4 requires *exactly* four -- see "Should we add a fifth?" below).
-Each tool's `name`/`description`/`input_schema`/cost/reliability come
+`tools/registry.py` registers five semantic tools: the four analysis
+tools plus `sql_analysis`, which gives an independent computation path for
+cross-checking results. Each tool's `name`/`description`/`input_schema`/cost/reliability come
 from `tools/base.py`'s `ToolSpec` and are what the LLM sees when
 `ToolSelector` (`agent/selector.py`) makes a dynamic-selection decision.
 
 | Tool (`name`) | File | Semantic responsibility | Required args | Key options | cost / reliability priors |
 |---|---|---|---|---|---|
-| `data_inspection` | `tools/data_inspection.py` | Schema, dtypes, missing values, duplicates, descriptive stats | *(none)* | `aspect`: `overview` \| `schema` \| `missing` \| `duplicates` \| `describe`; optional `columns` subset | 0.1 / 0.98 |
-| `python_analysis` | `tools/python_analysis.py` | General tabular computation: filter / group / aggregate / transform | `code` | Arbitrary pandas/numpy snippet run against `df`, must assign to `result` | 0.35 / 0.85 |
+| `data_inspection` | `tools/data_inspection.py` | Schema, dtypes, missing values, duplicates, descriptive stats, data-quality report | *(none)* | `aspect`: `overview` \| `schema` \| `missing` \| `duplicates` \| `describe` \| `quality`; optional `columns` subset | 0.1 / 0.98 |
+| `python_analysis` | `tools/python_analysis.py` | General tabular computation: filter / group / aggregate / transform / clean | `code` | Arbitrary pandas/numpy snippet run against `df`, must assign to `result`; assigning `df` replaces the working dataset for later steps | 0.35 / 0.85 |
+| `sql_analysis` | `tools/sql_analysis.py` | Read-only SQL over the working dataset (table `data`): aggregation, grouping, ranking; an independent check of a python result | `query` | One `SELECT` (or `WITH ... SELECT`); optional `check_of` (step number of a scalar result to cross-check). No statistical functions. | 0.2 / 0.9 |
 | `statistical_analysis` | `tools/statistical_analysis.py` | Statistical tests, correlation, confidence intervals | `test`, `columns` | `test`: `ttest_ind` \| `pearsonr` \| `chi2_contingency` \| `describe_ci`; `confidence` (for `describe_ci`) | 0.3 / 0.95 |
 | `visualization` | `tools/visualization.py` | Plots that support reasoning: distributions, group comparisons, trends | `kind`, `x` | `kind`: `histogram` \| `bar` \| `scatter` \| `line` \| `box`; optional `y`, `group_by` | 0.4 / 0.9 |
 
 `estimated_cost`/`expected_reliability` are hand-set priors, not learned
-or measured at runtime (CLAUDE.md section 18: no learned scoring model
-yet) -- they're decision factors handed to the LLM alongside the current
-`AnalysisState`, per CLAUDE.md section 7.
+or measured at runtime -- they're decision factors handed to the LLM
+alongside the current `AnalysisState`.
 
-### Should we add a fifth tool?
+### Adding a tool
 
-CLAUDE.md section 4 says *exactly* four primary semantic tools, so a new
-top-level tool would go against the current spec without a deliberate
-scope change. If more capability is needed, prefer widening an existing
-tool's argument surface instead -- e.g. a new `aspect` on
-`data_inspection`, a new `test` on `statistical_analysis`, a new `kind`
-on `visualization` (`python_analysis` is already fully general via
-arbitrary code). That keeps "exactly four" intact while still growing
-what each tool can do.
+Add a class in `tools/`, register it in `tools/registry.py::default_tools`
+and in `backend/api/service.py::_build_tool_registry`, give it a label and
+icon in `frontend/src/format.js`, and add its name to the test doubles'
+tool list. The number of tools is a design choice, not a fixed rule. The
+project's guidance is still to prefer widening an existing tool's arguments
+when the new capability fits it (a new `test` on `statistical_analysis`, a
+new `kind` on `visualization`).
 
 ## API
 
@@ -209,8 +209,12 @@ what each tool can do.
   (`tool_selections`, `observations`, `verifications`, `revisions`, the
   ordered `events`, ...), which are kept for existing clients, it has:
 
-  * `answer` -- the returned answer text, whether it verified, how many
-    candidate answers were rejected first.
+  * `answer` -- the returned answer text, the outcome of its checks
+    (`pass`, `pass_disclosed`, `unstable`, `failure`, `unable_to_check`,
+    `unchecked`; passing the checks is not the same as being correct), how
+    many candidate answers were rejected first, and `provenance`: the source
+    steps the model declared, the ones the system verified against the steps'
+    output, and (when nothing was declared) the ones it only inferred.
   * `trajectory` -- the run as user-understandable **steps**, in order
     (step 0 is task understanding). See below.
   * `analysis_state` -- the agent's working memory at the end of the run.
@@ -263,7 +267,7 @@ vocabulary `tool_selection`, `tool_execution`, `observation`,
 Only what really happened is shown: a fixed-policy run has no candidate
 evaluation, so the UI shows none. The trajectory follows the agent's actual
 decisions -- a simple task may be Inspection -> Final Answer; there is no
-fixed four-tool pipeline. `tests/support/frontend_fixture.py` generates the
+fixed tool pipeline. `tests/support/frontend_fixture.py` generates the
 frontend's test fixtures from the real backend code path, and
 `tests/test_trajectory_api.py` fails if they drift from the API.
 

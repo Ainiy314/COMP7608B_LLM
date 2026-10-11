@@ -17,6 +17,8 @@ from enum import Enum
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
+    import pandas as pd
+
     from agent.state import AnalysisState
 
 
@@ -77,6 +79,13 @@ class ToolResult:
     """Paths to files produced by the tool (e.g. saved plots)."""
 
     error: str | None = None
+
+    dataframe: "pd.DataFrame | None" = None
+    dataframe_edited_in_place: bool = False
+    """With ``dataframe``: the tool changed the frame it was handed instead of
+    assigning a new one. Recorded in the working-dataset change log."""
+    """The shared working dataset this tool produced, when it replaced it
+    (see ``AnalysisState.set_working_dataframe``). ``None`` = unchanged."""
 
     @property
     def ok(self) -> bool:

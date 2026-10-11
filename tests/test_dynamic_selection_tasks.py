@@ -108,17 +108,21 @@ def test_failed_verification_triggers_revision_and_a_different_next_action(tasks
     assert _tools(state) == ["data_inspection", "python_analysis", "python_analysis"]
     naive, revised = state.completed_actions[1], state.completed_actions[2]
 
-    # the first computation is the naive answer, and verification catches it
+    # the first computation is the naive answer; the check finds that it depends on
+    # duplicate rows. That is "unstable", not a failed check, and it still starts a revision.
     assert float(state.observations[1].data["value"]) == pytest.approx(task.metadata["naive_answer"], rel=1e-6)
-    assert naive.verification == "FAIL" and "drop_duplicates" not in naive.arguments["code"]
+    assert naive.verification == "UNSTABLE" and "drop_duplicates" not in naive.arguments["code"]
+    assert naive.failed is False
     assert DUPLICATE_FAILURE in naive.verification_reason
     assert state.revisions[0].action == "recompute_with_data_cleaning"
     assert state.revisions[0].should_retry is True
+    assert (state.revisions[0].trigger, state.revisions[0].budget) == ("check_unstable", "check")
 
     # the failure -- with its reason -- is in the very next decision's input
     after_failure = llm.selection_prompts[2]
-    assert "verification failed because: " + DUPLICATE_FAILURE in after_failure
-    assert "FAILED OR REJECTED ATTEMPTS (do not repeat unchanged)" in after_failure
+    assert "the result is unstable (not a failure): " + DUPLICATE_FAILURE in after_failure
+    assert "FAILED OR REJECTED ATTEMPTS" not in after_failure  # an unstable result is not a failed attempt
+    assert "UNSTABLE RESULTS (not failures; the same call unchanged gives the same result)" in after_failure
     assert "OPEN FAILURES (not yet redone successfully): step 2 duplicate_sensitivity" in after_failure
     assert "LAST REVISION: action=recompute_with_data_cleaning" in after_failure
     assert "duplicates_affect_result" in after_failure  # the exposed data problem is now a finding
@@ -146,9 +150,12 @@ def test_t17_tool_choice_changes_after_the_real_error_observation(tasks, dirty_d
     assert state.tool_selections[2].selected_tool == "python_analysis"
     assert state.revisions[0].action == "retry_with_corrected_arguments"
 
-    # ... and the naive python result is then caught by verification and revised again
-    assert state.completed_actions[2].verification == "FAIL"
+    # ... and the naive python result is then found unstable and revised again.
+    # The tool error and the unstable result draw on different budgets.
+    assert state.completed_actions[2].verification == "UNSTABLE"
     assert state.revisions[1].action == "recompute_with_data_cleaning"
+    assert [r.budget for r in state.revisions] == ["tool_error", "check"]
+    assert (state.tool_error_retries, state.check_revisions) == (1, 1)
     assert score_answer(tasks["T17"].ground_truth, state.final_answer).correct is True
 
 
@@ -162,14 +169,14 @@ def test_selection_records_candidate_evaluation_objective_and_interpretation(tas
     for selection in state.tool_selections:
         if selection.selected_tool == "(none)":
             continue
-        assert [c["tool"] for c in selection.candidates] == ["data_inspection", "python_analysis", "statistical_analysis", "visualization"]
+        assert [c["tool"] for c in selection.candidates] == ["data_inspection", "python_analysis", "sql_analysis", "statistical_analysis", "visualization"]
         assert selection.relevance == max(c["relevance"] for c in selection.candidates)
         assert all("prior_expected_reliability" in c for c in selection.candidates)
         assert selection.next_objective
     assert [h["subtask"] for h in state.subtask_history][0] == "understand the data and its quality first"
     assert any(a.interpretation for a in state.completed_actions)  # e.g. "the check failed because duplicate rows ..."
     log_event = next(e for e in state.events if e.event_type.value == "TOOL_SELECTED")
-    assert len(log_event.metadata["candidates"]) == 4
+    assert len(log_event.metadata["candidates"]) == 5
 
     updates = [e for e in state.events if e.event_type.value == "STATE_UPDATED"]
     assert len(updates) >= len(state.observations)  # one state update after every observation

@@ -86,3 +86,24 @@ def test_suspicious_output_flags_series_with_missing_entries():
 def test_suspicious_output_allows_normal_results(sample_state: AnalysisState):
     obs = _execute(sample_state, "result = df.groupby('city')['sales'].sum()")
     assert SuspiciousOutputStrategy().check(sample_state, obs).passed
+
+
+def test_duplicate_sensitivity_passes_when_the_call_says_duplicates_are_kept_on_purpose():
+    state = _dup_state()
+    state.next_step()
+    obs = ToolExecutor(ToolRegistry()).execute(
+        state, "python_analysis", {"code": "result = df['sales'].sum()", "keep_duplicates": True}
+    )
+
+    result = DuplicateSensitivityStrategy().check(state, obs)
+    assert result.passed
+    assert "counted on purpose" in result.reason
+    # The decision and both values stay on record.
+    assert result.evidence["keep_duplicates"] is True
+    assert "32" in result.evidence["original"] and "22" in result.evidence["without_duplicates"]
+
+
+def test_the_duplicate_failure_says_how_to_keep_duplicates_on_purpose():
+    state = _dup_state()
+    obs = _execute(state, "result = df['sales'].sum()")
+    assert "keep_duplicates=true" in DuplicateSensitivityStrategy().check(state, obs).reason

@@ -35,7 +35,11 @@ def test_response_contains_answer_trajectory_and_analysis_state(client: TestClie
 
     assert {"answer", "trajectory", "analysis_state", "cost"} <= body.keys()
     assert body["answer"]["text"] == body["final_answer"] and body["answer"]["text"]
-    assert body["answer"]["verified"] is True
+    # The offline demo answer is a notice with no number and no declared source step, so
+    # its source cannot be determined: it is returned, and not reported as a pass.
+    assert body["answer"]["outcome"] == "unable_to_check" and body["answer"]["verified"] is None
+    assert body["answer"]["provenance"]["status"] == "undetermined"
+    assert body["answer"]["provenance"]["declared_source_steps"] is None
 
     steps = body["trajectory"]
     assert [(s["step_index"], s["step_type"]) for s in steps] == [
@@ -133,6 +137,7 @@ def test_fixture_matches_the_current_api_schema_and_step_structure(path: Path, f
 
 def test_fixtures_together_cover_every_status_the_ui_renders(fresh):
     statuses = {s["status"] for payload in fresh.values() for s in payload["trajectory"]}
-    assert {"completed", "failed", "verification_failed", "rejected"} <= statuses
+    # "verification_failed" and "not_checked" are rendered too; the frontend tests cover them with edited steps.
+    assert {"completed", "failed", "unstable", "rejected"} <= statuses
     types = {s["step_type"] for payload in fresh.values() for s in payload["trajectory"]}
     assert types == {"task_understanding", "tool_action", "final_answer"}

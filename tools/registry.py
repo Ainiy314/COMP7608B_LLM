@@ -5,6 +5,7 @@ from __future__ import annotations
 from tools.base import Tool, ToolSpec
 from tools.data_inspection import DataInspectionTool
 from tools.python_analysis import PythonAnalysisTool
+from tools.sql_analysis import SQLAnalysisTool
 from tools.statistical_analysis import StatisticalAnalysisTool
 from tools.visualization import VisualizationTool
 
@@ -44,6 +45,7 @@ def default_tools() -> list[Tool]:
     return [
         DataInspectionTool(),
         PythonAnalysisTool(),
+        SQLAnalysisTool(),
         StatisticalAnalysisTool(),
         VisualizationTool(),
     ]

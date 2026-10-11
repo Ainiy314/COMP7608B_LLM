@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from agent.answer_checks import AnalysisSupportCheck, NumericGroundingCheck
+from agent.answer_checks import AnswerProvenanceCheck, AnalysisSupportCheck, NumericGroundingCheck
 from agent.executor import ToolExecutor
 from agent.state import AnalysisState
 from agent.verifier import Verifier
@@ -60,9 +60,12 @@ def test_support_fails_when_latest_step_failed_verification_and_was_not_redone(s
     _run(sample_state, "data_inspection", {"aspect": "overview"})
     _run(sample_state, "python_analysis", {"code": "result = 1 / 0"})
     sample_state.record_verification(passed=False, reason="tool execution failed", method="execution_status")
-    result = AnalysisSupportCheck().check(sample_state, "The answer is fine.")
-    assert not result.passed
-    assert "not redone" in result.reason
+    # Since stage 2 this is the provenance check's question, and it is asked about the step
+    # the answer names as its source -- not about whichever step happens to be the latest.
+    result = AnswerProvenanceCheck().check(sample_state, "The answer is fine.", source_steps=[2])
+    assert result.outcome == "failure"
+    assert "raised an error" in result.reason
+    assert AnalysisSupportCheck().check(sample_state, "The answer is fine.").passed  # some tool did run
 
 
 def test_support_passes_once_the_failed_step_is_redone(sample_state: AnalysisState):
@@ -71,6 +74,9 @@ def test_support_passes_once_the_failed_step_is_redone(sample_state: AnalysisSta
     _run(sample_state, "python_analysis", {"code": "result = df['sales'].sum()"})
     sample_state.record_verification(passed=True, reason="ok", method="execution_status")
     assert AnalysisSupportCheck().check(sample_state, "Total sales were 2054.2.").passed
+    # The redone step is the source; the earlier failed attempt is not part of its chain.
+    result = AnswerProvenanceCheck().check(sample_state, "Total sales were 2054.2.", source_steps=[2])
+    assert result.outcome == "pass" and result.evidence["provenance"]["source_chain"] == [2]
 
 
 def test_verify_final_combines_checks_and_reports_first_failure(sample_state: AnalysisState):
@@ -80,7 +86,11 @@ def test_verify_final_combines_checks_and_reports_first_failure(sample_state: An
 
 
 def test_verify_final_respects_disabled_checks(sample_state: AnalysisState):
-    verifier = Verifier(disabled={"answer_support", "answer_grounding"})
+    verifier = Verifier(disabled={"answer_support", "answer_provenance", "answer_grounding"})
     verification = verifier.verify_final(sample_state, "Total sales are 9,999.")
     assert verification.passed
     assert verification.method == "none"
+
+    # With only the provenance check left, an answer that names no source is not a pass.
+    only_provenance = Verifier(disabled={"answer_support", "answer_grounding"}).verify_final(sample_state, "Total sales are 9,999.")
+    assert (only_provenance.outcome, only_provenance.passed, only_provenance.method) == ("unable_to_check", False, "answer_provenance")

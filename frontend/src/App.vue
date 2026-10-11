@@ -1,8 +1,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { analyze, getHealth } from './api'
+import { analyze, getHealth, getRun, getRuns, getSystems } from './api'
+import { outcomeMeta, sourceText } from './format'
 import StepTimeline from './components/StepTimeline.vue'
 import AnalysisStatePanel from './components/AnalysisStatePanel.vue'
+import RunHistory from './components/RunHistory.vue'
 
 const task = ref('')
 const datasetKind = ref('sample')
@@ -12,6 +14,11 @@ const status = ref('idle') // idle | running | done | error
 const errorMessage = ref('')
 const result = ref(null)
 const health = ref(null)
+const systems = ref([]) // the baselines the backend offers (GET /api/systems)
+const systemName = ref('')
+const runs = ref([]) // summaries of saved runs (GET /api/runs)
+const savedRun = ref(null) // set while the page shows a saved run instead of a live one
+const selectedSystem = computed(() => systems.value.find((s) => s.name === systemName.value) ?? null)
 
 onMounted(async () => {
   try {
@@ -19,7 +26,35 @@ onMounted(async () => {
   } catch (e) {
     health.value = { status: 'unreachable', llm_provider: '?' }
   }
+  try {
+    const listing = await getSystems()
+    systems.value = listing.systems
+    systemName.value = listing.default
+  } catch (e) {
+    errorMessage.value = `Could not load the system list: ${e.message || e}`
+  }
+  await loadRuns()
 })
+
+async function loadRuns() {
+  try {
+    runs.value = (await getRuns()) ?? []
+  } catch (e) {
+    runs.value = [] // the history is an extra: a live run still works without it
+  }
+}
+
+async function openRun(runId) {
+  errorMessage.value = ''
+  try {
+    const saved = await getRun(runId)
+    result.value = saved.response
+    savedRun.value = saved.summary
+    status.value = 'done'
+  } catch (e) {
+    errorMessage.value = e.message || String(e)
+  }
+}
 
 function onFileChange(event) {
   const file = event.target.files?.[0]
@@ -35,12 +70,14 @@ function onFileChange(event) {
 async function runAnalysis() {
   errorMessage.value = ''
   result.value = null
+  savedRun.value = null
   status.value = 'running'
   try {
     const dataset =
       datasetKind.value === 'sample' ? { kind: 'sample' } : { kind: 'csv_text', csv_text: csvText.value }
-    result.value = await analyze({ task: task.value, dataset })
+    result.value = await analyze({ task: task.value, dataset, system: systemName.value })
     status.value = 'done'
+    await loadRuns()
   } catch (e) {
     errorMessage.value = e.message || String(e)
     status.value = 'error'
@@ -55,9 +92,7 @@ const answer = computed(() => result.value?.answer ?? null)
 
 const verifiedLabel = computed(() => {
   if (!answer.value) return null
-  if (answer.value.verified === true) return { text: '✓ Verified', cls: 'ok' }
-  if (answer.value.verified === false) return { text: '⚠ Failed verification', cls: 'warn' }
-  return { text: 'Not verified', cls: 'neutral' }
+  return outcomeMeta(answer.value.outcome, answer.value.verified)
 })
 
 const runSummary = computed(() => {
@@ -83,6 +118,14 @@ const runSummary = computed(() => {
         v-model="task"
         placeholder="e.g. Is there a significant difference in sales between Electronics and Grocery departments?"
       ></textarea>
+    </div>
+
+    <div class="field">
+      <label for="system">System</label>
+      <select id="system" v-model="systemName" :disabled="!systems.length">
+        <option v-for="s in systems" :key="s.name" :value="s.name">{{ s.label }}</option>
+      </select>
+      <div v-if="selectedSystem" class="status-line">{{ selectedSystem.description }}</div>
     </div>
 
     <div class="field">
@@ -114,6 +157,8 @@ const runSummary = computed(() => {
     <div class="panel task-card">
       <h2>Task</h2>
       <p class="task-text">{{ result.task }}</p>
+      <p v-if="result.system_label" class="system-line">System: {{ result.system_label }}</p>
+      <p v-if="savedRun" class="saved-run-line">Saved run {{ savedRun.run_id }} — not a new run.</p>
       <p v-if="runSummary" class="run-summary">{{ runSummary }}</p>
     </div>
 
@@ -126,6 +171,7 @@ const runSummary = computed(() => {
         <span v-if="answer.n_rejected" class="badge warn">{{ answer.n_rejected }} rejected before this</span>
       </div>
       <p class="answer-text">{{ answer.text || '(no final answer produced)' }}</p>
+      <p v-if="sourceText(answer.provenance)" class="note source-line">{{ sourceText(answer.provenance) }}</p>
       <p v-if="result.unresolved_questions?.length" class="note">
         Open questions noted during the run: {{ result.unresolved_questions.join('; ') }}
       </p>
@@ -133,4 +179,6 @@ const runSummary = computed(() => {
 
     <AnalysisStatePanel :state="result.analysis_state" />
   </div>
+
+  <RunHistory :runs="runs" :active-run-id="savedRun?.run_id ?? result?.run_id ?? ''" @open="openRun" @refresh="loadRuns" />
 </template>

@@ -17,10 +17,24 @@ export function getHealth() {
   return request('/api/health')
 }
 
+export function getSystems() {
+  return request('/api/systems')
+}
+
 export function analyze(payload) {
   return request('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
+}
+
+// Summaries of every saved run, newest first.
+export function getRuns() {
+  return request('/api/runs')
+}
+
+// One saved run: { summary, response } where response is what /api/analyze returned.
+export function getRun(runId) {
+  return request(`/api/runs/${encodeURIComponent(runId)}`)
 }

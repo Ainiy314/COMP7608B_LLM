@@ -55,6 +55,28 @@ def test_load_tasks_rejects_invalid_tasks(tmp_path: Path, override: dict, messag
         load_tasks(_write(tmp_path, [_task(**override)]))
 
 
+def test_the_tools_a_task_may_list_are_exactly_the_registered_tools(tmp_path: Path):
+    from evaluation.tasks import TOOL_NAMES
+    from tools.registry import ToolRegistry
+
+    registered = ToolRegistry().names()
+    assert set(TOOL_NAMES) == set(registered)
+    assert "sql_analysis" in TOOL_NAMES
+
+    # Every registered tool can be listed; listing one is the task author's choice, never automatic.
+    for name in registered:
+        [task] = load_tasks(_write(tmp_path, [_task(valid_tools=[name])]))
+        assert task.valid_tools == [name]
+
+
+def test_the_shipped_task_files_still_list_the_tools_they_listed_before():
+    """Accepting ``sql_analysis`` as a name adds it to no task: which tasks SQL
+    is a valid choice for has not been decided."""
+    for path in ("data/tasks.json", "data/dsbench/tasks.json"):
+        tasks = load_tasks(path)
+        assert all("sql_analysis" not in task.valid_tools for task in tasks), path
+
+
 def test_load_tasks_rejects_duplicate_ids_and_empty_files(tmp_path: Path):
     with pytest.raises(TaskFormatError, match="duplicate task_id"):
         load_tasks(_write(tmp_path, [_task(), _task()]))

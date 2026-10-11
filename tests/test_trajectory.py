@@ -42,8 +42,8 @@ def _call(tool: str, **arguments) -> str:
     return json.dumps({"action": "call_tool", "selected_tool": tool, "arguments": arguments, "reason": f"use {tool}"})
 
 
-def _answer(text: str) -> str:
-    return json.dumps({"action": "final_answer", "final_answer": text, "reason": "done"})
+def _answer(text: str, source_steps: list[int] | None = None) -> str:
+    return json.dumps({"action": "final_answer", "final_answer": text, "source_steps": source_steps, "reason": "done"})
 
 
 # ---- structure and serialization ------------------------------------------------------------------
@@ -79,7 +79,7 @@ def test_tool_step_carries_the_decision_arguments_observation_and_state_update(d
     # decision: what was chosen, why, and how every candidate was evaluated
     assert inspection.selection["selected_tool"] == "data_inspection"
     assert inspection.selection["reason"] == "understand the data and its quality first"
-    assert [c["tool"] for c in inspection.selection["candidates"]] == ["data_inspection", "python_analysis", "statistical_analysis", "visualization"]
+    assert [c["tool"] for c in inspection.selection["candidates"]] == ["data_inspection", "python_analysis", "sql_analysis", "statistical_analysis", "visualization"]
     chosen = next(c for c in inspection.selection["candidates"] if c["tool"] == "data_inspection")
     assert chosen["relevance"] == 0.9 and "prior_expected_reliability" in chosen and chosen["capabilities"]
     assert inspection.subtask == "understand the data and its quality first"
@@ -161,7 +161,7 @@ def test_failed_tool_failed_verification_and_revision_are_distinct_statuses(dirt
     assert [(s.tool_name, s.status) for s in steps[1:]] == [
         ("data_inspection", "completed"),
         ("statistical_analysis", "failed"),
-        ("python_analysis", "verification_failed"),
+        ("python_analysis", "unstable"),
         ("python_analysis", "completed"),
         (None, "completed"),
     ]
@@ -174,6 +174,8 @@ def test_failed_tool_failed_verification_and_revision_are_distinct_statuses(dirt
     rejected_result = steps[3]
     assert rejected_result.observation["status"] == "success" and rejected_result.error is None
     assert rejected_result.verification["method"] == "duplicate_sensitivity"
+    assert (rejected_result.verification["status"], rejected_result.verification["outcome"]) == ("UNSTABLE", "unstable")
+    assert rejected_result.verification["passed"] is False
     assert rejected_result.revision["action"] == "recompute_with_data_cleaning"
     # the data problem the failed check exposed is recorded as a finding on that step
     assert [f["kind"] for f in rejected_result.state_update["new_findings"]] == ["duplicates_affect_result"]
@@ -284,14 +286,18 @@ def test_analysis_state_snapshot_is_working_memory_not_a_step_log(dirty_df, ques
     assert snapshot["current_subtask"] and snapshot["subtask_history"]
     assert {f["kind"] for f in snapshot["data_quality_findings"]} >= {"duplicates", "non_numeric_text", "duplicates_affect_result"}
     assert [a["tool"] for a in snapshot["completed_actions"]] == ["data_inspection", "statistical_analysis", "python_analysis", "python_analysis"]
+    # Only the tool error is a failed action; the unstable result is not.
     assert [(a["tool"], a["status"], a["verification"]) for a in snapshot["failed_actions"]] == [
         ("statistical_analysis", "error", "FAIL"),
-        ("python_analysis", "success", "FAIL"),
     ]
+    assert [a["verification"] for a in snapshot["completed_actions"]] == ["PASS", "FAIL", "UNSTABLE", "PASS"]
     assert snapshot["verification_status"]["last_step_check"] == "PASS"
     assert snapshot["verification_status"]["open_failures"] == []
     assert [r["action"] for r in snapshot["revision_history"]] == ["retry_with_corrected_arguments", "recompute_with_data_cleaning"]
-    assert snapshot["counts"] == {"steps": 5, "tool_calls": 4, "revisions": 2, "findings": len(snapshot["data_quality_findings"])}
+    assert snapshot["counts"] == {
+        "steps": 5, "tool_calls": 4, "revisions": 2, "tool_error_retries": 1, "check_revisions": 1,
+        "findings": len(snapshot["data_quality_findings"]),
+    }
     assert snapshot["dataset"]["n_rows"] == 235
     # working memory, not a log: none of the trajectory's per-step structure is in it
     assert "trajectory" not in snapshot and "events" not in snapshot and "selection" not in snapshot
@@ -307,7 +313,7 @@ def test_analysis_state_snapshot_does_not_expose_prompts_or_the_dataframe(dirty_
 def test_final_answer_summary_counts_rejected_attempts(dirty_df):
     state = _scripted_run(
         dirty_df,
-        [_call("data_inspection", aspect="overview"), _answer("Total sales are 9,999."), _call("data_inspection", aspect="schema"), _answer("There are 235 rows.")],
+        [_call("data_inspection", aspect="overview"), _answer("Total sales are 9,999."), _call("data_inspection", aspect="schema"), _answer("There are 235 rows.", [1])],
         max_steps=6,
     )
     summary = final_answer_summary(state)
