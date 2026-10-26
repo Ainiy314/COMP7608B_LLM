@@ -21,6 +21,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000034 question1",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "B (closest to 600)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -43,6 +46,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000034 question5",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "D (650)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -66,6 +72,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000034 question7",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "C (5)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -88,6 +97,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000034 question10",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "A (143)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -110,6 +122,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000034 question13",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "C (17)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -133,6 +148,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000032 question2",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "D (0.833kWh)",
         "data_quality_conditions": [
           "unstructured_text",
@@ -160,6 +178,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000032 question3",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "A (Sunday)",
         "data_quality_conditions": [
           "unstructured_text",
@@ -186,6 +207,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000032 question4",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "A (17.237kWh)",
         "data_quality_conditions": [
           "unstructured_text",
@@ -211,6 +235,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000010 question1",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "C (33)",
         "data_quality_conditions": [],
         "expected_result_type": "number",
@@ -234,6 +261,9 @@
       ],
       "metadata": {
         "source": "DSBench 00000010 question3",
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": "D (11)",
         "data_quality_conditions": [],
         "expected_result_type": "number",

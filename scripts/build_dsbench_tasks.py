@@ -150,6 +150,9 @@ def _task(
 ) -> dict[str, Any]:
     metadata: dict[str, Any] = {
         "source": source,
+        "source_url": "https://github.com/LiqiangJing/DSBench/tree/main/data_analysis",
+        "citation": "Jing et al. (2024). DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? ICLR 2025. arXiv:2409.07703.",
+        "source_usage": "DSBench README permits educational and research use; it prohibits commercial use without written permission.",
         "official_answer": official_answer,
         "data_quality_conditions": conditions or [],
         "expected_result_type": result_type,
