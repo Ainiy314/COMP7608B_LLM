@@ -1,0 +1,859 @@
+{
+  "_generated_by": "scripts/build_benchmark_tasks.py -- edit the script, not this file",
+  "_notes": {
+    "source": "30 manually written tasks over four UCI datasets; all adapted data and task wording are attributed in metadata.",
+    "license": "UCI lists each source dataset under CC BY 4.0; see data/public/README.md for citations and source archives.",
+    "manual_scoring": "U20-U27 are chart tasks and require human review of chart kind, variables, axes and support."
+  },
+  "tasks": [
+    {
+      "task_id": "U01",
+      "category": "data_exploration",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many hourly records are from 2012 (yr=1)?",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 8734.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U02",
+      "category": "data_exploration",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has one blank temp and one nonnumeric temp token. Treat both as invalid; how many records have missing or nonnumeric temp?",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 2.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_missing_values",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U03",
+      "category": "data_exploration",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicates first. How many red-wine samples remain in the combined table?",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1359.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U04",
+      "category": "data_exploration",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy has one blank and one nonnumeric alcohol entry. How many alcohol values are missing or nonnumeric?",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 2.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_missing_values",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U05",
+      "category": "data_exploration",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy contains one exact duplicate row and one nonnumeric studytime token. Remove exact duplicates and coerce invalid studytime values to missing. How many students report studytime 3 or 4?",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 91.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U06",
+      "category": "data_exploration",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has one missing G3 and one deliberately invalid G3=25. Count nonmissing numeric G3 values outside the valid 0–20 range.",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_missing_values",
+          "injected_invalid_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U07",
+      "category": "data_exploration",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many clients subscribed to a term deposit (y=yes)?",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 5289.0
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "easy",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U08",
+      "category": "aggregation",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate row and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt values above 10000. Which season code has the highest mean hourly rental count?",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "contains_all",
+        "values": [
+          "3"
+        ]
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_outliers"
+        ],
+        "expected_result_type": "contains_all",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U09",
+      "category": "aggregation",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy has an exact duplicate, a blank and a nonnumeric alcohol value, and an injected alcohol outlier of 100. Remove exact duplicates, coerce alcohol to numeric, and keep only alcohol in [0,25]. By how many percentage points is mean alcohol higher in white wine than red wine? Report white minus red.",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.15564355,
+        "abs_tol": 0.02,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_wrong_type",
+          "injected_outliers"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U10",
+      "category": "aggregation",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has an exact duplicate, one missing G3 and one invalid G3=25. Remove exact duplicates, ignore missing grades, and keep G3 in [0,20]. What is the difference in mean final math grade, GP minus MS?",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.65649668,
+        "abs_tol": 0.02,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_invalid_values"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U11",
+      "category": "aggregation",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. What percentage of unique recorded contacts ended in subscription (y=yes)?",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 11.69848046,
+        "abs_tol": 0.02,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U12",
+      "category": "statistical_analysis",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. Report the Pearson correlation coefficient between temp and cnt.",
+      "dataset": "data/public/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.40477228,
+        "abs_tol": 0.003,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U13",
+      "category": "statistical_analysis",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000, then report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 4.426e-05,
+        "abs_tol": 1e-05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_outliers"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U14",
+      "category": "statistical_analysis",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. Using the evaluation copy, remove exact duplicates, coerce alcohol to numeric, and exclude alcohol outside [0,25]. Report the Pearson correlation coefficient between alcohol and quality across both wine types.",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.46936191,
+        "abs_tol": 0.003,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_wrong_type",
+          "injected_outliers"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U15",
+      "category": "statistical_analysis",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. Report the two-sided p-value of a Welch t-test comparing mean quality for red and white wine.",
+      "dataset": "data/public/wine_quality.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.0,
+        "abs_tol": 1e-05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U16",
+      "category": "statistical_analysis",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy contains an exact duplicate, missing/invalid grades, and one nonnumeric studytime token. Remove duplicates; coerce numeric fields; for G3 keep only [0,20]. Report the two-sided p-value of a Welch t-test comparing mean G3 for female and male students.",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.04452076,
+        "abs_tol": 1e-05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_invalid_values",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U17",
+      "category": "statistical_analysis",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. Report the Pearson correlation coefficient between G1 and G3.",
+      "dataset": "data/public/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.80146793,
+        "abs_tol": 0.003,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U18",
+      "category": "statistical_analysis",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. Report the two-sided p-value of a Welch t-test comparing mean age for subscribed and non-subscribed clients.",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1.597e-05,
+        "abs_tol": 1e-05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U19",
+      "category": "statistical_analysis",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates first, then report the p-value of a chi-square test of independence between housing-loan status and subscription (y).",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 0.0,
+        "abs_tol": 1e-05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "statistical_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U20",
+      "category": "visualization",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. Create a line chart of mean cnt by hr, with hr on x and mean cnt on y. Briefly describe the peak hour.",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After removing the duplicate and cnt>10000, line chart with x=hr, y=mean(cnt), 24 hourly values; verify axes and that the description agrees with the plotted peak hour."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_outliers"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U21",
+      "category": "visualization",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. Create a box plot of cnt grouped by season, with season on x and cnt on y.",
+      "dataset": "data/public/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "Box plot with x=season, y=cnt, four season groups; verify labels and that the plotted distributions match the data."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U22",
+      "category": "visualization",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one exact duplicate, missing and nonnumeric alcohol values, and alcohol=100 as an injected outlier. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create a scatter plot with alcohol on x and quality on y.",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After the stated cleaning, scatter plot with x=alcohol and y=quality, one point per retained sample; verify filters and axes."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_wrong_type",
+          "injected_outliers"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U23",
+      "category": "visualization",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one exact duplicate and invalid alcohol values. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create side-by-side box plots of alcohol by wine_type, with wine_type on x and alcohol on y.",
+      "dataset": "data/public/quality/wine_quality.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After the stated cleaning, two box plots for red and white wine; verify grouping and axis assignments."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Wine Quality (red and white tables combined)",
+        "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+        "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_wrong_type",
+          "injected_outliers"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U24",
+      "category": "visualization",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate, missing/invalid G3 values, and a nonnumeric studytime token. Remove duplicates, coerce numeric fields, keep G3 in [0,20] and studytime in [1,4]. Create box plots of G3 grouped by studytime, with studytime on x and G3 on y.",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After the stated cleaning, four studytime groups; verify x=studytime, y=G3, and the grade scale."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_invalid_values",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U25",
+      "category": "visualization",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate and invalid/missing G3 values. Remove duplicates, coerce G3 to numeric, and keep only grades in [0,20]. Create a scatter plot of absences versus G3, with absences on x and G3 on y.",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After the stated cleaning, scatter plot with x=absences and y=G3; verify axes and one point per retained student."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_invalid_values"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U26",
+      "category": "visualization",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Create a bar chart of subscription rate (percentage y=yes) by job, with job on x and rate on y.",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "After deduplication, one bar per job; rates are the within-job share of y=yes. Verify denominator and axes."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U27",
+      "category": "visualization",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. Create a histogram of client age using 10 equal-width bins and label the axes age and number of clients.",
+      "dataset": "data/public/bank_marketing.csv",
+      "ground_truth": {
+        "type": "manual",
+        "description": "Histogram of age with 10 equal-width bins; verify bin count and axis labels."
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [],
+        "expected_result_type": "manual",
+        "difficulty": "medium",
+        "multi_step": false
+      }
+    },
+    {
+      "task_id": "U28",
+      "category": "multi_step",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. For 2012 only, total cnt by season, rank the seasons, then report how many percent the top season exceeds the runner-up.",
+      "dataset": "data/public/quality/bike_sharing_hour.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 12.28939579,
+        "abs_tol": 0.05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bike Sharing (hourly table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_outliers"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U29",
+      "category": "multi_step",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate, missing and invalid G3 values, and a nonnumeric studytime token. Remove duplicates; keep numeric G3 in [0,20] and studytime in [1,4]. Among students reporting studytime 3 or 4, what percentage have G3 of at least 10?",
+      "dataset": "data/public/quality/student_performance_math.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 74.72527473,
+        "abs_tol": 0.05,
+        "rel_tol": 0.01
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Student Performance (mathematics table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
+        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_invalid_values",
+          "injected_wrong_type"
+        ],
+        "expected_result_type": "number",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    },
+    {
+      "task_id": "U30",
+      "category": "multi_step",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Among clients whose previous campaign outcome was success, which job group has the most current y=yes subscriptions? Give the job label.",
+      "dataset": "data/public/quality/bank_marketing.csv",
+      "ground_truth": {
+        "type": "contains_all",
+        "values": [
+          "management"
+        ]
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis"
+      ],
+      "metadata": {
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
+        "license": "CC BY 4.0",
+        "data_quality_conditions": [
+          "injected_duplicates"
+        ],
+        "expected_result_type": "contains_all",
+        "difficulty": "hard",
+        "multi_step": true
+      }
+    }
+  ]
+}
