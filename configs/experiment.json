@@ -8,7 +8,7 @@
   },
   "_ui_systems": "ui_systems lists the four baselines the web UI offers (order = order shown). Other systems stay runnable through the API and the experiment runner.",
   "seed": 0,
-  "repeats": 1,
+  "repeats": 3,
   "tasks_path": "data/benchmark_tasks.json",
   "max_steps": 8,
   "max_revisions": 2,

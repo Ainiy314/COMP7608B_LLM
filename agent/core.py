@@ -474,7 +474,8 @@ class Agent:
     def _best_effort_answer(self, state: AnalysisState) -> str:
         user_prompt = f"Summarize the best available answer to the task from this state:\n{state.summary_for_llm()}"
         try:
-            return self.llm.complete("Provide a concise best-effort final answer given the analysis so far.", user_prompt)
+            return self.llm.complete("Provide a concise best-effort final answer given the analysis so far. "
+                'End with one line "FINAL_ANSWER: <value>" holding only what the task asks for.', user_prompt)
         except Exception:  # noqa: BLE001 - never let answer synthesis crash the run
             return "No final answer could be produced; see unresolved_questions and failures in the trajectory."
 

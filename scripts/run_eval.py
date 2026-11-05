@@ -3,6 +3,7 @@
     python scripts/run_eval.py                       # all systems, tasks from the config
     python scripts/run_eval.py --systems full_system dynamic_no_verification
     python scripts/run_eval.py --limit 3             # first 3 tasks only (cheap smoke run)
+    python scripts/run_eval.py --resume outputs/eval/<timestamp>   # finish an interrupted run
 
 Writes ``outputs/eval/<timestamp>/`` with ``records.jsonl`` (one full run per
 line, trajectory included), ``summary.json`` (metrics per system and per
@@ -27,7 +28,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from dotenv import load_dotenv  # noqa: E402
 
 from agent.llm import build_llm_from_env  # noqa: E402
-from evaluation.metrics import summarize_by  # noqa: E402
+from evaluation.metrics import paired_comparisons, summarize_by  # noqa: E402
 from evaluation.runner import DEFAULT_CONFIG_PATH, load_experiment_config, run_experiment  # noqa: E402
 from evaluation.tasks import load_tasks  # noqa: E402
 
@@ -38,6 +39,7 @@ def main() -> int:
     parser.add_argument("--tasks", help="task file (default: tasks_path from the config)")
     parser.add_argument("--systems", nargs="+", help="run only these systems")
     parser.add_argument("--limit", type=int, help="run only the first N tasks")
+    parser.add_argument("--resume", help="continue the run in this directory; finished runs are not repeated")
     parser.add_argument("--allow-mock", action="store_true", help="allow LLM_PROVIDER=mock (pipeline smoke test only)")
     args = parser.parse_args()
 
@@ -51,9 +53,15 @@ def main() -> int:
     if args.limit:
         tasks = tasks[: args.limit]
 
-    out_dir = REPO_ROOT / "outputs" / "eval" / datetime.now().strftime("%Y%m%d-%H%M%S")
-    out_dir.mkdir(parents=True)
-    shutil.copy(args.config, out_dir / "config.json")
+    if args.resume:
+        out_dir = Path(args.resume)
+        if not (out_dir / "records.jsonl").is_file():
+            print(f"nothing to resume: no records.jsonl in {out_dir}")
+            return 2
+    else:
+        out_dir = REPO_ROOT / "outputs" / "eval" / datetime.now().strftime("%Y%m%d-%H%M%S")
+        out_dir.mkdir(parents=True)
+        shutil.copy(args.config, out_dir / "config.json")
 
     llm = build_llm_from_env()
     print(f"{len(tasks)} tasks x {len(config.systems)} systems x {config.repeats} repeats -> {out_dir}")
@@ -64,12 +72,14 @@ def main() -> int:
         llm,
         system_names=args.systems,
         records_path=out_dir / "records.jsonl",
+        resume=bool(args.resume),
         on_record=lambda r: print(f"  {r.task_id} {r.system}#{r.repeat}: " + (f"CRASHED {r.error}" if r.error else str((r.final or {}).get("correct")))),
     )
 
     summary = {
         "by_system": summarize_by(records),
         "by_category": summarize_by(records, key=lambda r: f"{r.system} / {r.category}"),
+        "comparisons": paired_comparisons(records),
         "llm_usage_total": llm.usage.to_dict(),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")

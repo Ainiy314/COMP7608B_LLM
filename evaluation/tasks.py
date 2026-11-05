@@ -23,12 +23,19 @@ Dataset + User Question + Ground Truth + Task Metadata, never just a CSV).
 
 Ground-truth types (DECISION[D6] -- how answers are judged):
 
-* ``number``: correct if the answer states a number within
-  ``max(abs_tol, rel_tol * |value|)`` of ``value`` (plus rounding).
+* ``number``: correct if the judged text states a number within
+  ``max(abs_tol, rel_tol * |value|)`` of ``value`` (plus rounding). Optional:
+  ``alternatives`` (other acceptable values, for a task with several legitimate
+  readings) and ``accept_below`` (any value in [0, accept_below] is correct, for
+  p-values too small to state exactly).
+* ``categorical``: correct if any label in ``values`` appears as whole words.
 * ``contains_all``: correct if the answer mentions every string in ``values``
   (case-insensitive) -- for rankings, group names, yes/no keywords.
 * ``manual``: cannot be checked automatically (e.g. a plot); excluded from
   success/accuracy and counted separately for human review.
+
+``required_capabilities`` (optional) lists what a run must actually do on the
+task (see ``evaluation/tool_evidence.py``), for example produce a chart.
 """
 
 from __future__ import annotations
@@ -42,7 +49,8 @@ from tools.registry import default_tools
 from tools.visualization import REPO_ROOT
 
 CATEGORIES = {"data_exploration", "aggregation", "statistical_analysis", "visualization", "multi_step"}
-GROUND_TRUTH_TYPES = {"number", "contains_all", "manual"}
+GROUND_TRUTH_TYPES = {"number", "contains_all", "categorical", "manual"}
+CAPABILITIES = {"chart", "statistical_test"}
 TOOL_NAMES = frozenset(tool.name for tool in default_tools())
 """The names a task may list in ``valid_tools``: exactly the registered tools,
 read from the registry so the two cannot drift apart. Which of them a given
@@ -61,6 +69,8 @@ class GroundTruth:
     rel_tol: float = 0.0
     values: list[str] = field(default_factory=list)
     description: str = ""
+    alternatives: list[float] = field(default_factory=list)
+    accept_below: float | None = None
 
 
 @dataclass
@@ -75,6 +85,8 @@ class EvalTask:
     """Tools that can validly solve the task (several may). Used to judge tool
     selection without assuming a single correct tool."""
     metadata: dict[str, Any] = field(default_factory=dict)
+    required_capabilities: list[str] = field(default_factory=list)
+    """What a run must actually do on this task, judged from its record."""
 
     def dataset_path(self, root: Path = REPO_ROOT) -> Path:
         return root / self.dataset
@@ -119,6 +131,9 @@ def _parse_task(entry: Any, index: int) -> EvalTask:
     valid_tools = entry.get("valid_tools", [])
     if not isinstance(valid_tools, list) or not set(valid_tools) <= TOOL_NAMES:
         raise TaskFormatError(f"{label}: valid_tools must be a subset of {sorted(TOOL_NAMES)}")
+    required = entry.get("required_capabilities", [])
+    if not isinstance(required, list) or not set(required) <= CAPABILITIES:
+        raise TaskFormatError(f"{label}: required_capabilities must be a subset of {sorted(CAPABILITIES)}")
 
     return EvalTask(
         task_id=entry["task_id"],
@@ -128,7 +143,12 @@ def _parse_task(entry: Any, index: int) -> EvalTask:
         ground_truth=_parse_ground_truth(entry.get("ground_truth"), label),
         valid_tools=list(valid_tools),
         metadata=dict(entry.get("metadata") or {}),
+        required_capabilities=list(required),
     )
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _parse_ground_truth(raw: Any, label: str) -> GroundTruth:
@@ -139,8 +159,21 @@ def _parse_ground_truth(raw: Any, label: str) -> GroundTruth:
         value = raw.get("value")
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             raise TaskFormatError(f"{label}: ground_truth.value must be a number")
-        return GroundTruth(type=kind, value=float(value), abs_tol=float(raw.get("abs_tol", 0.0)), rel_tol=float(raw.get("rel_tol", 0.0)))
-    if kind == "contains_all":
+        alternatives = raw.get("alternatives", [])
+        accept_below = raw.get("accept_below")
+        if not isinstance(alternatives, list) or not all(_is_number(v) for v in alternatives):
+            raise TaskFormatError(f"{label}: ground_truth.alternatives must be a list of numbers")
+        if accept_below is not None and not _is_number(accept_below):
+            raise TaskFormatError(f"{label}: ground_truth.accept_below must be a number")
+        return GroundTruth(
+            type=kind,
+            value=float(value),
+            abs_tol=float(raw.get("abs_tol", 0.0)),
+            rel_tol=float(raw.get("rel_tol", 0.0)),
+            alternatives=[float(v) for v in alternatives],
+            accept_below=None if accept_below is None else float(accept_below),
+        )
+    if kind in ("contains_all", "categorical"):
         values = raw.get("values")
         if not isinstance(values, list) or not values or not all(isinstance(v, str) and v for v in values):
             raise TaskFormatError(f"{label}: ground_truth.values must be a non-empty list of strings")

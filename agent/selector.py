@@ -60,6 +60,7 @@ How to decide:
 - When the observations already contain what is needed, give the final answer, quoting numbers
   exactly as they appear in the results, and list in "source_steps" the step numbers whose results
   the answer states. Only what a step returned counts as a source: not the code you wrote, not the task text.
+  End the final_answer text with one line "FINAL_ANSWER: <value>" holding only what the task asks for.
   Also describe in "analysis" how the answer was computed in those steps; it is checked against the run record.
 - To check an important result independently, compute the same quantity again with a
   different tool (for example sql_analysis) and pass "check_of": <the step number of that result>.

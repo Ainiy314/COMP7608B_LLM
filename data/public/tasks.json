@@ -19,6 +19,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -45,6 +46,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -72,6 +74,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
         "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
@@ -98,6 +101,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
         "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
@@ -125,6 +129,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -152,6 +157,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -179,6 +185,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
         "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
@@ -207,6 +214,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -236,6 +244,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
         "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
@@ -267,6 +276,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -297,6 +307,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
         "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
@@ -326,6 +337,9 @@
         "python_analysis",
         "statistical_analysis"
       ],
+      "required_capabilities": [
+        "statistical_test"
+      ],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -345,13 +359,15 @@
       "ground_truth": {
         "type": "number",
         "value": 4.426e-05,
-        "abs_tol": 1e-05,
-        "rel_tol": 0.01
+        "rel_tol": 0.05
       },
       "valid_tools": [
         "data_inspection",
         "python_analysis",
         "statistical_analysis"
+      ],
+      "required_capabilities": [
+        "statistical_test"
       ],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
@@ -383,6 +399,9 @@
         "python_analysis",
         "statistical_analysis"
       ],
+      "required_capabilities": [
+        "statistical_test"
+      ],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
         "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
@@ -407,6 +426,7 @@
       "ground_truth": {
         "type": "number",
         "value": 0.0,
+        "accept_below": 0.001,
         "abs_tol": 1e-05,
         "rel_tol": 0.01
       },
@@ -414,6 +434,9 @@
         "data_inspection",
         "python_analysis",
         "statistical_analysis"
+      ],
+      "required_capabilities": [
+        "statistical_test"
       ],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
@@ -441,6 +464,9 @@
         "data_inspection",
         "python_analysis",
         "statistical_analysis"
+      ],
+      "required_capabilities": [
+        "statistical_test"
       ],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
@@ -474,6 +500,9 @@
         "python_analysis",
         "statistical_analysis"
       ],
+      "required_capabilities": [
+        "statistical_test"
+      ],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -493,13 +522,15 @@
       "ground_truth": {
         "type": "number",
         "value": 1.597e-05,
-        "abs_tol": 1e-05,
-        "rel_tol": 0.01
+        "rel_tol": 0.05
       },
       "valid_tools": [
         "data_inspection",
         "python_analysis",
         "statistical_analysis"
+      ],
+      "required_capabilities": [
+        "statistical_test"
       ],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
@@ -522,6 +553,7 @@
       "ground_truth": {
         "type": "number",
         "value": 0.0,
+        "accept_below": 0.001,
         "abs_tol": 1e-05,
         "rel_tol": 0.01
       },
@@ -529,6 +561,9 @@
         "data_inspection",
         "python_analysis",
         "statistical_analysis"
+      ],
+      "required_capabilities": [
+        "statistical_test"
       ],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
@@ -556,6 +591,9 @@
         "data_inspection",
         "python_analysis",
         "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
       ],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
@@ -585,6 +623,9 @@
         "python_analysis",
         "visualization"
       ],
+      "required_capabilities": [
+        "chart"
+      ],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -609,6 +650,9 @@
         "data_inspection",
         "python_analysis",
         "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
       ],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
@@ -640,6 +684,9 @@
         "python_analysis",
         "visualization"
       ],
+      "required_capabilities": [
+        "chart"
+      ],
       "metadata": {
         "source": "UCI Wine Quality (red and white tables combined)",
         "source_url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
@@ -669,6 +716,9 @@
         "data_inspection",
         "python_analysis",
         "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
       ],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
@@ -700,6 +750,9 @@
         "python_analysis",
         "visualization"
       ],
+      "required_capabilities": [
+        "chart"
+      ],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -729,6 +782,9 @@
         "python_analysis",
         "visualization"
       ],
+      "required_capabilities": [
+        "chart"
+      ],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
         "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
@@ -756,6 +812,9 @@
         "python_analysis",
         "visualization"
       ],
+      "required_capabilities": [
+        "chart"
+      ],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
         "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
@@ -782,6 +841,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bike Sharing (hourly table)",
         "source_url": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
@@ -811,6 +871,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Student Performance (mathematics table)",
         "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
@@ -842,6 +903,7 @@
         "data_inspection",
         "python_analysis"
       ],
+      "required_capabilities": [],
       "metadata": {
         "source": "UCI Bank Marketing (bank-full table)",
         "source_url": "https://archive.ics.uci.edu/dataset/222/bank",

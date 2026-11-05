@@ -21,9 +21,18 @@ explicit so it can be reviewed (DECISION[D7]):
   (``step_check_outcomes``). A check pass rate is not an accuracy.
 * **Source declarations** -- how often an answer named no source step.
 * **Tool selection appropriateness** -- fraction of tool selections that fall
-  in the task's ``valid_tools`` set (several tools may be valid). This is
-  the coarse, task-level notion; whether a tool was suitable *given the
-  state at that step* needs human or rubric review.
+  in the task's ``valid_tools`` set (several tools may be valid). Descriptive
+  only: Baseline 2's two tools are valid on every benchmark task, so it scores
+  100% by construction. Use the next two metrics as evidence.
+* **Capability coverage** -- among runs on tasks that require something (a
+  chart, a statistical test), how often the record shows it was done.
+  ``task_success_with_capabilities`` counts a run that skipped a requirement
+  as incorrect, even when its answer needs manual review.
+* **Strategy adaptation** -- after a setback, how often the next tool differed
+  and how often the next step worked, split by setback kind.
+* **Robustness** -- success on tasks with and without data quality conditions,
+  and whether repeats of one task agree. The two task groups differ in more
+  than data quality, so the gap is descriptive, not a causal effect.
 * **Efficiency** -- per-run means of steps, tool calls, LLM calls, tokens and
   latency, plus cost per correct answer (verification costs are included,
   so a system that is more accurate but far more expensive shows it).
@@ -44,11 +53,14 @@ from agent.state import (
     OUTCOME_UNSTABLE,
     OUTCOMES_WORST_FIRST,
 )
+from evaluation.uncertainty import paired_difference, task_ci
 
-METRICS_VERSION = 2
+METRICS_VERSION = 3
 """Written into every summary. Version 1 summaries (before 2026-10-11) have no
 such key; their ``verification`` block is the v1 definition, which version 2
-still reports unchanged next to the new blocks."""
+still reports unchanged next to the new blocks. Version 3 adds capability
+coverage, strategy adaptation, robustness, scoring basis and task-level
+confidence intervals; no earlier block changed."""
 
 LEGACY_PASSED = "legacy_passed"
 LEGACY_FLAGGED = "legacy_flagged"
@@ -73,6 +85,10 @@ class RunRecord:
     error: str | None = None
     """Set if the run crashed; such a run counts as an incorrect answer."""
     trajectory: dict[str, Any] = field(default_factory=dict)
+    required_capabilities: list[str] = field(default_factory=list)
+    capabilities_met: list[str] = field(default_factory=list)
+    data_quality_conditions: list[str] = field(default_factory=list)
+    strategy_events: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -369,6 +385,129 @@ def tool_selection_appropriateness(runs: list[RunRecord]) -> dict[str, Any]:
     }
 
 
+def _success_with_capabilities(run: RunRecord) -> bool | None:
+    if set(run.required_capabilities) - set(run.capabilities_met):
+        return False
+    return _final_correct(run)
+
+
+def capability_coverage(runs: list[RunRecord]) -> dict[str, Any]:
+    required = [run for run in runs if run.required_capabilities]
+    met = [run for run in required if set(run.required_capabilities) <= set(run.capabilities_met)]
+    by_capability: dict[str, dict[str, Any]] = {}
+    for capability in sorted({c for run in required for c in run.required_capabilities}):
+        needing = [run for run in required if capability in run.required_capabilities]
+        done = sum(1 for run in needing if capability in run.capabilities_met)
+        by_capability[capability] = {"rate": _ratio(done, len(needing)), "n_runs": len(needing)}
+    return {"rate": _ratio(len(met), len(required)), "n_runs": len(required), "by_capability": by_capability}
+
+
+def strategy_adaptation(runs: list[RunRecord]) -> dict[str, Any]:
+    def block(events: list[dict[str, Any]]) -> dict[str, Any]:
+        followed = [e for e in events if e.get("switched") is not None]
+        switched = [e for e in followed if e["switched"]]
+        stayed = [e for e in followed if not e["switched"]]
+        return {
+            "n_setbacks": len(events),
+            "n_followed": len(followed),
+            "switch_rate": _ratio(len(switched), len(followed)),
+            "next_ok_after_switch": _ratio(sum(1 for e in switched if e["next_ok"]), len(switched)),
+            "next_ok_after_same_tool": _ratio(sum(1 for e in stayed if e["next_ok"]), len(stayed)),
+        }
+
+    events = [event for run in runs for event in run.strategy_events]
+    return {
+        "tool_error": block([e for e in events if e.get("kind") == "tool_error"]),
+        "check": block([e for e in events if e.get("kind") == "check"]),
+    }
+
+
+def robustness(runs: list[RunRecord]) -> dict[str, Any]:
+    def success(group: list[RunRecord]) -> float | None:
+        judged = [c for c in map(_final_correct, group) if c is not None]
+        return _ratio(sum(judged), len(judged))
+
+    with_issues = success([r for r in runs if r.data_quality_conditions])
+    clean = success([r for r in runs if not r.data_quality_conditions])
+
+    by_task: dict[str, set[bool]] = defaultdict(set)
+    n_repeats: dict[str, int] = defaultdict(int)
+    for run in runs:
+        correct = _final_correct(run)
+        if correct is not None:
+            by_task[run.task_id].add(correct)
+            n_repeats[run.task_id] += 1
+    repeated = [task for task, n in n_repeats.items() if n >= 2]
+    return {
+        "success_with_quality_issues": with_issues,
+        "success_without_quality_issues": clean,
+        "gap": None if with_issues is None or clean is None else clean - with_issues,
+        "repeat_agreement": _ratio(sum(1 for task in repeated if len(by_task[task]) == 1), len(repeated)),
+        "n_repeated_tasks": len(repeated),
+    }
+
+
+def scoring_basis(runs: list[RunRecord]) -> dict[str, int]:
+    counts: dict[str, int] = defaultdict(int)
+    for run in runs:
+        if run.final is not None and run.final.get("score_basis"):
+            counts[run.final["score_basis"]] += 1
+    return dict(counts)
+
+
+def _tokens(run: RunRecord) -> float | None:
+    if not run.cost:
+        return None
+    llm = run.cost.get("llm", {})
+    return float(llm.get("prompt_tokens", 0) + llm.get("completion_tokens", 0))
+
+
+def _latency(run: RunRecord) -> float | None:
+    if not run.cost:
+        return None
+    return float(run.cost.get("llm", {}).get("latency_ms", 0.0)) + float(run.cost.get("tool_latency_ms", 0.0))
+
+
+def confidence_intervals(runs: list[RunRecord]) -> dict[str, Any]:
+    return {
+        "unit": "task",
+        "task_success": task_ci(runs, _final_correct),
+        "task_success_with_capabilities": task_ci(runs, _success_with_capabilities),
+        "tokens": task_ci(runs, _tokens),
+        "latency_ms": task_ci(runs, _latency),
+    }
+
+
+PLANNED_COMPARISONS = [
+    ("tools", "no_tools", "fixed_no_verification"),
+    ("dynamic_selection", "fixed_no_verification", "dynamic_no_verification"),
+    ("checks", "dynamic_no_verification", "dynamic_verification_no_revision"),
+    ("revision", "dynamic_verification_no_revision", "full_system"),
+    ("whole_system", "dynamic_no_verification", "full_system"),
+]
+"""The comparisons fixed before any result is seen. Each changes one thing,
+except ``whole_system``, which asks whether checks and revision together help."""
+
+
+def paired_comparisons(runs: list[RunRecord]) -> dict[str, Any]:
+    present = {run.system for run in runs}
+    measures = {
+        "task_success": _final_correct,
+        "task_success_with_capabilities": _success_with_capabilities,
+        "tokens": _tokens,
+        "latency_ms": _latency,
+    }
+    return {
+        name: {
+            "baseline": baseline,
+            "treatment": treatment,
+            **{label: paired_difference(runs, baseline, treatment, value) for label, value in measures.items()},
+        }
+        for name, baseline, treatment in PLANNED_COMPARISONS
+        if baseline in present and treatment in present
+    }
+
+
 def efficiency(runs: list[RunRecord]) -> dict[str, Any]:
     def per_run(extract: Callable[[RunRecord], float]) -> float | None:
         return _mean([extract(r) for r in runs if r.cost])
@@ -410,6 +549,11 @@ def summarize(runs: list[RunRecord]) -> dict[str, Any]:
         "sources": source_declarations(runs),
         "analysis_declarations": analysis_declarations(runs),
         "tool_selection": tool_selection_appropriateness(runs),
+        "capabilities": capability_coverage(runs),
+        "strategy_adaptation": strategy_adaptation(runs),
+        "robustness": robustness(runs),
+        "scoring_basis": scoring_basis(runs),
+        "confidence_intervals": confidence_intervals(runs),
         "efficiency": efficiency(runs),
     }
 

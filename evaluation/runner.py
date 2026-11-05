@@ -25,6 +25,7 @@ from evaluation.metrics import RunRecord
 from evaluation.run_store import save_run
 from evaluation.scoring import score_answer
 from evaluation.tasks import EvalTask
+from evaluation.tool_evidence import capabilities_demonstrated, strategy_events
 from tools.registry import ToolRegistry
 from tools.visualization import REPO_ROOT
 
@@ -176,6 +177,8 @@ def run_one(
         repeat=repeat,
         seed=seed,
         valid_tools=list(task.valid_tools),
+        required_capabilities=list(task.required_capabilities),
+        data_quality_conditions=list(task.metadata.get("data_quality_conditions") or []),
     )
     try:
         state = system.run(task.question, dataframe.copy())
@@ -199,9 +202,12 @@ def run_one(
                 "correct": score.correct,
                 "accuracy": score.accuracy,
                 "score_detail": score.detail,
+                "score_basis": score.basis,
             }
         )
     record.selected_tools = [s.selected_tool for s in state.tool_selections if s.selected_tool != "(none)"]
+    record.capabilities_met = sorted(capabilities_demonstrated(state.observations))
+    record.strategy_events = strategy_events(state)
     record.cost = state.cost()
     record.trajectory = state.to_log_dict()
     save_run(
@@ -222,10 +228,12 @@ def run_experiment(
     system_names: list[str] | None = None,
     records_path: str | Path | None = None,
     on_record: Callable[[RunRecord], None] | None = None,
+    resume: bool = False,
 ) -> list[RunRecord]:
     """Run ``systems x tasks x repeats``. Records are appended to
     ``records_path`` (JSON lines) as they finish, so an interrupted
-    experiment keeps its completed runs."""
+    experiment keeps its completed runs. With ``resume`` the runs already in
+    that file are kept and not repeated; a crashed run stays recorded as one."""
     specs = [s for s in config.systems if system_names is None or s.name in system_names]
     if system_names is not None and len(specs) != len(set(system_names)):
         raise ExperimentConfigError(f"unknown systems requested: {sorted(set(system_names) - {s.name for s in specs})}")
@@ -238,11 +246,17 @@ def run_experiment(
         out.parent.mkdir(parents=True, exist_ok=True)
 
     records: list[RunRecord] = []
+    if resume and out and out.is_file():
+        with out.open(encoding="utf-8") as handle:
+            records = [RunRecord(**json.loads(line)) for line in handle if line.strip()]
+    finished = {(r.task_id, r.system, r.repeat) for r in records}
     for task in tasks:
         if task.dataset not in frames:
             frames[task.dataset] = pd.read_csv(task.dataset_path())
         for spec in specs:
             for repeat in range(config.repeats):
+                if (task.task_id, spec.name, repeat) in finished:
+                    continue
                 record = run_one(spec, config, llm, task, frames[task.dataset], repeat)
                 records.append(record)
                 if out:

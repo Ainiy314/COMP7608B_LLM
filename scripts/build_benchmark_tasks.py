@@ -141,8 +141,13 @@ def prepare_datasets(*, write: bool = True) -> dict[str, pd.DataFrame]:
     return frames
 
 
-def _number(value: float, *, abs_tol: float = 0.0, rel_tol: float = 0.01) -> dict[str, Any]:
+REQUIRED_CAPABILITIES = {"visualization": ["chart"], "statistical_analysis": ["statistical_test"]}
+
+
+def _number(value: float, *, abs_tol: float = 0.0, rel_tol: float = 0.01, accept_below: float | None = None) -> dict[str, Any]:
     result: dict[str, Any] = {"type": "number", "value": round(float(value), 8)}
+    if accept_below is not None:
+        result["accept_below"] = accept_below
     if abs_tol:
         result["abs_tol"] = abs_tol
     if rel_tol:
@@ -171,6 +176,7 @@ def _add(
         "dataset": source["file"],
         "ground_truth": ground_truth,
         "valid_tools": valid_tools,
+        "required_capabilities": REQUIRED_CAPABILITIES.get(category, []),
         "metadata": {
             "source": source["source"],
             "source_url": source["url"],
@@ -227,11 +233,11 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     bike_test = bike_q.drop_duplicates().loc[lambda f: f.cnt <= 10000]
     work = bike_test.loc[bike_test.workingday == 1, "cnt"]
     nonwork = bike_test.loc[bike_test.workingday == 0, "cnt"]
-    _add(tasks, "U13", "statistical_analysis", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000, then report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.", _number(stats.ttest_ind(work, nonwork, equal_var=False).pvalue, abs_tol=0.00001), stats_tools, multi_step=True, conditions=["injected_duplicates", "injected_outliers"])
+    _add(tasks, "U13", "statistical_analysis", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000, then report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.", _number(stats.ttest_ind(work, nonwork, equal_var=False).pvalue, rel_tol=0.05), stats_tools, multi_step=True, conditions=["injected_duplicates", "injected_outliers"])
     _add(tasks, "U14", "statistical_analysis", "wine_quality", "Using the evaluation copy, remove exact duplicates, coerce alcohol to numeric, and exclude alcohol outside [0,25]. Report the Pearson correlation coefficient between alcohol and quality across both wine types.", _number(stats.pearsonr(wine_numeric.alcohol, wine_numeric.quality).statistic, abs_tol=0.003), stats_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
     red_quality = wine.loc[wine.wine_type == "red", "quality"]
     white_quality = wine.loc[wine.wine_type == "white", "quality"]
-    _add(tasks, "U15", "statistical_analysis", "wine", "Report the two-sided p-value of a Welch t-test comparing mean quality for red and white wine.", _number(stats.ttest_ind(red_quality, white_quality, equal_var=False).pvalue, abs_tol=0.00001), stats_tools)
+    _add(tasks, "U15", "statistical_analysis", "wine", "Report the two-sided p-value of a Welch t-test comparing mean quality for red and white wine.", _number(stats.ttest_ind(red_quality, white_quality, equal_var=False).pvalue, abs_tol=0.00001, accept_below=0.001), stats_tools)
     student_clean["studytime"] = pd.to_numeric(student_clean.studytime, errors="coerce")
     female = student_clean.loc[student_clean.sex == "F", "G3"]
     male = student_clean.loc[student_clean.sex == "M", "G3"]
@@ -240,9 +246,9 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     bank_clean = bank_q.drop_duplicates()
     yes_age = bank_clean.loc[bank_clean.y == "yes", "age"]
     no_age = bank_clean.loc[bank_clean.y == "no", "age"]
-    _add(tasks, "U18", "statistical_analysis", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. Report the two-sided p-value of a Welch t-test comparing mean age for subscribed and non-subscribed clients.", _number(stats.ttest_ind(yes_age, no_age, equal_var=False).pvalue, abs_tol=0.00001), stats_tools, conditions=["injected_duplicates"])
+    _add(tasks, "U18", "statistical_analysis", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. Report the two-sided p-value of a Welch t-test comparing mean age for subscribed and non-subscribed clients.", _number(stats.ttest_ind(yes_age, no_age, equal_var=False).pvalue, rel_tol=0.05), stats_tools, conditions=["injected_duplicates"])
     contingency = pd.crosstab(bank_clean.housing, bank_clean.y)
-    _add(tasks, "U19", "statistical_analysis", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first, then report the p-value of a chi-square test of independence between housing-loan status and subscription (y).", _number(stats.chi2_contingency(contingency)[1], abs_tol=0.00001), stats_tools, multi_step=True, conditions=["injected_duplicates"])
+    _add(tasks, "U19", "statistical_analysis", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first, then report the p-value of a chi-square test of independence between housing-loan status and subscription (y).", _number(stats.chi2_contingency(contingency)[1], abs_tol=0.00001, accept_below=0.001), stats_tools, multi_step=True, conditions=["injected_duplicates"])
 
     # Eight visualization tasks are intentionally human-scored, as proposed.
     manual = lambda description: {"type": "manual", "description": description}

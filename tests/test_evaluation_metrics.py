@@ -329,7 +329,7 @@ def test_old_records_keep_their_v1_numbers_and_enter_no_v2_rate():
     assert v2["right_answers"]["conclusions"] == {"legacy_passed": 1, "legacy_flagged": 1}
     assert v2["wrong_answers"]["n_checked"] == 0 and v2["wrong_answers"]["alarm_rate"] is None
     assert v2["right_answers"]["n_checked"] == 0 and v2["right_answers"]["alarm_rate"] is None
-    assert summary["metrics_version"] == 2
+    assert summary["metrics_version"] == 3
 
 
 def test_the_runner_records_what_the_new_metrics_read(tmp_path):

@@ -23,7 +23,8 @@ DEFAULT_MAX_ROWS = 20
 _SYSTEM_PROMPT = (
     "You are a data analyst answering a question about a table WITHOUT running any code or tools. "
     "Use only the table preview provided and your own reasoning. "
-    "Give a concise final answer that states the specific values or conclusions asked for."
+    "Give a concise final answer that states the specific values or conclusions asked for. "
+    'End with one line "FINAL_ANSWER: <value>" holding only what the question asks for.'
 )
 
 
