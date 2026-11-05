@@ -116,6 +116,7 @@ class ReactiveLLM(LLMInterface):
                 "action": "final_answer",
                 "final_answer": f"The answer is {value}.",
                 "source_steps": [finished[-1]["step"]],  # the step the number was read from
+                "analysis": {"aggregation": "other", "group_by": [], "count_unit": "rows"},
                 "reason": "the verified result contains what the task asks for",
                 "interpretation": f"the computation returned {value}",
             }

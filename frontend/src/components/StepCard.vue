@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { artifactUrl } from '../api'
 import { copyText } from '../clipboard'
-import { argumentText, fmtScore, outcomeMeta, sourceText, statusMeta, stepIcon, stepSummary, toolLabel } from '../format'
+import { argumentText, declarationText, fmtScore, outcomeMeta, sourceText, statusMeta, stepIcon, stepSummary, toolLabel } from '../format'
 
 const props = defineProps({
   step: { type: Object, required: true },
@@ -204,6 +204,9 @@ async function copyRecord() {
           <h4>{{ answer.accepted ? 'Answer' : 'Proposed answer (not returned)' }}</h4>
           <p class="answer-text">{{ answer.text }}</p>
           <p v-if="sourceText(answer.provenance)" class="note source-line">{{ sourceText(answer.provenance) }}</p>
+          <p v-if="declarationText(answer.declaration)" :class="['note', 'declaration-line', `declaration-${answer.declaration.status}`]">
+            {{ declarationText(answer.declaration) }}
+          </p>
           <p v-if="answer.note" class="note">{{ answer.note }}</p>
         </section>
         <section v-if="selection?.reason">

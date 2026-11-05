@@ -99,6 +99,7 @@ class DemoLLM(LLMInterface):
             "action": "final_answer",
             "final_answer": text,
             "source_steps": [source["step"]],  # every number in the answer is read from this step's result
+            "analysis": {"measure_columns": ["satisfaction"], "group_by": ["department"], "method": "ttest_ind"},
             "reason": "the test result and the plot are available",
             "interpretation": interpretation,
         }

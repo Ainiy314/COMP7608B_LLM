@@ -193,6 +193,8 @@ def run_one(
                 "origin": attempt.origin,
                 "source_status": attempt.provenance.get("status"),
                 "source_declared": bool(attempt.provenance.get("declared_source_steps")) if attempt.provenance else None,
+                "declaration_status": attempt.declaration.get("status") if attempt.declaration else None,
+                "analysis_declared": bool(attempt.declaration.get("declared")) if attempt.declaration else None,
                 "accepted": attempt.accepted,
                 "correct": score.correct,
                 "accuracy": score.accuracy,

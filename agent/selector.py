@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
 from agent.llm import LLMInterface
+from agent.declaration import normalize_declaration
 from agent.provenance import normalize_declared_steps
 from agent.state import AnalysisState
 from tools.registry import ToolRegistry
@@ -59,6 +60,7 @@ How to decide:
 - When the observations already contain what is needed, give the final answer, quoting numbers
   exactly as they appear in the results, and list in "source_steps" the step numbers whose results
   the answer states. Only what a step returned counts as a source: not the code you wrote, not the task text.
+  Also describe in "analysis" how the answer was computed in those steps; it is checked against the run record.
 - To check an important result independently, compute the same quantity again with a
   different tool (for example sql_analysis) and pass "check_of": <the step number of that result>.
   The numbers are compared automatically; a disagreement means one computation is wrong.
@@ -73,7 +75,14 @@ Respond with ONLY a JSON object, no prose. To take an action:
  "data_quality_findings": ["<optional: facts you established that are not already listed>"]}
 When you can answer the task:
 {"interpretation": "<...>", "action": "final_answer", "final_answer": "<answer text>",
- "source_steps": [<step numbers whose results the answer states>], "reason": "<why you can answer now>"}
+ "source_steps": [<step numbers whose results the answer states>],
+ "analysis": {"measure_columns": ["<columns that were computed on>"],
+              "aggregation": "<sum | mean | count | count_distinct | ratio | other>",
+              "group_by": ["<grouping columns, or empty>"],
+              "filters": [{"column": "<column>", "condition": "<condition applied>"}],
+              "count_unit": "<rows, or the column whose distinct values were counted>",
+              "method": "<the statistical test used, by its tool name, or empty>"},
+ "reason": "<why you can answer now>"}
 """
 
 _ARGUMENTS_SYSTEM_PROMPT = """You fill in the arguments of a tool call for a data-analysis agent.
@@ -110,6 +119,10 @@ class SelectorDecision:
     """With a final answer: the steps the model says the answer rests on.
     ``None`` when it declared none (or the declaration was unusable). A
     statement to be checked by the provenance check, not a fact."""
+    analysis: dict[str, Any] | None = None
+    """With a final answer: how the model says the answer was computed
+    (``agent/declaration.py``). ``None`` when it declared nothing usable.
+    Also a statement to be checked, not a fact."""
 
 
 class SelectorProtocol(Protocol):
@@ -196,6 +209,7 @@ class ToolSelector:
                 action="final_answer",
                 final_answer=final_answer,
                 source_steps=normalize_declared_steps(raw.get("source_steps")),  # lenient: never an error
+                analysis=normalize_declaration(raw.get("analysis")),  # lenient as well
                 **common,
             )
 

@@ -222,6 +222,14 @@ class AnswerAttempt:
     ``status`` (``verified`` / ``verified_incomplete`` / ``undetermined`` /
     ``rejected`` / ``unstable`` / ``not_checked``) and the reasons. Empty for runs saved before this existed."""
 
+    declaration: dict[str, Any] = field(default_factory=dict)
+    """What the model declared about how the answer was computed, and what the
+    check made of it (``agent/declaration.py``): ``declared``, ``status``
+    (``contradicted`` / ``unverifiable`` / ``missing`` / ``consistent`` /
+    ``not_checked``), per-field detail and reasons. A field of its own: it is
+    not one of the check outcomes, and only ``contradicted`` affects the
+    outcome. Empty for runs saved before this existed."""
+
     def __post_init__(self) -> None:
         if not self.outcome:
             self.outcome = {True: OUTCOME_PASS, False: OUTCOME_FAILURE}.get(self.verified, ANSWER_UNCHECKED)
@@ -617,6 +625,7 @@ class AnalysisState:
         origin: str = "selector",
         outcome: str = "",
         provenance: dict[str, Any] | None = None,
+        declaration: dict[str, Any] | None = None,
     ) -> AnswerAttempt:
         """``outcome`` decides ``verified``; ``verified`` is only read when no
         outcome is given (older callers)."""
@@ -629,6 +638,7 @@ class AnalysisState:
             origin=origin,
             outcome=outcome,
             provenance=dict(provenance or {}),
+            declaration=dict(declaration or {}),
         )
         self.answer_attempts.append(attempt)
         return attempt

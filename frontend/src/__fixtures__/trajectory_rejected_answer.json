@@ -30,7 +30,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-10-10T19:19:51.095052+00:00"
+      "timestamp": "2026-10-11T16:14:48.407518+00:00"
     },
     {
       "step": 2,
@@ -48,7 +48,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.100648+00:00"
+      "timestamp": "2026-10-11T16:14:48.413542+00:00"
     },
     {
       "step": 3,
@@ -68,7 +68,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-10-10T19:19:51.101124+00:00"
+      "timestamp": "2026-10-11T16:14:48.414078+00:00"
     },
     {
       "step": 4,
@@ -86,7 +86,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.101899+00:00"
+      "timestamp": "2026-10-11T16:14:48.415070+00:00"
     }
   ],
   "observations": [
@@ -153,8 +153,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 5.367600009776652,
-      "timestamp": "2026-10-10T19:19:51.100454+00:00"
+      "latency_ms": 5.745699978433549,
+      "timestamp": "2026-10-11T16:14:48.413305+00:00"
     },
     {
       "step": 3,
@@ -171,8 +171,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 0.3239999641664326,
-      "timestamp": "2026-10-10T19:19:51.101461+00:00"
+      "latency_ms": 0.40229997830465436,
+      "timestamp": "2026-10-11T16:14:48.414496+00:00"
     }
   ],
   "verifications": [
@@ -186,7 +186,7 @@
       "method": "execution_status+numeric_constraint",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.100514+00:00"
+      "timestamp": "2026-10-11T16:14:48.413373+00:00"
     },
     {
       "step": 2,
@@ -255,6 +255,40 @@
             }
           }
         ],
+        "declaration": {
+          "declared": null,
+          "status": "missing",
+          "checked_steps": [],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "missing",
+              "reasons": []
+            },
+            "group_by": {
+              "status": "missing",
+              "reasons": []
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "missing",
+              "reasons": []
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": []
+        },
         "provenance": {
           "declared_source_steps": [
             1
@@ -285,7 +319,7 @@
         }
       },
       "confidence": 0.0,
-      "timestamp": "2026-10-10T19:19:51.100950+00:00"
+      "timestamp": "2026-10-11T16:14:48.413888+00:00"
     },
     {
       "step": 3,
@@ -297,7 +331,7 @@
       "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.101758+00:00"
+      "timestamp": "2026-10-11T16:14:48.414905+00:00"
     },
     {
       "step": 4,
@@ -308,6 +342,62 @@
       "reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
       "method": "answer_support+answer_provenance+answer_grounding",
       "evidence": {
+        "declaration": {
+          "declared": {
+            "measure_columns": [
+              "sales"
+            ],
+            "group_by": [],
+            "aggregation": "sum",
+            "count_unit": "rows"
+          },
+          "status": "unverifiable",
+          "checked_steps": [
+            3
+          ],
+          "fields": {
+            "measure_columns": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "aggregation": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "group_by": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {
+            "sales": true
+          },
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used",
+            "not declared: filters, method"
+          ]
+        },
         "provenance": {
           "declared_source_steps": [
             3
@@ -341,7 +431,7 @@
         }
       },
       "confidence": 1.0,
-      "timestamp": "2026-10-10T19:19:51.102110+00:00"
+      "timestamp": "2026-10-11T16:14:48.415424+00:00"
     }
   ],
   "revisions": [
@@ -351,7 +441,7 @@
       "action": "recompute_unsupported_values",
       "should_retry": true,
       "details": "[answer_grounding: failure] answer states numbers that no step returned: ['9,999'] (a number in code, in a query or recalled from memory is not a computed result); [answer_provenance: unable to check] no step returned ['9,999']; a number in code or in the task text is not a computed result; nothing the answer states could be tied to the output of the declared step(s) [1]",
-      "timestamp": "2026-10-10T19:19:51.100967+00:00",
+      "timestamp": "2026-10-11T16:14:48.413907+00:00",
       "trigger": "check_failure",
       "budget": "check"
     }
@@ -366,7 +456,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.094872+00:00"
+      "timestamp": "2026-10-11T16:14:48.407308+00:00"
     },
     {
       "event_type": "TASK_UNDERSTOOD",
@@ -387,7 +477,7 @@
         "fallback": false,
         "fallback_reason": ""
       },
-      "timestamp": "2026-10-10T19:19:51.094905+00:00"
+      "timestamp": "2026-10-11T16:14:48.407348+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -468,7 +558,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.095047+00:00"
+      "timestamp": "2026-10-11T16:14:48.407511+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -479,7 +569,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.095056+00:00"
+      "timestamp": "2026-10-11T16:14:48.407522+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -493,7 +583,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.100471+00:00"
+      "timestamp": "2026-10-11T16:14:48.413326+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -511,7 +601,7 @@
         ],
         "subtask": "look at the data"
       },
-      "timestamp": "2026-10-10T19:19:51.100482+00:00"
+      "timestamp": "2026-10-11T16:14:48.413338+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -522,7 +612,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.100485+00:00"
+      "timestamp": "2026-10-11T16:14:48.413342+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -538,7 +628,7 @@
         "method": "execution_status+numeric_constraint"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.100519+00:00"
+      "timestamp": "2026-10-11T16:14:48.413378+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -557,7 +647,7 @@
         "interpretation": "the overview does not include a sales total",
         "candidates": []
       },
-      "timestamp": "2026-10-10T19:19:51.100642+00:00"
+      "timestamp": "2026-10-11T16:14:48.413535+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -572,7 +662,7 @@
           1
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.100651+00:00"
+      "timestamp": "2026-10-11T16:14:48.413546+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -596,9 +686,10 @@
           "inferred_source_steps": [],
           "source_chain": [],
           "status": "undetermined"
-        }
+        },
+        "declaration_status": "missing"
       },
-      "timestamp": "2026-10-10T19:19:51.100956+00:00"
+      "timestamp": "2026-10-11T16:14:48.413895+00:00"
     },
     {
       "event_type": "REVISION_STARTED",
@@ -613,7 +704,7 @@
         "trigger": "check_failure",
         "budget": "check"
       },
-      "timestamp": "2026-10-10T19:19:51.100970+00:00"
+      "timestamp": "2026-10-11T16:14:48.413911+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -694,7 +785,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.101120+00:00"
+      "timestamp": "2026-10-11T16:14:48.414073+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -705,7 +796,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.101127+00:00"
+      "timestamp": "2026-10-11T16:14:48.414081+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -719,7 +810,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.101474+00:00"
+      "timestamp": "2026-10-11T16:14:48.414511+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -734,7 +825,7 @@
         "new_findings": [],
         "subtask": "compute the total from the data"
       },
-      "timestamp": "2026-10-10T19:19:51.101478+00:00"
+      "timestamp": "2026-10-11T16:14:48.414515+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -745,7 +836,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.101480+00:00"
+      "timestamp": "2026-10-11T16:14:48.414518+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -761,7 +852,7 @@
         "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.101763+00:00"
+      "timestamp": "2026-10-11T16:14:48.414911+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -780,7 +871,7 @@
         "interpretation": "the computation returned 2054.2",
         "candidates": []
       },
-      "timestamp": "2026-10-10T19:19:51.101894+00:00"
+      "timestamp": "2026-10-11T16:14:48.415064+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -795,7 +886,7 @@
           3
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.101903+00:00"
+      "timestamp": "2026-10-11T16:14:48.415074+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -823,9 +914,10 @@
             3
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-10-10T19:19:51.102115+00:00"
+      "timestamp": "2026-10-11T16:14:48.415430+00:00"
     },
     {
       "event_type": "FINAL_RESULT",
@@ -849,9 +941,10 @@
             3
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-10-10T19:19:51.102123+00:00"
+      "timestamp": "2026-10-11T16:14:48.415440+00:00"
     }
   ],
   "artifacts": [],
@@ -895,6 +988,62 @@
       "status": "verified",
       "reasons": []
     },
+    "declaration": {
+      "declared": {
+        "measure_columns": [
+          "sales"
+        ],
+        "group_by": [],
+        "aggregation": "sum",
+        "count_unit": "rows"
+      },
+      "status": "unverifiable",
+      "checked_steps": [
+        3
+      ],
+      "fields": {
+        "measure_columns": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "aggregation": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "group_by": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "filters": {
+          "status": "missing",
+          "reasons": []
+        },
+        "count_unit": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "method": {
+          "status": "missing",
+          "reasons": []
+        }
+      },
+      "contradictions": [],
+      "text_match": {
+        "sales": true
+      },
+      "reasons": [
+        "the source step runs free code or a query; the record cannot show which columns or method it used",
+        "not declared: filters, method"
+      ]
+    },
     "verified": true,
     "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
     "origin": "selector",
@@ -932,20 +1081,20 @@
         "fallback_reason": ""
       },
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.094905+00:00",
+      "timestamp": "2026-10-11T16:14:48.407348+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "task_understanding",
           "source_event": "TASK_STARTED",
           "label": "task received",
-          "timestamp": "2026-10-10T19:19:51.094872+00:00"
+          "timestamp": "2026-10-11T16:14:48.407308+00:00"
         },
         {
           "kind": "task_understanding",
           "source_event": "TASK_UNDERSTOOD",
           "label": "task understood",
-          "timestamp": "2026-10-10T19:19:51.094905+00:00"
+          "timestamp": "2026-10-11T16:14:48.407348+00:00"
         }
       ]
     },
@@ -1047,8 +1196,8 @@
         "error": null,
         "interpretation": "the overview does not include a sales total",
         "artifacts": [],
-        "latency_ms": 5.367600009776652,
-        "timestamp": "2026-10-10T19:19:51.100454+00:00"
+        "latency_ms": 5.745699978433549,
+        "timestamp": "2026-10-11T16:14:48.413305+00:00"
       },
       "state_update": {
         "new_findings": [
@@ -1093,44 +1242,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.095052+00:00",
-      "latency_ms": 5.367600009776652,
+      "timestamp": "2026-10-11T16:14:48.407518+00:00",
+      "latency_ms": 5.745699978433549,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected data_inspection",
-          "timestamp": "2026-10-10T19:19:51.095047+00:00"
+          "timestamp": "2026-10-11T16:14:48.407511+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "data_inspection started",
-          "timestamp": "2026-10-10T19:19:51.095056+00:00"
+          "timestamp": "2026-10-11T16:14:48.407522+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "data_inspection success",
-          "timestamp": "2026-10-10T19:19:51.100471+00:00"
+          "timestamp": "2026-10-11T16:14:48.413326+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 2 new finding(s)",
-          "timestamp": "2026-10-10T19:19:51.100482+00:00"
+          "timestamp": "2026-10-11T16:14:48.413338+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.100485+00:00"
+          "timestamp": "2026-10-11T16:14:48.413342+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint)",
-          "timestamp": "2026-10-10T19:19:51.100519+00:00"
+          "timestamp": "2026-10-11T16:14:48.413378+00:00"
         }
       ]
     },
@@ -1237,6 +1386,40 @@
               }
             }
           ],
+          "declaration": {
+            "declared": null,
+            "status": "missing",
+            "checked_steps": [],
+            "fields": {
+              "measure_columns": {
+                "status": "missing",
+                "reasons": []
+              },
+              "aggregation": {
+                "status": "missing",
+                "reasons": []
+              },
+              "group_by": {
+                "status": "missing",
+                "reasons": []
+              },
+              "filters": {
+                "status": "missing",
+                "reasons": []
+              },
+              "count_unit": {
+                "status": "missing",
+                "reasons": []
+              },
+              "method": {
+                "status": "missing",
+                "reasons": []
+              }
+            },
+            "contradictions": [],
+            "text_match": {},
+            "reasons": []
+          },
           "provenance": {
             "declared_source_steps": [
               1
@@ -1307,6 +1490,40 @@
             "nothing the answer states could be tied to the output of the declared step(s) [1]"
           ]
         },
+        "declaration": {
+          "declared": null,
+          "status": "missing",
+          "checked_steps": [],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "missing",
+              "reasons": []
+            },
+            "group_by": {
+              "status": "missing",
+              "reasons": []
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "missing",
+              "reasons": []
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": []
+        },
         "verified": false,
         "accepted": false,
         "verification_reason": "[answer_grounding: failure] answer states numbers that no step returned: ['9,999'] (a number in code, in a query or recalled from memory is not a computed result); [answer_provenance: unable to check] no step returned ['9,999']; a number in code or in the task text is not a computed result; nothing the answer states could be tied to the output of the declared step(s) [1]",
@@ -1315,32 +1532,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.100648+00:00",
+      "timestamp": "2026-10-11T16:14:48.413542+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-10-10T19:19:51.100642+00:00"
+          "timestamp": "2026-10-11T16:14:48.413535+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.100651+00:00"
+          "timestamp": "2026-10-11T16:14:48.413546+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification FAIL (answer_grounding)",
-          "timestamp": "2026-10-10T19:19:51.100956+00:00"
+          "timestamp": "2026-10-11T16:14:48.413895+00:00"
         },
         {
           "kind": "revision",
           "source_event": "REVISION_STARTED",
           "label": "revision: recompute_unsupported_values",
-          "timestamp": "2026-10-10T19:19:51.100970+00:00"
+          "timestamp": "2026-10-11T16:14:48.413911+00:00"
         }
       ]
     },
@@ -1442,8 +1659,8 @@
         "error": null,
         "interpretation": "the computation returned 2054.2",
         "artifacts": [],
-        "latency_ms": 0.3239999641664326,
-        "timestamp": "2026-10-10T19:19:51.101461+00:00"
+        "latency_ms": 0.40229997830465436,
+        "timestamp": "2026-10-11T16:14:48.414496+00:00"
       },
       "state_update": {
         "new_findings": [],
@@ -1471,44 +1688,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.101124+00:00",
-      "latency_ms": 0.3239999641664326,
+      "timestamp": "2026-10-11T16:14:48.414078+00:00",
+      "latency_ms": 0.40229997830465436,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected python_analysis",
-          "timestamp": "2026-10-10T19:19:51.101120+00:00"
+          "timestamp": "2026-10-11T16:14:48.414073+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "python_analysis started",
-          "timestamp": "2026-10-10T19:19:51.101127+00:00"
+          "timestamp": "2026-10-11T16:14:48.414081+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "python_analysis success",
-          "timestamp": "2026-10-10T19:19:51.101474+00:00"
+          "timestamp": "2026-10-11T16:14:48.414511+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-10-10T19:19:51.101478+00:00"
+          "timestamp": "2026-10-11T16:14:48.414515+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.101480+00:00"
+          "timestamp": "2026-10-11T16:14:48.414518+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity)",
-          "timestamp": "2026-10-10T19:19:51.101763+00:00"
+          "timestamp": "2026-10-11T16:14:48.414911+00:00"
         }
       ]
     },
@@ -1557,6 +1774,62 @@
         "confidence": 1.0,
         "scope": "final",
         "evidence": {
+          "declaration": {
+            "declared": {
+              "measure_columns": [
+                "sales"
+              ],
+              "group_by": [],
+              "aggregation": "sum",
+              "count_unit": "rows"
+            },
+            "status": "unverifiable",
+            "checked_steps": [
+              3
+            ],
+            "fields": {
+              "measure_columns": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "aggregation": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "group_by": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "filters": {
+                "status": "missing",
+                "reasons": []
+              },
+              "count_unit": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "method": {
+                "status": "missing",
+                "reasons": []
+              }
+            },
+            "contradictions": [],
+            "text_match": {
+              "sales": true
+            },
+            "reasons": [
+              "the source step runs free code or a query; the record cannot show which columns or method it used",
+              "not declared: filters, method"
+            ]
+          },
           "provenance": {
             "declared_source_steps": [
               3
@@ -1625,6 +1898,62 @@
           "status": "verified",
           "reasons": []
         },
+        "declaration": {
+          "declared": {
+            "measure_columns": [
+              "sales"
+            ],
+            "group_by": [],
+            "aggregation": "sum",
+            "count_unit": "rows"
+          },
+          "status": "unverifiable",
+          "checked_steps": [
+            3
+          ],
+          "fields": {
+            "measure_columns": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "aggregation": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "group_by": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {
+            "sales": true
+          },
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used",
+            "not declared: filters, method"
+          ]
+        },
         "verified": true,
         "accepted": true,
         "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
@@ -1633,32 +1962,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.101899+00:00",
+      "timestamp": "2026-10-11T16:14:48.415070+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-10-10T19:19:51.101894+00:00"
+          "timestamp": "2026-10-11T16:14:48.415064+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.101903+00:00"
+          "timestamp": "2026-10-11T16:14:48.415074+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (answer_support+answer_provenance+answer_grounding)",
-          "timestamp": "2026-10-10T19:19:51.102115+00:00"
+          "timestamp": "2026-10-11T16:14:48.415430+00:00"
         },
         {
           "kind": "final_answer",
           "source_event": "FINAL_RESULT",
           "label": "final answer recorded",
-          "timestamp": "2026-10-10T19:19:51.102123+00:00"
+          "timestamp": "2026-10-11T16:14:48.415440+00:00"
         }
       ]
     }
@@ -1723,7 +2052,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint",
         "interpretation": "the overview does not include a sales total",
-        "timestamp": "2026-10-10T19:19:51.100465+00:00",
+        "timestamp": "2026-10-11T16:14:48.413318+00:00",
         "failed": false
       },
       {
@@ -1738,7 +2067,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint, suspicious_output, duplicate_sensitivity",
         "interpretation": "the computation returned 2054.2",
-        "timestamp": "2026-10-10T19:19:51.101468+00:00",
+        "timestamp": "2026-10-11T16:14:48.414504+00:00",
         "failed": false
       }
     ],
@@ -1785,7 +2114,7 @@
     "revisions": 1,
     "tool_error_retries": 0,
     "check_revisions": 1,
-    "tool_latency_ms": 5.6915999739430845,
+    "tool_latency_ms": 6.147999956738204,
     "llm": {
       "calls": 5,
       "prompt_tokens": 0,
@@ -1795,6 +2124,6 @@
   },
   "system": "full_system",
   "system_label": "B4 · Proposed adaptive agent",
-  "run_id": "20261010-191951-adhoc-full_system-f2d6be",
+  "run_id": "20261011-161448-adhoc-full_system-19ce37",
   "working_frame_changes": []
 }

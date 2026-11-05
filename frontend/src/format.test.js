@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import recovery from './__fixtures__/trajectory_recovery.json'
-import { argumentText, fmtScore, outcomeMeta, sourceBadge, sourceText, statusMeta, stepIcon, stepSummary, toolLabel, truncate } from './format'
+import { argumentText, declarationBadge, declarationText, fmtScore, outcomeMeta, sourceBadge, sourceText, statusMeta, stepIcon, stepSummary, toolLabel, truncate } from './format'
 
 const steps = recovery.trajectory
 
@@ -120,5 +120,41 @@ describe('where an answer comes from', () => {
     expect(outcomeMeta('unable_to_check').text).toBe('Not checked')
     expect(outcomeMeta('unstable').text).not.toContain('passed')
     expect(outcomeMeta(undefined, null).text).toBe('Not checked')
+  })
+})
+
+describe('analysis declaration (a status of its own, apart from the check outcome)', () => {
+  it('words each status without calling any of them a pass or a proof', () => {
+    expect(declarationText({ status: 'consistent' })).toBe(
+      'Analysis declaration: consistent with the recorded tool call (this does not show the answer is correct)',
+    )
+    expect(declarationText({ status: 'unverifiable', reasons: ['free code'] })).toBe(
+      'Analysis declaration: recorded, could not be verified against the run record',
+    )
+    expect(declarationText({ status: 'missing' })).toBe('Analysis declaration: none given')
+    expect(declarationText({ status: 'not_checked' })).toBe('Analysis declaration: recorded, not checked')
+    for (const status of ['consistent', 'unverifiable', 'missing', 'not_checked']) {
+      expect(declarationText({ status })).not.toMatch(/passed|verified answer|proved/i)
+    }
+  })
+
+  it('gives the reasons of a contradiction', () => {
+    expect(declarationText({ status: 'contradicted', reasons: ['method: declared pearsonr, but the source step ran ttest_ind'] })).toBe(
+      'Analysis declaration: contradicts the run record: method: declared pearsonr, but the source step ran ttest_ind',
+    )
+  })
+
+  it('shows nothing for a run saved before declarations existed', () => {
+    expect(declarationText(undefined)).toBe('')
+    expect(declarationText({})).toBe('')
+    expect(declarationBadge(undefined)).toBe('')
+    expect(declarationBadge({ status: 'not_recorded', declared: null })).toBe('')
+  })
+
+  it('has a short form for the run history', () => {
+    expect(declarationBadge({ status: 'consistent' })).toBe('declaration: consistent')
+    expect(declarationBadge({ status: 'unverifiable' })).toBe('declaration: not verifiable')
+    expect(declarationBadge({ status: 'missing' })).toBe('declaration: none')
+    expect(declarationBadge({ status: 'contradicted' })).toBe('declaration: contradicted')
   })
 })

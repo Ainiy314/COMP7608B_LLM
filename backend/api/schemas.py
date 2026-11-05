@@ -190,6 +190,10 @@ class StepAnswerOut(BaseModel):
     provenance: dict[str, Any] = Field(default_factory=dict)
     """declared_source_steps (the model's statement), verified_source_steps, inferred_source_steps,
     source_chain, status, reasons. Empty for runs saved before provenance existed."""
+    declaration: dict[str, Any] = Field(default_factory=dict)
+    """What the model declared about how the answer was computed and what the check made of it:
+    declared, status (contradicted / unverifiable / missing / consistent / not_checked), fields,
+    reasons. Separate from the check outcome. Empty for runs saved before declarations existed."""
     verified: bool | None = None
     accepted: bool = True
     verification_reason: str = ""
@@ -250,6 +254,7 @@ class FinalAnswerOut(BaseModel):
     text: str | None = None
     outcome: str | None = None
     provenance: dict[str, Any] = Field(default_factory=dict)
+    declaration: dict[str, Any] = Field(default_factory=dict)
     verified: bool | None = None
     verification_reason: str = ""
     origin: str | None = None

@@ -90,6 +90,7 @@ class Reviser:
         "answer_support": "gather_supporting_evidence",
         "answer_provenance": "verify_answer_sources",
         "answer_grounding": "recompute_unsupported_values",
+        "analysis_declaration": "correct_analysis_declaration",
     }
 
     @classmethod

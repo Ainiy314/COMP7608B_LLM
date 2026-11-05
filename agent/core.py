@@ -36,6 +36,7 @@ from typing import Literal
 
 import pandas as pd
 
+from agent.declaration import unchecked_declaration
 from agent.events import EventType
 from agent.executor import ToolExecutor
 from agent.llm import LLMInterface
@@ -174,6 +175,7 @@ class Agent:
             outcome=ANSWER_UNCHECKED,
             origin="max_steps",
             provenance=_unchecked_provenance(None),
+            declaration=unchecked_declaration(None),
         )
         return state
 
@@ -226,17 +228,30 @@ class Agent:
         # What the model says the answer rests on. A statement: the provenance
         # check decides what is actually supported.
         declared = decision.source_steps
+        # How the model says the answer was computed: also a statement. With
+        # verification off it is kept and not checked.
+        analysis = getattr(decision, "analysis", None)
         if not self.config.verification_enabled:
             return self._accept_answer(
-                state, answer, outcome=ANSWER_UNCHECKED, provenance=_unchecked_provenance(declared)
+                state,
+                answer,
+                outcome=ANSWER_UNCHECKED,
+                provenance=_unchecked_provenance(declared),
+                declaration=unchecked_declaration(analysis),
             )
 
-        verification = self._check_answer(state, answer, declared)
+        verification = self._check_answer(state, answer, declared, analysis)
         provenance = verification.evidence.get("provenance") or _unchecked_provenance(declared)
+        declaration = verification.evidence.get("declaration") or unchecked_declaration(analysis)
         # Only failure and unstable keep an answer back.
         if not verification.blocks_answer:
             return self._accept_answer(
-                state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+                state,
+                answer,
+                outcome=verification.outcome,
+                reason=verification.reason,
+                provenance=provenance,
+                declaration=declaration,
             )
 
         if not self.config.revision_enabled:
@@ -245,7 +260,12 @@ class Agent:
                 f"step {state.step_count}: final answer {what}, revision disabled ({verification.reason})"
             )
             return self._accept_answer(
-                state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+                state,
+                answer,
+                outcome=verification.outcome,
+                reason=verification.reason,
+                provenance=provenance,
+                declaration=declaration,
             )
 
         if self._revise(state, verification).should_retry:
@@ -256,18 +276,30 @@ class Agent:
                 accepted=False,
                 outcome=verification.outcome,
                 provenance=provenance,
+                declaration=declaration,
             )
             return False
         return self._accept_answer(
-            state, answer, outcome=verification.outcome, reason=verification.reason, provenance=provenance
+            state,
+            answer,
+            outcome=verification.outcome,
+            reason=verification.reason,
+            provenance=provenance,
+            declaration=declaration,
         )
 
-    def _check_answer(self, state: AnalysisState, answer: str, declared_sources: list[int] | None = None):
+    def _check_answer(
+        self,
+        state: AnalysisState,
+        answer: str,
+        declared_sources: list[int] | None = None,
+        analysis: dict | None = None,
+    ):
         """Run the answer checks and record their combined result."""
         state.add_event(
             EventType.VERIFICATION_STARTED, action="final_answer", metadata={"declared_source_steps": declared_sources}
         )
-        verification = self.verifier.verify_final(state, answer, declared_sources)
+        verification = self.verifier.verify_final(state, answer, declared_sources, analysis)
         state.record_verification(
             passed=verification.passed,
             reason=verification.reason,
@@ -287,7 +319,10 @@ class Agent:
                 "reason": verification.reason,
                 "method": verification.method,
             },
-            metadata={"provenance": _provenance_summary(verification.evidence.get("provenance"))},
+            metadata={
+                "provenance": _provenance_summary(verification.evidence.get("provenance")),
+                "declaration_status": (verification.evidence.get("declaration") or {}).get("status"),
+            },
         )
         return verification
 
@@ -299,6 +334,7 @@ class Agent:
         reason: str = "",
         origin: str = "selector",
         provenance: dict | None = None,
+        declaration: dict | None = None,
     ) -> bool:
         state.record_answer_attempt(
             answer,
@@ -308,10 +344,17 @@ class Agent:
             origin=origin,
             outcome=outcome,
             provenance=provenance,
+            declaration=declaration,
         )
         state.final_answer = answer
         state.add_event(
-            EventType.FINAL_RESULT, reason=answer, metadata={"outcome": outcome, "provenance": _provenance_summary(provenance)}
+            EventType.FINAL_RESULT,
+            reason=answer,
+            metadata={
+                "outcome": outcome,
+                "provenance": _provenance_summary(provenance),
+                "declaration_status": (declaration or {}).get("status"),
+            },
         )
         return True
 

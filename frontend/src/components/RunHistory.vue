@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { outcomeMeta, sourceBadge, toolLabel, truncate } from '../format'
+import { declarationBadge, outcomeMeta, sourceBadge, toolLabel, truncate } from '../format'
 
 // Saved runs (GET /api/runs): one row per run, built only from the summary the
 // backend stored with it (evaluation/run_store.py). A row says which tools ran,
@@ -126,6 +126,9 @@ function correctBadge(run) {
               <span v-if="run.recovered" class="badge ok">recovered</span>
               <div v-if="sourceBadge(run.final_answer?.source)" class="run-meta run-source">
                 {{ sourceBadge(run.final_answer?.source) }}
+              </div>
+              <div v-if="declarationBadge(run.final_answer?.declaration)" class="run-meta run-declaration">
+                {{ declarationBadge(run.final_answer?.declaration) }}
               </div>
               <div v-if="run.counts.answers_rejected" class="run-meta">
                 {{ run.counts.answers_rejected }} answer(s) rejected first

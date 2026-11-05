@@ -97,6 +97,43 @@ export function sourceText(provenance) {
   return declared?.length ? `Source not checked (${declaredText})` : ''
 }
 
+// What the model declared about how the answer was computed (agent/declaration.py), as one
+// line. This is a status of its own, shown apart from the check outcome: "consistent" says the
+// declaration agrees with the recorded tool call, not that the answer is right, and
+// "could not be verified" / "none given" are neither a pass nor a failure. Runs saved before
+// declarations existed have no record and show nothing.
+export function declarationText(declaration) {
+  if (!declaration || !declaration.status) return ''
+  const reasons = declaration.reasons?.length ? `: ${declaration.reasons.join('; ')}` : ''
+  switch (declaration.status) {
+    case 'consistent':
+      return 'Analysis declaration: consistent with the recorded tool call (this does not show the answer is correct)'
+    case 'unverifiable':
+      return 'Analysis declaration: recorded, could not be verified against the run record'
+    case 'missing':
+      return 'Analysis declaration: none given'
+    case 'contradicted':
+      return `Analysis declaration: contradicts the run record${reasons}`
+    case 'not_checked':
+      return 'Analysis declaration: recorded, not checked'
+    default:
+      return ''
+  }
+}
+
+// The short form of the declaration status for the run history
+// (evaluation/run_store.py `final_answer.declaration`).
+export function declarationBadge(declaration) {
+  const labels = {
+    consistent: 'declaration: consistent',
+    unverifiable: 'declaration: not verifiable',
+    missing: 'declaration: none',
+    contradicted: 'declaration: contradicted',
+    not_checked: 'declaration: not checked',
+  }
+  return labels[declaration?.status] ?? ''
+}
+
 // The short form used in the run history (evaluation/run_store.py `final_answer.source`).
 export function sourceBadge(source) {
   if (!source || !source.status || source.status === 'not_recorded' || source.status === 'not_checked') return ''

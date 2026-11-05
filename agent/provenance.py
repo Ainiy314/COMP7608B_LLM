@@ -38,6 +38,10 @@ if TYPE_CHECKING:
 
 # Parts of a tool result that repeat its input rather than report an output.
 INPUT_ECHO_KEYS = frozenset({"code", "query", "check_of", "no_result"})
+# Parts of a tool result that describe the computation rather than state a
+# result (RELIABILITY.md 7.2): how many rows were used, whether a test's
+# premises held. A number in there is not something an answer can cite.
+DIAGNOSTIC_KEYS = frozenset({"premises"})
 
 # How a number the answer states relates to the declared steps.
 SUPPORTED = "supported"  # in a declared step's output, under a name the answer or task mentions
@@ -95,8 +99,9 @@ def normalize_declared_steps(raw: Any) -> list[int] | None:
 
 
 def step_output(observation: "Observation") -> dict[str, Any]:
-    """What the step returned, without the echo of what was sent to it."""
-    return {k: v for k, v in observation.data.items() if k not in INPUT_ECHO_KEYS}
+    """What the step returned as a result: without the echo of what was sent
+    to it, and without the diagnostics about how it was computed."""
+    return {k: v for k, v in observation.data.items() if k not in INPUT_ECHO_KEYS and k not in DIAGNOSTIC_KEYS}
 
 
 def output_values(observation: "Observation") -> list[float]:

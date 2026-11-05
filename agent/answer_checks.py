@@ -22,6 +22,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
+from agent.declaration import CHECK_NAME as DECLARATION_CHECK_NAME
+from agent.declaration import CONTRADICTED, check_declaration
 from agent.numbers import NumberMention, evidence_values, extract_numbers, is_supported
 from agent.provenance import output_values, trace_answer
 from agent.state import VerificationResult
@@ -157,6 +159,28 @@ class NumericGroundingCheck(AnswerCheck):
             evidence=evidence,
             confidence=confidence,
         )
+
+
+class AnalysisDeclarationCheck:
+    """What the model declared about how the answer was computed, against the
+    run record (``agent/declaration.py``).
+
+    Unlike the checks above it does not always produce a check result. It
+    returns the declaration record, and a failed result **only** when the
+    declaration is contradicted by structured evidence. A declaration that is
+    missing, cannot be verified or is consistent takes no part in the answer's
+    outcome: it is neither a pass nor a failure, only a recorded status."""
+
+    name = DECLARATION_CHECK_NAME
+
+    def check(
+        self, state: "AnalysisState", declared: dict | None, verified_source_steps: list[int]
+    ) -> tuple[dict, VerificationResult | None]:
+        record = check_declaration(state, declared, verified_source_steps)
+        if record["status"] != CONTRADICTED:
+            return record, None
+        reason = "the declared analysis contradicts the run record: " + "; ".join(record["contradictions"])
+        return record, VerificationResult(passed=False, reason=reason, method=self.name, evidence={"declaration": record})
 
 
 def _is_exempt(mention: NumberMention) -> bool:

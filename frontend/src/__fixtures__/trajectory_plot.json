@@ -30,7 +30,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-10-10T19:19:50.998165+00:00"
+      "timestamp": "2026-10-11T16:14:48.303111+00:00"
     },
     {
       "step": 2,
@@ -51,7 +51,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-10-10T19:19:51.003646+00:00"
+      "timestamp": "2026-10-11T16:14:48.309542+00:00"
     },
     {
       "step": 3,
@@ -69,7 +69,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.077252+00:00"
+      "timestamp": "2026-10-11T16:14:48.398000+00:00"
     }
   ],
   "observations": [
@@ -136,8 +136,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 5.2346999873407185,
-      "timestamp": "2026-10-10T19:19:51.003432+00:00"
+      "latency_ms": 6.126899970695376,
+      "timestamp": "2026-10-11T16:14:48.309281+00:00"
     },
     {
       "step": 2,
@@ -147,7 +147,7 @@
         "x": "sales"
       },
       "status": "success",
-      "summary": "Saved histogram plot of 'sales' as histogram_7519db1d.png",
+      "summary": "Saved histogram plot of 'sales' as histogram_c574365d.png",
       "data": {
         "kind": "histogram",
         "counts": [
@@ -168,11 +168,11 @@
         "n": 11
       },
       "artifacts": [
-        "D:\\COMP7608B_LLM\\adaptive-data-analysis-agent\\outputs\\plots\\histogram_7519db1d.png"
+        "D:\\COMP7608B_LLM\\adaptive-data-analysis-agent\\outputs\\plots\\histogram_c574365d.png"
       ],
       "error": null,
-      "latency_ms": 73.24920000974089,
-      "timestamp": "2026-10-10T19:19:51.076933+00:00"
+      "latency_ms": 88.09219999238849,
+      "timestamp": "2026-10-11T16:14:48.397674+00:00"
     }
   ],
   "verifications": [
@@ -186,7 +186,7 @@
       "method": "execution_status+numeric_constraint",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.003487+00:00"
+      "timestamp": "2026-10-11T16:14:48.309348+00:00"
     },
     {
       "step": 2,
@@ -198,7 +198,7 @@
       "method": "execution_status+numeric_constraint",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:51.077047+00:00"
+      "timestamp": "2026-10-11T16:14:48.397778+00:00"
     },
     {
       "step": 3,
@@ -209,6 +209,40 @@
       "reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
       "method": "answer_support+answer_provenance+answer_grounding",
       "evidence": {
+        "declaration": {
+          "declared": null,
+          "status": "missing",
+          "checked_steps": [],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "missing",
+              "reasons": []
+            },
+            "group_by": {
+              "status": "missing",
+              "reasons": []
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "missing",
+              "reasons": []
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": []
+        },
         "provenance": {
           "declared_source_steps": [
             1
@@ -242,7 +276,7 @@
         }
       },
       "confidence": 1.0,
-      "timestamp": "2026-10-10T19:19:51.077727+00:00"
+      "timestamp": "2026-10-11T16:14:48.398430+00:00"
     }
   ],
   "revisions": [],
@@ -256,7 +290,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.997941+00:00"
+      "timestamp": "2026-10-11T16:14:48.302916+00:00"
     },
     {
       "event_type": "TASK_UNDERSTOOD",
@@ -277,7 +311,7 @@
         "fallback": false,
         "fallback_reason": ""
       },
-      "timestamp": "2026-10-10T19:19:50.997975+00:00"
+      "timestamp": "2026-10-11T16:14:48.302955+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -358,7 +392,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.998159+00:00"
+      "timestamp": "2026-10-11T16:14:48.303105+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -369,7 +403,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.998169+00:00"
+      "timestamp": "2026-10-11T16:14:48.303116+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -383,7 +417,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.003446+00:00"
+      "timestamp": "2026-10-11T16:14:48.309302+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -401,7 +435,7 @@
         ],
         "subtask": "see the columns and row count"
       },
-      "timestamp": "2026-10-10T19:19:51.003458+00:00"
+      "timestamp": "2026-10-11T16:14:48.309315+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -412,7 +446,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.003461+00:00"
+      "timestamp": "2026-10-11T16:14:48.309318+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -428,7 +462,7 @@
         "method": "execution_status+numeric_constraint"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.003492+00:00"
+      "timestamp": "2026-10-11T16:14:48.309353+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -509,7 +543,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.003642+00:00"
+      "timestamp": "2026-10-11T16:14:48.309535+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -520,7 +554,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.003649+00:00"
+      "timestamp": "2026-10-11T16:14:48.309545+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -530,11 +564,11 @@
       "reason": null,
       "observation": {
         "status": "success",
-        "summary": "Saved histogram plot of 'sales' as histogram_7519db1d.png"
+        "summary": "Saved histogram plot of 'sales' as histogram_c574365d.png"
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.076986+00:00"
+      "timestamp": "2026-10-11T16:14:48.397717+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -549,7 +583,7 @@
         "new_findings": [],
         "subtask": "plot the sales distribution"
       },
-      "timestamp": "2026-10-10T19:19:51.077001+00:00"
+      "timestamp": "2026-10-11T16:14:48.397725+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -560,7 +594,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.077005+00:00"
+      "timestamp": "2026-10-11T16:14:48.397729+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -576,7 +610,7 @@
         "method": "execution_status+numeric_constraint"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:51.077054+00:00"
+      "timestamp": "2026-10-11T16:14:48.397784+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -595,7 +629,7 @@
         "interpretation": "the histogram was created",
         "candidates": []
       },
-      "timestamp": "2026-10-10T19:19:51.077242+00:00"
+      "timestamp": "2026-10-11T16:14:48.397990+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -610,7 +644,7 @@
           1
         ]
       },
-      "timestamp": "2026-10-10T19:19:51.077258+00:00"
+      "timestamp": "2026-10-11T16:14:48.398006+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -638,9 +672,10 @@
             1
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "missing"
       },
-      "timestamp": "2026-10-10T19:19:51.077735+00:00"
+      "timestamp": "2026-10-11T16:14:48.398437+00:00"
     },
     {
       "event_type": "FINAL_RESULT",
@@ -664,13 +699,14 @@
             1
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "missing"
       },
-      "timestamp": "2026-10-10T19:19:51.077751+00:00"
+      "timestamp": "2026-10-11T16:14:48.398454+00:00"
     }
   ],
   "artifacts": [
-    "/artifacts/histogram_7519db1d.png"
+    "/artifacts/histogram_c574365d.png"
   ],
   "failures": [],
   "unresolved_questions": [],
@@ -710,6 +746,40 @@
       "status": "verified",
       "reasons": []
     },
+    "declaration": {
+      "declared": null,
+      "status": "missing",
+      "checked_steps": [],
+      "fields": {
+        "measure_columns": {
+          "status": "missing",
+          "reasons": []
+        },
+        "aggregation": {
+          "status": "missing",
+          "reasons": []
+        },
+        "group_by": {
+          "status": "missing",
+          "reasons": []
+        },
+        "filters": {
+          "status": "missing",
+          "reasons": []
+        },
+        "count_unit": {
+          "status": "missing",
+          "reasons": []
+        },
+        "method": {
+          "status": "missing",
+          "reasons": []
+        }
+      },
+      "contradictions": [],
+      "text_match": {},
+      "reasons": []
+    },
     "verified": true,
     "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
     "origin": "selector",
@@ -747,20 +817,20 @@
         "fallback_reason": ""
       },
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.997975+00:00",
+      "timestamp": "2026-10-11T16:14:48.302955+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "task_understanding",
           "source_event": "TASK_STARTED",
           "label": "task received",
-          "timestamp": "2026-10-10T19:19:50.997941+00:00"
+          "timestamp": "2026-10-11T16:14:48.302916+00:00"
         },
         {
           "kind": "task_understanding",
           "source_event": "TASK_UNDERSTOOD",
           "label": "task understood",
-          "timestamp": "2026-10-10T19:19:50.997975+00:00"
+          "timestamp": "2026-10-11T16:14:48.302955+00:00"
         }
       ]
     },
@@ -862,8 +932,8 @@
         "error": null,
         "interpretation": "12 rows; sales is numeric with one blank",
         "artifacts": [],
-        "latency_ms": 5.2346999873407185,
-        "timestamp": "2026-10-10T19:19:51.003432+00:00"
+        "latency_ms": 6.126899970695376,
+        "timestamp": "2026-10-11T16:14:48.309281+00:00"
       },
       "state_update": {
         "new_findings": [
@@ -908,44 +978,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.998165+00:00",
-      "latency_ms": 5.2346999873407185,
+      "timestamp": "2026-10-11T16:14:48.303111+00:00",
+      "latency_ms": 6.126899970695376,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected data_inspection",
-          "timestamp": "2026-10-10T19:19:50.998159+00:00"
+          "timestamp": "2026-10-11T16:14:48.303105+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "data_inspection started",
-          "timestamp": "2026-10-10T19:19:50.998169+00:00"
+          "timestamp": "2026-10-11T16:14:48.303116+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "data_inspection success",
-          "timestamp": "2026-10-10T19:19:51.003446+00:00"
+          "timestamp": "2026-10-11T16:14:48.309302+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 2 new finding(s)",
-          "timestamp": "2026-10-10T19:19:51.003458+00:00"
+          "timestamp": "2026-10-11T16:14:48.309315+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.003461+00:00"
+          "timestamp": "2026-10-11T16:14:48.309318+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint)",
-          "timestamp": "2026-10-10T19:19:51.003492+00:00"
+          "timestamp": "2026-10-11T16:14:48.309353+00:00"
         }
       ]
     },
@@ -1043,15 +1113,15 @@
       },
       "observation": {
         "status": "success",
-        "summary": "Saved histogram plot of 'sales' as histogram_7519db1d.png",
+        "summary": "Saved histogram plot of 'sales' as histogram_c574365d.png",
         "view": "histogram plot; n=11; 5 bins over [90.5, 310]; counts=[4, 1, 2, 2, 2]; fullest bin [90.5, 134.4] has 4",
         "error": null,
         "interpretation": "the histogram was created",
         "artifacts": [
-          "/artifacts/histogram_7519db1d.png"
+          "/artifacts/histogram_c574365d.png"
         ],
-        "latency_ms": 73.24920000974089,
-        "timestamp": "2026-10-10T19:19:51.076933+00:00"
+        "latency_ms": 88.09219999238849,
+        "timestamp": "2026-10-11T16:14:48.397674+00:00"
       },
       "state_update": {
         "new_findings": [],
@@ -1079,44 +1149,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.003646+00:00",
-      "latency_ms": 73.24920000974089,
+      "timestamp": "2026-10-11T16:14:48.309542+00:00",
+      "latency_ms": 88.09219999238849,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected visualization",
-          "timestamp": "2026-10-10T19:19:51.003642+00:00"
+          "timestamp": "2026-10-11T16:14:48.309535+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "visualization started",
-          "timestamp": "2026-10-10T19:19:51.003649+00:00"
+          "timestamp": "2026-10-11T16:14:48.309545+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "visualization success",
-          "timestamp": "2026-10-10T19:19:51.076986+00:00"
+          "timestamp": "2026-10-11T16:14:48.397717+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-10-10T19:19:51.077001+00:00"
+          "timestamp": "2026-10-11T16:14:48.397725+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.077005+00:00"
+          "timestamp": "2026-10-11T16:14:48.397729+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint)",
-          "timestamp": "2026-10-10T19:19:51.077054+00:00"
+          "timestamp": "2026-10-11T16:14:48.397784+00:00"
         }
       ]
     },
@@ -1165,6 +1235,40 @@
         "confidence": 1.0,
         "scope": "final",
         "evidence": {
+          "declaration": {
+            "declared": null,
+            "status": "missing",
+            "checked_steps": [],
+            "fields": {
+              "measure_columns": {
+                "status": "missing",
+                "reasons": []
+              },
+              "aggregation": {
+                "status": "missing",
+                "reasons": []
+              },
+              "group_by": {
+                "status": "missing",
+                "reasons": []
+              },
+              "filters": {
+                "status": "missing",
+                "reasons": []
+              },
+              "count_unit": {
+                "status": "missing",
+                "reasons": []
+              },
+              "method": {
+                "status": "missing",
+                "reasons": []
+              }
+            },
+            "contradictions": [],
+            "text_match": {},
+            "reasons": []
+          },
           "provenance": {
             "declared_source_steps": [
               1
@@ -1233,6 +1337,40 @@
           "status": "verified",
           "reasons": []
         },
+        "declaration": {
+          "declared": null,
+          "status": "missing",
+          "checked_steps": [],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "missing",
+              "reasons": []
+            },
+            "group_by": {
+              "status": "missing",
+              "reasons": []
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "missing",
+              "reasons": []
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": []
+        },
         "verified": true,
         "accepted": true,
         "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
@@ -1241,32 +1379,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:51.077252+00:00",
+      "timestamp": "2026-10-11T16:14:48.398000+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-10-10T19:19:51.077242+00:00"
+          "timestamp": "2026-10-11T16:14:48.397990+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:51.077258+00:00"
+          "timestamp": "2026-10-11T16:14:48.398006+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (answer_support+answer_provenance+answer_grounding)",
-          "timestamp": "2026-10-10T19:19:51.077735+00:00"
+          "timestamp": "2026-10-11T16:14:48.398437+00:00"
         },
         {
           "kind": "final_answer",
           "source_event": "FINAL_RESULT",
           "label": "final answer recorded",
-          "timestamp": "2026-10-10T19:19:51.077751+00:00"
+          "timestamp": "2026-10-11T16:14:48.398454+00:00"
         }
       ]
     }
@@ -1331,7 +1469,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint",
         "interpretation": "12 rows; sales is numeric with one blank",
-        "timestamp": "2026-10-10T19:19:51.003440+00:00",
+        "timestamp": "2026-10-11T16:14:48.309293+00:00",
         "failed": false
       },
       {
@@ -1347,7 +1485,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint",
         "interpretation": "the histogram was created",
-        "timestamp": "2026-10-10T19:19:51.076948+00:00",
+        "timestamp": "2026-10-11T16:14:48.397693+00:00",
         "failed": false
       }
     ],
@@ -1367,7 +1505,7 @@
       "step_2_visualization"
     ],
     "artifacts": [
-      "/artifacts/histogram_7519db1d.png"
+      "/artifacts/histogram_c574365d.png"
     ],
     "counts": {
       "steps": 3,
@@ -1384,7 +1522,7 @@
     "revisions": 0,
     "tool_error_retries": 0,
     "check_revisions": 0,
-    "tool_latency_ms": 78.48389999708161,
+    "tool_latency_ms": 94.21909996308386,
     "llm": {
       "calls": 4,
       "prompt_tokens": 0,
@@ -1394,6 +1532,6 @@
   },
   "system": "full_system",
   "system_label": "B4 · Proposed adaptive agent",
-  "run_id": "20261010-191951-adhoc-full_system-5553db",
+  "run_id": "20261011-161448-adhoc-full_system-c22628",
   "working_frame_changes": []
 }

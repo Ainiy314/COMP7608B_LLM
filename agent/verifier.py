@@ -15,7 +15,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from agent.answer_checks import AnalysisSupportCheck, AnswerCheck, AnswerProvenanceCheck, NumericGroundingCheck
+from agent.answer_checks import (
+    AnalysisDeclarationCheck,
+    AnalysisSupportCheck,
+    AnswerCheck,
+    AnswerProvenanceCheck,
+    NumericGroundingCheck,
+)
+from agent.declaration import unchecked_declaration
 from agent.state import (
     OUTCOME_FAILURE,
     OUTCOME_LABELS,
@@ -579,20 +586,38 @@ class Verifier:
             for c in (answer_checks or [AnalysisSupportCheck(), AnswerProvenanceCheck(), NumericGroundingCheck()])
             if c.name not in disabled
         ]
+        self.declaration_check = None if AnalysisDeclarationCheck.name in disabled else AnalysisDeclarationCheck()
 
     def verify(self, state: "AnalysisState", observation: "Observation") -> VerificationResult:
         applied = [s.check(state, observation) for s in self.strategies if s.applies_to(observation)]
         return _combine(applied, empty_reason="no applicable verification strategy")
 
     def verify_final(
-        self, state: "AnalysisState", answer: str, source_steps: list[int] | None = None
+        self,
+        state: "AnalysisState",
+        answer: str,
+        source_steps: list[int] | None = None,
+        analysis: dict[str, Any] | None = None,
     ) -> VerificationResult:
         """``source_steps``: the steps the model declared as the answer's source.
+        ``analysis``: what it declared about how the answer was computed.
         The combined result carries the provenance record (declared, verified
-        and inferred steps kept apart) in ``evidence["provenance"]``."""
+        and inferred steps kept apart) in ``evidence["provenance"]`` and the
+        declaration record in ``evidence["declaration"]``.
+
+        The declaration is checked against the source steps provenance
+        verified, and joins the combination only when it is contradicted."""
         applied = [c.check(state, answer, source_steps) for c in self.answer_checks]
-        combined = _combine(applied, empty_reason="no final-answer checks enabled")
         record = next((r.evidence["provenance"] for r in applied if "provenance" in r.evidence), None)
+        if self.declaration_check is None:
+            declaration = unchecked_declaration(analysis)
+        else:
+            verified_steps = list((record or {}).get("verified_source_steps") or [])
+            declaration, contradiction = self.declaration_check.check(state, analysis, verified_steps)
+            if contradiction is not None:
+                applied.append(contradiction)
+        combined = _combine(applied, empty_reason="no final-answer checks enabled")
+        combined.evidence = {**combined.evidence, "declaration": declaration}
         if record is not None:
             combined.evidence = {**combined.evidence, "provenance": record}
         return combined

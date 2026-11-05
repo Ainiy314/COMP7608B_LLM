@@ -265,6 +265,19 @@ def _source_entry(provenance: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def _declaration_entry(declaration: dict[str, Any] | None) -> dict[str, Any]:
+    """The analysis declaration as recorded: its status and whether the model
+    declared anything. A run saved before declarations existed has no record,
+    which is not the same as a model that declared nothing."""
+    if not declaration:
+        return {"status": "not_recorded", "declared": None, "reasons": []}
+    return {
+        "status": declaration.get("status", "not_recorded"),
+        "declared": bool(declaration.get("declared")),
+        "reasons": list(declaration.get("reasons") or []),
+    }
+
+
 def _outcome(check: dict[str, Any]) -> str:
     return check.get("outcome") or ("pass" if check.get("passed") else "failure")
 
@@ -318,6 +331,7 @@ def _answer_entry(attempt: dict[str, Any], ground_truth: "GroundTruth | None") -
         "verified": attempt.get("verified"),
         "outcome": attempt.get("outcome") or _OUTCOME_FROM_VERIFIED.get(attempt.get("verified"), "unchecked"),
         "source": _source_entry(attempt.get("provenance")),
+        "declaration": _declaration_entry(attempt.get("declaration")),
         "origin": attempt.get("origin", "selector"),
         "correct": score.correct if score else None,
     }

@@ -48,7 +48,7 @@ DATASET = REPO_ROOT / "data" / "dirty_sales.csv"
 ANALYSIS_TOOLS = ("python_analysis", "sql_analysis", "statistical_analysis")
 IDENTIFIER_COLUMN = "order_id"
 REL_TOL = 1e-6
-_SKIP_KEYS = {"code", "query", "stdout", "check_of", "shape", "kind", "columns", "truncated"}
+_SKIP_KEYS = {"code", "query", "stdout", "check_of", "shape", "kind", "columns", "truncated", "premises"}
 
 Variant = Callable[[pd.DataFrame], pd.DataFrame]
 

@@ -33,6 +33,9 @@ from tools.registry import ToolRegistry, default_tools  # noqa: E402
 RUNS_DIR = REPO_ROOT / "outputs" / "runs"
 DATASET = REPO_ROOT / "data" / "dirty_sales.csv"
 _VOLATILE_KEYS = {"path", "artifact", "artifacts", "file"}
+# Diagnostics about a computation, not part of its result (RELIABILITY.md 7.2).
+# Runs saved before they existed do not have them.
+_DIAGNOSTIC_KEYS = {"premises"}
 
 
 def recorded_outcome(check: dict) -> str:
@@ -40,7 +43,8 @@ def recorded_outcome(check: dict) -> str:
 
 
 def _comparable(data: dict) -> str:
-    return json.dumps({k: v for k, v in data.items() if k not in _VOLATILE_KEYS}, sort_keys=True, default=str)
+    skip = _VOLATILE_KEYS | _DIAGNOSTIC_KEYS
+    return json.dumps({k: v for k, v in data.items() if k not in skip}, sort_keys=True, default=str)
 
 
 def recheck(saved: dict, raw: pd.DataFrame) -> list[dict]:

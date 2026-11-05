@@ -631,3 +631,16 @@ button.link-button:hover {
   font-size: 0.85rem;
   color: var(--pending);
 }
+
+/* The analysis declaration is a status of its own: it sits under the answer, apart from the check badge. */
+.declaration-line {
+  margin: 4px 0 0;
+}
+
+.declaration-line.declaration-contradicted {
+  color: var(--fail);
+}
+
+.run-declaration {
+  color: var(--muted);
+}

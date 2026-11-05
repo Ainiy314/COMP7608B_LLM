@@ -21,6 +21,12 @@ if TYPE_CHECKING:
 
 _TESTS = {"ttest_ind", "pearsonr", "chi2_contingency", "describe_ci"}
 
+PREMISES_SCHEMA_VERSION = 1
+"""Version of the ``premises`` block every successful result carries
+(RELIABILITY.md 7.2). The block describes the computation -- how many rows
+were used, whether a test's premises held -- and is not a result: no check
+draws a conclusion from it, and its numbers are not sources for an answer."""
+
 
 class StatisticalAnalysisTool(Tool):
     name = "statistical_analysis"
@@ -126,6 +132,14 @@ class StatisticalAnalysisTool(Tool):
                     a = sub.loc[sub[group_by] == group_a, value_col].to_numpy(dtype=float)
                     b = sub.loc[sub[group_by] == group_b, value_col].to_numpy(dtype=float)
                     label_a, label_b = str(group_a), str(group_b)
+                    rows = _rows(
+                        len(df),
+                        len(a) + len(b),
+                        [
+                            _missing(df, [value_col, group_by], len(df) - len(sub)),
+                            {"reason": "other_group", "columns": [group_by], "n": len(sub) - len(a) - len(b)},
+                        ],
+                    )
                 else:
                     if len(columns) != 2:
                         return self._error(
@@ -134,6 +148,11 @@ class StatisticalAnalysisTool(Tool):
                     a = df[columns[0]].dropna().to_numpy(dtype=float)
                     b = df[columns[1]].dropna().to_numpy(dtype=float)
                     label_a, label_b = columns[0], columns[1]
+                    # Each column drops its own missing values, so a row is
+                    # used when it contributes a value to either sample.
+                    n_any = int(df[columns].notna().any(axis=1).sum())
+                    rows = _rows(len(df), n_any, [_missing(df, columns, len(df) - n_any, how="all")])
+                    rows["values_used"] = {columns[0]: int(len(a)), columns[1]: int(len(b))}
 
                 res = stats.ttest_ind(a, b, equal_var=False)
                 data = {
@@ -144,6 +163,7 @@ class StatisticalAnalysisTool(Tool):
                     "n_a": int(len(a)),
                     "n_b": int(len(b)),
                 }
+                diagnostics: list[dict[str, Any]] = []
                 summary = f"Welch t-test {label_a} vs {label_b}: t={data['statistic']:.4f}, p={data['p_value']:.4g}"
 
             elif test == "pearsonr":
@@ -152,6 +172,16 @@ class StatisticalAnalysisTool(Tool):
                 sub = df[columns].dropna()
                 r, p = stats.pearsonr(sub[columns[0]].to_numpy(dtype=float), sub[columns[1]].to_numpy(dtype=float))
                 data = {"r": float(r), "p_value": float(p), "n": int(len(sub))}
+                rows = _rows(len(df), len(sub), [_missing(df, columns, len(df) - len(sub))])
+                diagnostics = [
+                    {
+                        "name": "pearson_sample_size",
+                        "rule": "n_used >= 3 (two points always lie on a line, so with n_used = 2 r is +1 or -1 whatever the data)",
+                        "observed": {"n_used": int(len(sub))},
+                        "met": len(sub) >= 3,
+                        "meaning": "with fewer than 3 complete pairs r can be computed but says nothing about the relationship",
+                    }
+                ]
                 summary = f"Pearson r({columns[0]}, {columns[1]}) = {r:.4f}, p={p:.4g}, n={len(sub)}"
 
             elif test == "chi2_contingency":
@@ -165,6 +195,9 @@ class StatisticalAnalysisTool(Tool):
                     "dof": int(dof),
                     "table": _clean(table.to_dict()),
                 }
+                n_used = int(table.to_numpy().sum())
+                rows = _rows(len(df), n_used, [_missing(df, columns, len(df) - n_used)])
+                diagnostics = [_expected_frequencies(np.asarray(expected, dtype=float), int(dof))]
                 summary = f"Chi-square({columns[0]}, {columns[1]}): chi2={chi2:.4f}, p={p:.4g}, dof={dof}"
 
             else:  # describe_ci
@@ -184,25 +217,96 @@ class StatisticalAnalysisTool(Tool):
                     "ci_low": float(interval[0]),
                     "ci_high": float(interval[1]),
                 }
+                rows = _rows(len(df), len(values), [_missing(df, columns, len(df) - len(values))])
+                diagnostics = []
                 summary = (
                     f"mean({columns[0]})={mean:.4f}, {int(confidence * 100)}% CI="
                     f"[{data['ci_low']:.4f}, {data['ci_high']:.4f}], n={len(values)}"
                 )
 
+            data["premises"] = _clean(
+                {"schema_version": PREMISES_SCHEMA_VERSION, "test": test, "rows": rows, "diagnostics": diagnostics}
+            )
             return ToolResult(tool_name=self.name, status=ToolStatus.SUCCESS, summary=summary, data=data)
         except Exception as exc:  # noqa: BLE001 - tool boundary
             return self._error(str(exc))
 
     def describe_result(self, data: dict[str, Any], max_chars: int) -> str:
         """Every scalar statistic (statistic, p_value, r, ci bounds, n, ...);
-        a contingency table is reduced to its shape."""
+        a contingency table is reduced to its shape, and the premises block
+        to one sentence about the rows used and any premise that did not hold."""
         parts = []
         for key, value in data.items():
             if key == "table" and isinstance(value, dict):
                 parts.append(f"table={len(value)}x{len(next(iter(value.values()), {}))} contingency")
             elif isinstance(value, (int, float, str)):
                 parts.append(f"{key}={format_number(value)}")
-        return truncate(", ".join(parts), max_chars)
+        text = ", ".join(parts)
+        note = _premises_note(data.get("premises"))
+        return truncate(f"{text}. {note}" if note else text, max_chars)
+
+
+def _rows(n_input: int, n_used: int, excluded: list[dict[str, Any]]) -> dict[str, Any]:
+    """Row counts of one computation: a fact, with no "met / not met"."""
+    excluded = [entry for entry in excluded if entry["n"] > 0]
+    return {
+        "n_input": int(n_input),
+        "n_used": int(n_used),
+        "n_excluded": int(n_input) - int(n_used),
+        "excluded": excluded,
+    }
+
+
+def _missing(df: pd.DataFrame, columns: list[str], n: int, how: str = "any") -> dict[str, Any]:
+    """Rows left out because of missing values in ``columns`` (``how="any"``:
+    missing in at least one of them; ``"all"``: missing in every one)."""
+    return {
+        "reason": "missing_value",
+        "columns": list(columns),
+        "how": how,
+        "n": int(n),
+        "missing_by_column": {c: int(df[c].isna().sum()) for c in columns},
+    }
+
+
+def _expected_frequencies(expected: np.ndarray, dof: int) -> dict[str, Any]:
+    """Cochran's (1954) rule of thumb for the chi-square approximation: no
+    expected count below 1 and at most 20% of the cells below 5. For a 2x2
+    table that means every expected count is at least 5."""
+    n_cells = int(expected.size)
+    below_5 = int((expected < 5).sum())
+    below_1 = int((expected < 1).sum())
+    share = below_5 / n_cells if n_cells else 0.0
+    return {
+        "name": "chi2_expected_frequencies",
+        "rule": "no expected count < 1 and at most 20% of cells with expected count < 5 (Cochran 1954)",
+        "observed": {
+            "n_rows": int(expected.shape[0]) if expected.ndim == 2 else 0,
+            "n_columns": int(expected.shape[1]) if expected.ndim == 2 else 0,
+            "min_expected": float(expected.min()) if n_cells else None,
+            "n_cells_below_5": below_5,
+            "share_cells_below_5": share,
+            "n_cells_below_1": below_1,
+            "continuity_correction": dof == 1,  # scipy applies Yates' correction when dof is 1
+        },
+        "met": below_1 == 0 and share <= 0.2,
+        "meaning": "the chi-square approximation may be inaccurate, so the p-value is less trustworthy",
+    }
+
+
+def _premises_note(premises: Any) -> str:
+    """One sentence for the model; empty for a result recorded without premises."""
+    if not isinstance(premises, dict):
+        return ""
+    rows = premises.get("rows") or {}
+    notes = []
+    if rows.get("n_excluded"):
+        reasons = ", ".join(f"{e['n']} {e['reason']}" for e in rows.get("excluded", []))
+        notes.append(f"Rows used: {rows.get('n_used')} of {rows.get('n_input')} ({reasons})")
+    for diagnostic in premises.get("diagnostics") or []:
+        if diagnostic.get("met") is False:
+            notes.append(f"Premise not met ({diagnostic['name']}): {diagnostic['meaning']}")
+    return "; ".join(notes)
 
 
 def _clean(obj: Any) -> Any:

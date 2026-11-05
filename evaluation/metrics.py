@@ -329,6 +329,37 @@ def source_declarations(runs: list[RunRecord]) -> dict[str, Any]:
     }
 
 
+def analysis_declarations(runs: list[RunRecord]) -> dict[str, Any]:
+    """How often the model described how its answer was computed, and what the
+    declaration check made of it. Same population as ``source_declarations``:
+    the answers the model itself proposed that carry a declaration record (a
+    best-effort answer synthesized when the steps ran out cannot declare
+    anything, and a run recorded before declarations existed has no record).
+
+    ``declaration_missing_rate`` = answers with no usable ``analysis`` /
+    ``n_answers``. The status counts are of the declaration status, a field
+    separate from the check outcome: ``consistent`` does not mean the answer
+    is correct, and ``unverifiable`` / ``missing`` are neither a pass nor a
+    failure."""
+    proposed = [
+        a
+        for r in runs
+        for a in r.attempts
+        if a.get("analysis_declared") is not None and a.get("origin", "selector") == "selector"
+    ]
+    declared = [a for a in proposed if a["analysis_declared"]]
+    statuses: dict[str, int] = {}
+    for attempt in proposed:
+        status = attempt.get("declaration_status") or "not_recorded"
+        statuses[status] = statuses.get(status, 0) + 1
+    return {
+        "n_answers": len(proposed),
+        "n_declared": len(declared),
+        "declaration_missing_rate": (1 - len(declared) / len(proposed)) if proposed else None,
+        "declaration_status_counts": dict(sorted(statuses.items())),
+    }
+
+
 def tool_selection_appropriateness(runs: list[RunRecord]) -> dict[str, Any]:
     selections = [(tool, run.valid_tools) for run in runs if run.valid_tools for tool in run.selected_tools]
     appropriate = sum(1 for tool, valid in selections if tool in valid)
@@ -377,6 +408,7 @@ def summarize(runs: list[RunRecord]) -> dict[str, Any]:
         "step_check_outcomes": step_check_outcomes(runs),
         "answer_alarms": answer_alarms(runs),
         "sources": source_declarations(runs),
+        "analysis_declarations": analysis_declarations(runs),
         "tool_selection": tool_selection_appropriateness(runs),
         "efficiency": efficiency(runs),
     }

@@ -34,7 +34,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.8,
-      "timestamp": "2026-10-10T19:19:50.968880+00:00"
+      "timestamp": "2026-10-11T16:14:48.273515+00:00"
     },
     {
       "step": 2,
@@ -62,7 +62,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.8,
-      "timestamp": "2026-10-10T19:19:50.980876+00:00"
+      "timestamp": "2026-10-11T16:14:48.285392+00:00"
     },
     {
       "step": 3,
@@ -82,7 +82,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.8,
-      "timestamp": "2026-10-10T19:19:50.982320+00:00"
+      "timestamp": "2026-10-11T16:14:48.286871+00:00"
     },
     {
       "step": 4,
@@ -102,7 +102,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.8,
-      "timestamp": "2026-10-10T19:19:50.988109+00:00"
+      "timestamp": "2026-10-11T16:14:48.292649+00:00"
     },
     {
       "step": 5,
@@ -120,7 +120,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:50.991432+00:00"
+      "timestamp": "2026-10-11T16:14:48.296262+00:00"
     }
   ],
   "observations": [
@@ -253,8 +253,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 11.515500023961067,
-      "timestamp": "2026-10-10T19:19:50.980447+00:00"
+      "latency_ms": 11.390100000426173,
+      "timestamp": "2026-10-11T16:14:48.284955+00:00"
     },
     {
       "step": 2,
@@ -275,8 +275,8 @@
       "data": {},
       "artifacts": [],
       "error": "could not convert string to float: 'unknown'",
-      "latency_ms": 1.0136999771930277,
-      "timestamp": "2026-10-10T19:19:50.981905+00:00"
+      "latency_ms": 1.0543999960646033,
+      "timestamp": "2026-10-11T16:14:48.286462+00:00"
     },
     {
       "step": 3,
@@ -293,8 +293,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 2.312400029040873,
-      "timestamp": "2026-10-10T19:19:50.984648+00:00"
+      "latency_ms": 2.326899964828044,
+      "timestamp": "2026-10-11T16:14:48.289215+00:00"
     },
     {
       "step": 4,
@@ -311,8 +311,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 2.461099997162819,
-      "timestamp": "2026-10-10T19:19:50.990583+00:00"
+      "latency_ms": 2.680299978237599,
+      "timestamp": "2026-10-11T16:14:48.295344+00:00"
     }
   ],
   "verifications": [
@@ -326,7 +326,7 @@
       "method": "execution_status+numeric_constraint",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:50.980542+00:00"
+      "timestamp": "2026-10-11T16:14:48.285049+00:00"
     },
     {
       "step": 2,
@@ -355,7 +355,7 @@
         ]
       },
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:50.981955+00:00"
+      "timestamp": "2026-10-11T16:14:48.286513+00:00"
     },
     {
       "step": 3,
@@ -388,7 +388,7 @@
         ]
       },
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:50.987740+00:00"
+      "timestamp": "2026-10-11T16:14:48.292244+00:00"
     },
     {
       "step": 4,
@@ -400,7 +400,7 @@
       "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-10-10T19:19:50.991079+00:00"
+      "timestamp": "2026-10-11T16:14:48.295867+00:00"
     },
     {
       "step": 5,
@@ -411,6 +411,55 @@
       "reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
       "method": "answer_support+answer_provenance+answer_grounding",
       "evidence": {
+        "declaration": {
+          "declared": {
+            "group_by": [],
+            "aggregation": "other",
+            "count_unit": "rows"
+          },
+          "status": "unverifiable",
+          "checked_steps": [
+            4
+          ],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "group_by": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used",
+            "not declared: measure_columns, filters, method"
+          ]
+        },
         "provenance": {
           "declared_source_steps": [
             4
@@ -444,7 +493,7 @@
         }
       },
       "confidence": 1.0,
-      "timestamp": "2026-10-10T19:19:50.991824+00:00"
+      "timestamp": "2026-10-11T16:14:48.296683+00:00"
     }
   ],
   "revisions": [
@@ -454,7 +503,7 @@
       "action": "retry_with_corrected_arguments",
       "should_retry": true,
       "details": "tool execution failed: could not convert string to float: 'unknown'",
-      "timestamp": "2026-10-10T19:19:50.981979+00:00",
+      "timestamp": "2026-10-11T16:14:48.286540+00:00",
       "trigger": "tool_error",
       "budget": "tool_error"
     },
@@ -464,7 +513,7 @@
       "action": "recompute_with_data_cleaning",
       "should_retry": true,
       "details": "result changes when 12 exact duplicate rows are removed; remove them (e.g. drop_duplicates), or, if the task wants duplicate rows counted, repeat the call with keep_duplicates=true",
-      "timestamp": "2026-10-10T19:19:50.987771+00:00",
+      "timestamp": "2026-10-11T16:14:48.292273+00:00",
       "trigger": "check_unstable",
       "budget": "check"
     }
@@ -479,7 +528,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.967726+00:00"
+      "timestamp": "2026-10-11T16:14:48.272331+00:00"
     },
     {
       "event_type": "TASK_UNDERSTOOD",
@@ -497,7 +546,7 @@
         "fallback": false,
         "fallback_reason": ""
       },
-      "timestamp": "2026-10-10T19:19:50.967880+00:00"
+      "timestamp": "2026-10-11T16:14:48.272557+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -594,7 +643,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.968868+00:00"
+      "timestamp": "2026-10-11T16:14:48.273503+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -605,7 +654,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.968885+00:00"
+      "timestamp": "2026-10-11T16:14:48.273521+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -619,7 +668,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.980467+00:00"
+      "timestamp": "2026-10-11T16:14:48.284974+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -645,7 +694,7 @@
         ],
         "subtask": "understand the data and its quality first"
       },
-      "timestamp": "2026-10-10T19:19:50.980499+00:00"
+      "timestamp": "2026-10-11T16:14:48.285005+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -656,7 +705,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.980502+00:00"
+      "timestamp": "2026-10-11T16:14:48.285008+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -672,7 +721,7 @@
         "method": "execution_status+numeric_constraint"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.980548+00:00"
+      "timestamp": "2026-10-11T16:14:48.285055+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -769,7 +818,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.980867+00:00"
+      "timestamp": "2026-10-11T16:14:48.285383+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -780,7 +829,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.980880+00:00"
+      "timestamp": "2026-10-11T16:14:48.285396+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -794,7 +843,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.981922+00:00"
+      "timestamp": "2026-10-11T16:14:48.286479+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -809,7 +858,7 @@
         "new_findings": [],
         "subtask": "the task asks for a t-test"
       },
-      "timestamp": "2026-10-10T19:19:50.981928+00:00"
+      "timestamp": "2026-10-11T16:14:48.286485+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -820,7 +869,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.981931+00:00"
+      "timestamp": "2026-10-11T16:14:48.286488+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -836,7 +885,7 @@
         "method": "execution_status"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.981961+00:00"
+      "timestamp": "2026-10-11T16:14:48.286520+00:00"
     },
     {
       "event_type": "REVISION_STARTED",
@@ -851,7 +900,7 @@
         "trigger": "tool_error",
         "budget": "tool_error"
       },
-      "timestamp": "2026-10-10T19:19:50.981983+00:00"
+      "timestamp": "2026-10-11T16:14:48.286544+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -948,7 +997,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.982314+00:00"
+      "timestamp": "2026-10-11T16:14:48.286865+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -959,7 +1008,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.982323+00:00"
+      "timestamp": "2026-10-11T16:14:48.286874+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -973,7 +1022,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.984663+00:00"
+      "timestamp": "2026-10-11T16:14:48.289231+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -988,7 +1037,7 @@
         "new_findings": [],
         "subtask": "compute with python_analysis instead"
       },
-      "timestamp": "2026-10-10T19:19:50.984667+00:00"
+      "timestamp": "2026-10-11T16:14:48.289235+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -999,7 +1048,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.984670+00:00"
+      "timestamp": "2026-10-11T16:14:48.289238+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -1015,7 +1064,7 @@
         "method": "duplicate_sensitivity"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.987748+00:00"
+      "timestamp": "2026-10-11T16:14:48.292250+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -1031,7 +1080,7 @@
         ],
         "from": "verification"
       },
-      "timestamp": "2026-10-10T19:19:50.987759+00:00"
+      "timestamp": "2026-10-11T16:14:48.292261+00:00"
     },
     {
       "event_type": "REVISION_STARTED",
@@ -1046,7 +1095,7 @@
         "trigger": "check_unstable",
         "budget": "check"
       },
-      "timestamp": "2026-10-10T19:19:50.987775+00:00"
+      "timestamp": "2026-10-11T16:14:48.292277+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -1143,7 +1192,7 @@
           }
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.988102+00:00"
+      "timestamp": "2026-10-11T16:14:48.292643+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -1154,7 +1203,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.988112+00:00"
+      "timestamp": "2026-10-11T16:14:48.292652+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -1168,7 +1217,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.990597+00:00"
+      "timestamp": "2026-10-11T16:14:48.295359+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -1183,7 +1232,7 @@
         "new_findings": [],
         "subtask": "recompute after handling the data problem the check reported"
       },
-      "timestamp": "2026-10-10T19:19:50.990601+00:00"
+      "timestamp": "2026-10-11T16:14:48.295363+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -1194,7 +1243,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.990604+00:00"
+      "timestamp": "2026-10-11T16:14:48.295366+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -1210,7 +1259,7 @@
         "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity"
       },
       "metadata": {},
-      "timestamp": "2026-10-10T19:19:50.991084+00:00"
+      "timestamp": "2026-10-11T16:14:48.295872+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -1229,7 +1278,7 @@
         "interpretation": "the computation returned 0.810595",
         "candidates": []
       },
-      "timestamp": "2026-10-10T19:19:50.991424+00:00"
+      "timestamp": "2026-10-11T16:14:48.296252+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -1244,7 +1293,7 @@
           4
         ]
       },
-      "timestamp": "2026-10-10T19:19:50.991437+00:00"
+      "timestamp": "2026-10-11T16:14:48.296267+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -1272,9 +1321,10 @@
             4
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-10-10T19:19:50.991831+00:00"
+      "timestamp": "2026-10-11T16:14:48.296689+00:00"
     },
     {
       "event_type": "FINAL_RESULT",
@@ -1298,9 +1348,10 @@
             4
           ],
           "status": "verified"
-        }
+        },
+        "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-10-10T19:19:50.991842+00:00"
+      "timestamp": "2026-10-11T16:14:48.296703+00:00"
     }
   ],
   "artifacts": [],
@@ -1346,6 +1397,55 @@
       "status": "verified",
       "reasons": []
     },
+    "declaration": {
+      "declared": {
+        "group_by": [],
+        "aggregation": "other",
+        "count_unit": "rows"
+      },
+      "status": "unverifiable",
+      "checked_steps": [
+        4
+      ],
+      "fields": {
+        "measure_columns": {
+          "status": "missing",
+          "reasons": []
+        },
+        "aggregation": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "group_by": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "filters": {
+          "status": "missing",
+          "reasons": []
+        },
+        "count_unit": {
+          "status": "unverifiable",
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used"
+          ]
+        },
+        "method": {
+          "status": "missing",
+          "reasons": []
+        }
+      },
+      "contradictions": [],
+      "text_match": {},
+      "reasons": [
+        "the source step runs free code or a query; the record cannot show which columns or method it used",
+        "not declared: measure_columns, filters, method"
+      ]
+    },
     "verified": true,
     "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
     "origin": "selector",
@@ -1380,20 +1480,20 @@
         "fallback_reason": ""
       },
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.967880+00:00",
+      "timestamp": "2026-10-11T16:14:48.272557+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "task_understanding",
           "source_event": "TASK_STARTED",
           "label": "task received",
-          "timestamp": "2026-10-10T19:19:50.967726+00:00"
+          "timestamp": "2026-10-11T16:14:48.272331+00:00"
         },
         {
           "kind": "task_understanding",
           "source_event": "TASK_UNDERSTOOD",
           "label": "task understood",
-          "timestamp": "2026-10-10T19:19:50.967880+00:00"
+          "timestamp": "2026-10-11T16:14:48.272557+00:00"
         }
       ]
     },
@@ -1511,8 +1611,8 @@
         "error": null,
         "interpretation": "",
         "artifacts": [],
-        "latency_ms": 11.515500023961067,
-        "timestamp": "2026-10-10T19:19:50.980447+00:00"
+        "latency_ms": 11.390100000426173,
+        "timestamp": "2026-10-11T16:14:48.284955+00:00"
       },
       "state_update": {
         "new_findings": [
@@ -1621,44 +1721,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.968880+00:00",
-      "latency_ms": 11.515500023961067,
+      "timestamp": "2026-10-11T16:14:48.273515+00:00",
+      "latency_ms": 11.390100000426173,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected data_inspection",
-          "timestamp": "2026-10-10T19:19:50.968868+00:00"
+          "timestamp": "2026-10-11T16:14:48.273503+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "data_inspection started",
-          "timestamp": "2026-10-10T19:19:50.968885+00:00"
+          "timestamp": "2026-10-11T16:14:48.273521+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "data_inspection success",
-          "timestamp": "2026-10-10T19:19:50.980467+00:00"
+          "timestamp": "2026-10-11T16:14:48.284974+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 10 new finding(s)",
-          "timestamp": "2026-10-10T19:19:50.980499+00:00"
+          "timestamp": "2026-10-11T16:14:48.285005+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:50.980502+00:00"
+          "timestamp": "2026-10-11T16:14:48.285008+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint)",
-          "timestamp": "2026-10-10T19:19:50.980548+00:00"
+          "timestamp": "2026-10-11T16:14:48.285055+00:00"
         }
       ]
     },
@@ -1784,8 +1884,8 @@
         "error": "could not convert string to float: 'unknown'",
         "interpretation": "the previous call failed (ERROR: could not convert string to float: 'unknown')",
         "artifacts": [],
-        "latency_ms": 1.0136999771930277,
-        "timestamp": "2026-10-10T19:19:50.981905+00:00"
+        "latency_ms": 1.0543999960646033,
+        "timestamp": "2026-10-11T16:14:48.286462+00:00"
       },
       "state_update": {
         "new_findings": [],
@@ -1838,50 +1938,50 @@
       "answer": null,
       "understanding": null,
       "error": "could not convert string to float: 'unknown'",
-      "timestamp": "2026-10-10T19:19:50.980876+00:00",
-      "latency_ms": 1.0136999771930277,
+      "timestamp": "2026-10-11T16:14:48.285392+00:00",
+      "latency_ms": 1.0543999960646033,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected statistical_analysis",
-          "timestamp": "2026-10-10T19:19:50.980867+00:00"
+          "timestamp": "2026-10-11T16:14:48.285383+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "statistical_analysis started",
-          "timestamp": "2026-10-10T19:19:50.980880+00:00"
+          "timestamp": "2026-10-11T16:14:48.285396+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "statistical_analysis error",
-          "timestamp": "2026-10-10T19:19:50.981922+00:00"
+          "timestamp": "2026-10-11T16:14:48.286479+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-10-10T19:19:50.981928+00:00"
+          "timestamp": "2026-10-11T16:14:48.286485+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:50.981931+00:00"
+          "timestamp": "2026-10-11T16:14:48.286488+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification FAIL (execution_status)",
-          "timestamp": "2026-10-10T19:19:50.981961+00:00"
+          "timestamp": "2026-10-11T16:14:48.286520+00:00"
         },
         {
           "kind": "revision",
           "source_event": "REVISION_STARTED",
           "label": "revision: retry_with_corrected_arguments",
-          "timestamp": "2026-10-10T19:19:50.981983+00:00"
+          "timestamp": "2026-10-11T16:14:48.286544+00:00"
         }
       ]
     },
@@ -1999,8 +2099,8 @@
         "error": null,
         "interpretation": "the check failed because duplicate rows change the result",
         "artifacts": [],
-        "latency_ms": 2.312400029040873,
-        "timestamp": "2026-10-10T19:19:50.984648+00:00"
+        "latency_ms": 2.326899964828044,
+        "timestamp": "2026-10-11T16:14:48.289215+00:00"
       },
       "state_update": {
         "new_findings": [
@@ -2066,56 +2166,56 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.982320+00:00",
-      "latency_ms": 2.312400029040873,
+      "timestamp": "2026-10-11T16:14:48.286871+00:00",
+      "latency_ms": 2.326899964828044,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected python_analysis",
-          "timestamp": "2026-10-10T19:19:50.982314+00:00"
+          "timestamp": "2026-10-11T16:14:48.286865+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "python_analysis started",
-          "timestamp": "2026-10-10T19:19:50.982323+00:00"
+          "timestamp": "2026-10-11T16:14:48.286874+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "python_analysis success",
-          "timestamp": "2026-10-10T19:19:50.984663+00:00"
+          "timestamp": "2026-10-11T16:14:48.289231+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-10-10T19:19:50.984667+00:00"
+          "timestamp": "2026-10-11T16:14:48.289235+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:50.984670+00:00"
+          "timestamp": "2026-10-11T16:14:48.289238+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification UNSTABLE (duplicate_sensitivity)",
-          "timestamp": "2026-10-10T19:19:50.987748+00:00"
+          "timestamp": "2026-10-11T16:14:48.292250+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 1 new finding(s) (from verification)",
-          "timestamp": "2026-10-10T19:19:50.987759+00:00"
+          "timestamp": "2026-10-11T16:14:48.292261+00:00"
         },
         {
           "kind": "revision",
           "source_event": "REVISION_STARTED",
           "label": "revision: recompute_with_data_cleaning",
-          "timestamp": "2026-10-10T19:19:50.987775+00:00"
+          "timestamp": "2026-10-11T16:14:48.292277+00:00"
         }
       ]
     },
@@ -2233,8 +2333,8 @@
         "error": null,
         "interpretation": "the computation returned 0.810595",
         "artifacts": [],
-        "latency_ms": 2.461099997162819,
-        "timestamp": "2026-10-10T19:19:50.990583+00:00"
+        "latency_ms": 2.680299978237599,
+        "timestamp": "2026-10-11T16:14:48.295344+00:00"
       },
       "state_update": {
         "new_findings": [],
@@ -2262,44 +2362,44 @@
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.988109+00:00",
-      "latency_ms": 2.461099997162819,
+      "timestamp": "2026-10-11T16:14:48.292649+00:00",
+      "latency_ms": 2.680299978237599,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected python_analysis",
-          "timestamp": "2026-10-10T19:19:50.988102+00:00"
+          "timestamp": "2026-10-11T16:14:48.292643+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "python_analysis started",
-          "timestamp": "2026-10-10T19:19:50.988112+00:00"
+          "timestamp": "2026-10-11T16:14:48.292652+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "python_analysis success",
-          "timestamp": "2026-10-10T19:19:50.990597+00:00"
+          "timestamp": "2026-10-11T16:14:48.295359+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-10-10T19:19:50.990601+00:00"
+          "timestamp": "2026-10-11T16:14:48.295363+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:50.990604+00:00"
+          "timestamp": "2026-10-11T16:14:48.295366+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity)",
-          "timestamp": "2026-10-10T19:19:50.991084+00:00"
+          "timestamp": "2026-10-11T16:14:48.295872+00:00"
         }
       ]
     },
@@ -2348,6 +2448,55 @@
         "confidence": 1.0,
         "scope": "final",
         "evidence": {
+          "declaration": {
+            "declared": {
+              "group_by": [],
+              "aggregation": "other",
+              "count_unit": "rows"
+            },
+            "status": "unverifiable",
+            "checked_steps": [
+              4
+            ],
+            "fields": {
+              "measure_columns": {
+                "status": "missing",
+                "reasons": []
+              },
+              "aggregation": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "group_by": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "filters": {
+                "status": "missing",
+                "reasons": []
+              },
+              "count_unit": {
+                "status": "unverifiable",
+                "reasons": [
+                  "the source step runs free code or a query; the record cannot show which columns or method it used"
+                ]
+              },
+              "method": {
+                "status": "missing",
+                "reasons": []
+              }
+            },
+            "contradictions": [],
+            "text_match": {},
+            "reasons": [
+              "the source step runs free code or a query; the record cannot show which columns or method it used",
+              "not declared: measure_columns, filters, method"
+            ]
+          },
           "provenance": {
             "declared_source_steps": [
               4
@@ -2416,6 +2565,55 @@
           "status": "verified",
           "reasons": []
         },
+        "declaration": {
+          "declared": {
+            "group_by": [],
+            "aggregation": "other",
+            "count_unit": "rows"
+          },
+          "status": "unverifiable",
+          "checked_steps": [
+            4
+          ],
+          "fields": {
+            "measure_columns": {
+              "status": "missing",
+              "reasons": []
+            },
+            "aggregation": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "group_by": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "filters": {
+              "status": "missing",
+              "reasons": []
+            },
+            "count_unit": {
+              "status": "unverifiable",
+              "reasons": [
+                "the source step runs free code or a query; the record cannot show which columns or method it used"
+              ]
+            },
+            "method": {
+              "status": "missing",
+              "reasons": []
+            }
+          },
+          "contradictions": [],
+          "text_match": {},
+          "reasons": [
+            "the source step runs free code or a query; the record cannot show which columns or method it used",
+            "not declared: measure_columns, filters, method"
+          ]
+        },
         "verified": true,
         "accepted": true,
         "verification_reason": "passed all applicable checks: answer_support, answer_provenance, answer_grounding",
@@ -2424,32 +2622,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-10-10T19:19:50.991432+00:00",
+      "timestamp": "2026-10-11T16:14:48.296262+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-10-10T19:19:50.991424+00:00"
+          "timestamp": "2026-10-11T16:14:48.296252+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-10-10T19:19:50.991437+00:00"
+          "timestamp": "2026-10-11T16:14:48.296267+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (answer_support+answer_provenance+answer_grounding)",
-          "timestamp": "2026-10-10T19:19:50.991831+00:00"
+          "timestamp": "2026-10-11T16:14:48.296689+00:00"
         },
         {
           "kind": "final_answer",
           "source_event": "FINAL_RESULT",
           "label": "final answer recorded",
-          "timestamp": "2026-10-10T19:19:50.991842+00:00"
+          "timestamp": "2026-10-11T16:14:48.296703+00:00"
         }
       ]
     }
@@ -2595,7 +2793,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint",
         "interpretation": "",
-        "timestamp": "2026-10-10T19:19:50.980459+00:00",
+        "timestamp": "2026-10-11T16:14:48.284966+00:00",
         "failed": false
       },
       {
@@ -2618,7 +2816,7 @@
         "verification": "FAIL",
         "verification_reason": "tool execution failed: could not convert string to float: 'unknown'",
         "interpretation": "the previous call failed (ERROR: could not convert string to float: 'unknown')",
-        "timestamp": "2026-10-10T19:19:50.981915+00:00",
+        "timestamp": "2026-10-11T16:14:48.286471+00:00",
         "failed": true
       },
       {
@@ -2633,7 +2831,7 @@
         "verification": "UNSTABLE",
         "verification_reason": "result changes when 12 exact duplicate rows are removed; remove them (e.g. drop_duplicates), or, if the task wants duplicate rows counted, repeat the call with keep_duplicates=true",
         "interpretation": "the check failed because duplicate rows change the result",
-        "timestamp": "2026-10-10T19:19:50.984656+00:00",
+        "timestamp": "2026-10-11T16:14:48.289224+00:00",
         "failed": false
       },
       {
@@ -2648,7 +2846,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint, suspicious_output, duplicate_sensitivity",
         "interpretation": "the computation returned 0.810595",
-        "timestamp": "2026-10-10T19:19:50.990591+00:00",
+        "timestamp": "2026-10-11T16:14:48.295352+00:00",
         "failed": false
       }
     ],
@@ -2673,7 +2871,7 @@
         "verification": "FAIL",
         "verification_reason": "tool execution failed: could not convert string to float: 'unknown'",
         "interpretation": "the previous call failed (ERROR: could not convert string to float: 'unknown')",
-        "timestamp": "2026-10-10T19:19:50.981915+00:00",
+        "timestamp": "2026-10-11T16:14:48.286471+00:00",
         "failed": true
       }
     ],
@@ -2731,7 +2929,7 @@
     "revisions": 2,
     "tool_error_retries": 1,
     "check_revisions": 1,
-    "tool_latency_ms": 17.302700027357787,
+    "tool_latency_ms": 17.45169993955642,
     "llm": {
       "calls": 6,
       "prompt_tokens": 0,
@@ -2741,6 +2939,6 @@
   },
   "system": "full_system",
   "system_label": "B4 · Proposed adaptive agent",
-  "run_id": "20261010-191950-T17-full_system-7025b5",
+  "run_id": "20261011-161448-T17-full_system-43b1fc",
   "working_frame_changes": []
 }

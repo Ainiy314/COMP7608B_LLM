@@ -60,13 +60,14 @@ def _call(tool: str, arguments: dict, objective: str, reason: str, scores: dict[
     )
 
 
-def _answer(text: str, interpretation: str = "", source_steps: list[int] | None = None) -> str:
+def _answer(text: str, interpretation: str = "", source_steps: list[int] | None = None, analysis: dict | None = None) -> str:
     return json.dumps(
         {
             "interpretation": interpretation,
             "action": "final_answer",
             "final_answer": text,
             "source_steps": source_steps,
+            "analysis": analysis,
             "reason": "the results contain what is needed",
         }
     )
@@ -118,7 +119,12 @@ def build_fixtures() -> dict[str, dict[str, Any]]:
             _call("python_analysis", {"code": "result = round(float(df['sales'].sum()), 1)"}, "compute the total from the data",
                   "the rejected answer was not backed by a computation", {"data_inspection": 0.1, "python_analysis": 0.95, "statistical_analysis": 0.05, "visualization": 0.05},
                   interpretation="the answer was rejected because 9,999 came from no tool"),
-            _answer("Total sales are 2054.2.", interpretation="the computation returned 2054.2", source_steps=[3]),
+            _answer(
+                "Total sales are 2054.2.",
+                interpretation="the computation returned 2054.2",
+                source_steps=[3],
+                analysis={"measure_columns": ["sales"], "aggregation": "sum", "group_by": [], "count_unit": "rows"},
+            ),
         ],
     )
     return {"trajectory_recovery": full, "trajectory_plot": plot, "trajectory_rejected_answer": rejected}
