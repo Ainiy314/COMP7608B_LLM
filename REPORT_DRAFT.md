@@ -433,7 +433,53 @@ before any computation on a column with reported issues.
 
 ## 9. Discussion
 
-### 9.1 Answering the research questions  **[TODO: A]**
+### 9.1 Answering the research questions  **[A: first version, 2026-11-12]**
+
+**RQ1 — Does dynamic tool selection beat a fixed tool sequence?** Yes, overall, but mainly where the fixed
+sequence lacks a needed capability. Across all 40 tasks B3 succeeds 24.2 pp more often than B2
+([+10.0, +38.3]); on the 32 tasks that do not require a chart the difference shrinks to +8.3 pp
+([−3.1, +20.8]), which we cannot distinguish from zero. One measurable advantage is recovery from tool errors:
+after a tool error B3 switched tools in 64% of
+cases, and the next step then succeeded 86% of the time, against 50% when it retried the same tool. The
+price is about six times the tokens and three times the latency of the fixed policy. Our answer: dynamic
+selection is worth its cost when a task's requirements are not known in advance; for the routine
+inspect-then-compute questions in our benchmark, a fixed workflow is nearly as accurate and far cheaper.
+
+**RQ2 — Do checks and revision change answer correctness?** Not measurably on this benchmark. Adding checks
+to B3 changed success by +0.0 pp ([−2.5, +2.5]); adding revision changed it by −1.7 pp ([−5.0, +1.7]); the
+whole verification–revision loop by −1.7 pp ([−5.8, +1.7]). Answer-level revision never turned a wrong
+answer into a right one (0 of 23). The intervals are narrow enough to rule out large effects in either
+direction: on these tasks, checks and revision neither added nor removed more than a few points of accuracy.
+Two reasons emerge from the runs (§8.1, §8.2). Most errors are *readings* — which values to exclude —
+that are computed consistently, so consistency checks pass; and when a step check fired, the repaired error
+was often in the agent's own checking work rather than in the answer.
+
+**RQ3 — What do the checks catch, miss, and falsely flag?**
+
+- *Catch:* execution failures; disagreements between independently computed results (including mistakes in
+  the cross-check query itself, §8.1); results that silently depend on duplicate rows; answers containing
+  numbers no step produced. B4's answer checks raised an alarm on 25.9% of its wrong answers.
+- *Miss:* invalid values the agent kept, even when the agent had itself found them (§8.2, §8.4). On the 8
+  rule-incomplete tasks, where this matters, every tool-using system mostly chose an unacceptable reading
+  (B4: 20.8% success) and the checks did not reduce this. A cross-check by the same model under the same
+  reading agrees by construction.
+- *Falsely flag:* 16.8% of B4's right answers were rejected at least once, 16 of 18 of these alarms by the
+  number-grounding rule reacting to derived or quoted numbers (§8.3). The duplicate-sensitivity check also
+  fired on data that is naturally duplicated (wine) and on exploratory steps, consuming revision budget.
+- *Passing is not being right:* 79.1% of B4's answers passed all answer checks and 80.8% were correct, but
+  these are not the same answers (§7.3, §8.2).
+
+**RQ4 — What do these capabilities cost?** Tools themselves are cheap: B2 uses 3.4 k tokens per run and has
+the lowest cost per correct answer (5.9 k tokens). Dynamic selection is the main cost: 20.3 k tokens and
+16 s per run (24.6 k tokens per correct answer). Checks and revision add about 6% more tokens on top of
+B3 (21.5 k; 26.6 k per correct answer) — a small overhead, but one that bought no accuracy here.
+
+**Overall.** Giving the model tools is by far the largest gain; letting it choose among them adds
+capability that a fixed workflow cannot reach; executable checks, as built, make the process more
+transparent (every number has a recorded source and every check a recorded outcome) but do not by
+themselves make answers more correct. The evidence points to where verification must go next: checks on
+*data-handling choices* (which values were excluded and why) rather than only on computational
+consistency, and a grounding rule that accepts arithmetic on recorded results.
 
 ### 9.2 Design trade-offs  **[C]**
 

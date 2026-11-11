@@ -96,7 +96,7 @@
 - [x] 汇总脚本 `scripts/report_results.py`；结果在 `results/formal-v2/results.md`
 - [x] 结果图：`results/formal-v2/success.png`、`cost_vs_success.png`
 - [x] 报告第 7 章 Results、第 8 章 Case Studies（初稿已写进 `REPORT_DRAFT.md`）
-- [ ] 9.1 回答研究问题
+- [x] 9.1 回答研究问题（初稿已写进 `REPORT_DRAFT.md`）
 - [ ] 把结果数字发给 B、C，供他们核对自己章节里提到的数字
 
 **交付：** `outputs/eval/<正式实验>/summary.json`、结果表和图、报告 7、8、9.1。
