@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 from agent.numbers import extract_numbers
 from evaluation.tasks import GroundTruth
 from tools.base import ToolStatus
+from tools.visualization import grouped_columns
 
 if TYPE_CHECKING:
     from agent.state import Observation
@@ -123,7 +124,12 @@ def _column_matches(expected: str, actual: Any) -> bool:
 
 def chart_problems(ground_truth: GroundTruth, observation: "Observation") -> list[str]:
     """Why one visualization step is not the expected chart (empty = it is)."""
-    spec, args, data = ground_truth.chart, observation.tool_input or {}, observation.data or {}
+    spec, args, data = ground_truth.chart, dict(observation.tool_input or {}), observation.data or {}
+    if args.get("kind") in ("bar", "box"):
+        # Judge the columns the tool actually used (``x`` = values, ``group_by`` =
+        # groups), whichever way the call named them.
+        value, group = grouped_columns(args.get("x"), args.get("y"), args.get("group_by"))
+        args.update(x=data.get("value_column", value), group_by=data.get("group_column", group), y=None)
     problems = []
     if args.get("kind") != spec["kind"]:
         problems.append(f"kind {args.get('kind')!r} instead of {spec['kind']!r}")

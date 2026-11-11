@@ -118,10 +118,14 @@ class StatisticalAnalysisTool(Tool):
                     if groups:
                         if len(groups) != 2:
                             return self._error("'groups' must contain exactly 2 values")
-                        missing_groups = [g for g in groups if g not in distinct]
+                        # Match by text as well, so "1" finds the integer 1: the
+                        # model writes group labels as strings whatever the dtype.
+                        by_text = {str(v).strip(): v for v in distinct}
+                        matched = [g if g in distinct else by_text.get(str(g).strip()) for g in groups]
+                        missing_groups = [g for g, m in zip(groups, matched) if m is None]
                         if missing_groups:
                             return self._error(f"group(s) not found in {group_by!r}: {missing_groups}")
-                        group_a, group_b = groups
+                        group_a, group_b = matched
                     else:
                         if len(distinct) != 2:
                             return self._error(

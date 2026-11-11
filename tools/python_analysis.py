@@ -36,7 +36,9 @@ _ALLOWED_IMPORT_MODULES = {"numpy", "pandas", "scipy", "scipy.stats", "math", "s
 
 
 def _restricted_import(name: str, *args: Any, **kwargs: Any) -> Any:
-    if name not in _ALLOWED_IMPORT_MODULES:
+    # Submodules of an allowed package are allowed too: numpy and pandas import
+    # their own internals (numpy._core._dtype) lazily, through this hook.
+    if name not in _ALLOWED_IMPORT_MODULES and name.split(".")[0] not in {"numpy", "pandas", "scipy"}:
         raise ImportError(f"import of {name!r} is not allowed in python_analysis; allowed: {sorted(_ALLOWED_IMPORT_MODULES)}")
     return importlib.import_module(name)
 

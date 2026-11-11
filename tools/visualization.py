@@ -28,6 +28,18 @@ if TYPE_CHECKING:
 
 _KINDS = {"histogram", "bar", "scatter", "line", "box"}
 
+
+def grouped_columns(x: str | None, y: str | None, group_by: str | None) -> tuple[str | None, str | None]:
+    """(value column, group column) of a bar or box plot.
+
+    Two ways of asking are accepted. With ``y`` it is read as a plot is
+    described: groups on x, values on y (``group_by``, if also given, names the
+    groups). Without ``y`` the value column is ``x`` and the groups are
+    ``group_by``. The trial run showed the model asking the first way."""
+    if y:
+        return y, group_by or x
+    return x, group_by
+
 # Repo-root-relative, independent of the process's current working
 # directory (matters once this runs under a FastAPI/uvicorn server that
 # may be started from backend/ instead of the repo root).
@@ -56,9 +68,9 @@ class VisualizationTool(Tool):
     def input_schema(self) -> dict[str, Any]:
         return {
             "kind": {"type": "string", "enum": sorted(_KINDS)},
-            "x": {"type": "string", "description": "Column for the x-axis / value column."},
-            "y": {"type": "string", "required": False, "description": "Column for the y-axis (scatter/line/bar)."},
-            "group_by": {"type": "string", "required": False, "description": "Grouping column (bar/box)."},
+            "x": {"type": "string", "description": "Column on the x-axis (bar/box: the groups when y is given)."},
+            "y": {"type": "string", "required": False, "description": "Column on the y-axis (scatter/line; bar/box: the numeric values, mean per group for bar)."},
+            "group_by": {"type": "string", "required": False, "description": "Grouping column (bar/box); optional when x already names the groups and y the values."},
         }
 
     def run(
@@ -90,13 +102,14 @@ class VisualizationTool(Tool):
                 data.update(counts=counts.tolist(), bin_edges=edges.tolist(), n=int(len(values)))
 
             elif kind == "bar":
-                if not group_by:
-                    return self._error("bar requires 'group_by'")
-                agg = df.groupby(group_by)[x].mean()
+                value, group = grouped_columns(x, y, group_by)
+                if not group or group == value:
+                    return self._error("bar needs groups and values: x = group column and y = numeric column (or x = numeric column and group_by)")
+                agg = df.groupby(group)[value].mean()
                 ax.bar(agg.index.astype(str), agg.to_numpy())
-                ax.set_xlabel(group_by)
-                ax.set_ylabel(f"mean({x})")
-                data.update(categories=agg.index.astype(str).tolist(), values=agg.to_numpy().tolist())
+                ax.set_xlabel(group)
+                ax.set_ylabel(f"mean({value})")
+                data.update(value_column=value, group_column=group, categories=agg.index.astype(str).tolist(), values=agg.to_numpy().tolist())
 
             elif kind == "scatter":
                 if not y:
@@ -123,14 +136,18 @@ class VisualizationTool(Tool):
                     data.update(y_first=float(ys[0]), y_last=float(ys[-1]), y_min=float(ys.min()), y_max=float(ys.max()))
 
             else:  # box
-                if group_by:
-                    named = [(str(k), g.dropna().to_numpy(dtype=float)) for k, g in df.groupby(group_by)[x]]
+                value, group = grouped_columns(x, y, group_by)
+                if group == value:
+                    group = None
+                if group:
+                    named = [(str(k), g.dropna().to_numpy(dtype=float)) for k, g in df.groupby(group)[value]]
                 else:
-                    named = [(x, df[x].dropna().to_numpy(dtype=float))]
+                    named = [(value, df[value].dropna().to_numpy(dtype=float))]
                 ax.boxplot([values for _, values in named], tick_labels=[name for name, _ in named])
-                if group_by:
-                    ax.set_xlabel(group_by)
-                ax.set_ylabel(x)
+                if group:
+                    ax.set_xlabel(group)
+                ax.set_ylabel(value)
+                data.update(value_column=value, group_column=group)
                 data["groups"] = {name: _box_summary(values) for name, values in named}
 
             ax.set_title(f"{kind} of {x}" + (f" vs {y}" if y else ""))

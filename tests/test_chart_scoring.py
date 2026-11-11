@@ -108,3 +108,13 @@ def test_the_conclusion_is_required_when_the_task_asks_for_one(by_id, tmp_path):
 def test_without_a_run_record_a_chart_task_is_not_judged():
     truth = GroundTruth(type="chart", chart={"kind": "line", "x": "a"})
     assert score_answer(truth, "FINAL_ANSWER: x").correct is None
+
+
+def test_a_bar_or_box_with_groups_on_x_and_values_on_y_is_the_same_chart(by_id, tmp_path):
+    bank = by_id["U26"]
+    clean = _read(bank).drop_duplicates().assign(rate=lambda f: (f.y == "yes") * 100.0)
+    bar = _draw(clean, tmp_path, kind="bar", x="job", y="rate")
+    assert score_answer(bank.ground_truth, "FINAL_ANSWER: done", [bar]).correct
+    bike = by_id["U21"]
+    box = _draw(_read(bike), tmp_path, kind="box", x="season", y="cnt")
+    assert score_answer(bike.ground_truth, "FINAL_ANSWER: done", [box]).correct
