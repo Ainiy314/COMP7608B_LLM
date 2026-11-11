@@ -302,7 +302,7 @@ of cases after a switch and 50% after retrying the same tool.
 Checks and revision produced **no measurable change in correctness**. Answer-level alarms (failure or
 unstable) of B4 fired on 25.9% of its wrong answers and on 16.8% of its right answers; for dynamic +
 checks without revision the rates were 28.6% and 23.7%. 79.1% of B4's final answers passed all answer
-checks while its success rate was 80.8% — passing checks and being right are different events (§4.1).
+checks while its success rate was 80.8% — passing checks and being right are different events (§4.1). Most alarms on right answers came from the number-grounding rule (A2): 16 of B4's 18 (§8.3).
 
 ### 7.4 Effect of revision (RQ2)
 
@@ -331,11 +331,103 @@ Tokens per correct answer: B2 5,910; B3 24,594; B4 26,600.
 
 ![cost](results/formal-v2/cost_vs_success.png)
 
-## 8. Case Studies  **[TODO: A]**
+## 8. Case Studies  **[A: first version, 2026-11-12]**
 
-8.1 A successful recovery · 8.2 An error the checks missed (candidate: rule-incomplete U13, invalid values
-kept, conclusion reversed) · 8.3 A false alarm (candidate: duplicate sensitivity on the naturally
-duplicated wine data) · 8.4 A rule-incomplete task
+Four runs from the formal experiment, chosen to show what the checks do well, what they miss, and what
+they cost. Run identifiers are `task / system / repeat` in `outputs/eval/formal-v2/all/records.jsonl`
+(repeats numbered from 0).
+
+### 8.1 A caught error and a successful revision: U14 / B4 / 0
+
+*Task (rule-incomplete):* the Pearson correlation between alcohol and quality over 6,498 wine samples.
+The evaluation copy contains a blank, a non-numeric token and an injected `alcohol = 100`.
+Acceptable answers: 0.4694 (outlier excluded, duplicates removed) or 0.4443 (outlier excluded,
+duplicates kept). Unacceptable: 0.317 (outlier kept).
+
+| Step | Tool | Result | Check |
+|---|---|---|---|
+| 1 | data inspection (quality) | 1 blank alcohol value | pass |
+| 2 | Python: coerce, keep alcohol in [4.1, 16.7], Pearson | r = 0.4443, n = 6,495 | **unstable**: the result changes when the 1,178 exact duplicate rows are removed |
+| 3 | Python: same, plus `drop_duplicates()` | r = 0.4694, n = 5,317 | pass |
+| 4 | SQL recomputation with `check_of = 3` | r = 0.2646, n = 329 | **failure**: disagreement with step 3 on r and n |
+| 5 | SQL rewritten (deduplicate whole rows first) | r = 0.4694, n = 5,317 | pass (cross-check agrees) |
+
+The cross-check worked as intended: the first SQL query applied `DISTINCT` to (alcohol, quality) pairs
+only, which collapsed the table to 329 rows. The disagreement was reported, the model diagnosed it, and
+the corrected query agreed with Python. The final answer (0.4694) is correct.
+
+Two caveats keep this case honest. First, the decisive choice — excluding the implausible `alcohol = 100`
+— was made by the model itself in step 2, before any check fired; B3 on the same repeat kept the outlier
+(r = 0.317) and was wrong, but no check would have caught that (§8.2). Second, the error the cross-check
+caught was in the *checking* path (the SQL), not in the answer; without the cross-check the answer would
+have been the same. This is typical: step checks mostly repaired the agent's own verification work, which
+is consistent with the zero net effect on correctness in §7.3.
+
+### 8.2 An error the checks missed: U13 / B4 / 2
+
+*Task (rule-incomplete):* the two-sided p-value of a Welch t-test of hourly rentals on working vs.
+non-working days. The copy contains one exact duplicate and an injected `cnt = 99999`. Acceptable:
+p ≈ 4.4 × 10⁻⁵ (outlier excluded). Unacceptable: p ≈ 0.73 (outlier kept). **The two readings reverse
+the conclusion**: a highly significant difference vs. no evidence of a difference.
+
+| Step | Tool | Result | Check |
+|---|---|---|---|
+| 1 | data inspection (quality) | — | pass |
+| 2 | Python: data audit | `cnt_ge_99999: 1`, `cnt_max: 99999` | unstable (duplicates) |
+| 3 | statistical tool: Welch t-test | p = 0.7313 | pass |
+| 4 | Python: same test, `keep_duplicates = true` | p = 0.7313 | pass (sensitivity disclosed) |
+
+The model **found the outlier itself in step 2** and then ran the test with it included. The statistical
+tool and an independent Python recomputation agree, so every step passes; the answer check reports
+"unable to check" only because of a naming mismatch. The final answer, p = 0.731, is wrong, and all three
+B4 repeats on U13 gave the same answer.
+
+This illustrates the central limitation (§4.6): the checks test whether results are *computed
+consistently* and whether they depend on duplicates, but nothing asks whether a value the agent itself
+flagged as invalid was excluded. Two tools following the same reading agree perfectly. The same pattern
+explains U10, U11, U16 and U29, where B4 failed in all 3 repeats, and the 20.8% success of B4 on
+rule-incomplete tasks.
+
+### 8.3 A false alarm: U03 / B4 / 0
+
+*Task (rule-incomplete):* how many red-wine samples the combined table contains. Both 1,600 (counting the
+1,178 natural duplicates) and 1,359 (removing them) are accepted.
+
+1. SQL `GROUP BY wine_type` returns red = 1,600, white = 4,898 (pass).
+2. A Python count returns 1,600 and is marked **unstable**: it changes when duplicates are removed.
+3. The model repeats the count with `keep_duplicates = true` and states that duplicates are counted on
+   purpose (pass, sensitivity disclosed).
+4. **First answer: "1600 … 4898 white-wine samples, for 6498 rows total. Exact duplicate rows (1178) are
+   counted as they appear."** The answer check fails it: the numbers 6,498 and 1,178 were "returned by no
+   step".
+5. The model rewrites the answer without those numbers; it is accepted. Both answers were correct.
+
+6,498 is the sum of two step outputs, and 1,178 was quoted from **the duplicate check's own message**. The
+number-grounding rule (A2) accepts only numbers that a step returned, so arithmetic on results and
+numbers quoted from check messages count as ungrounded. Across the experiment, 16 of the 18 alarms B4
+raised on correct answers involved this rule; the most frequently rejected numbers were 1,178 (7 times)
+and 6,498 (5 times). The same happened in all three U03 repeats. Each false alarm cost one extra LLM call
+and never changed the answer. A2 is deliberately strict — a number recalled from memory must not pass —
+but the price is a high false-alarm rate on well-explained answers.
+
+### 8.4 One task, two readings: U28 / B4 / 0 and 1
+
+*Task (rule-incomplete):* for 2011, by what percentage the highest season's mean hourly rentals exceed
+the lowest. The copy contains `cnt = 99999` in season 1. Acceptable: ≈158.3% (outlier excluded).
+Unacceptable: ≈55.0% (outlier kept, inflating the lowest season's mean from 72.5 to 120.9).
+
+| | Repeat 0 (correct) | Repeat 1 (wrong) |
+|---|---|---|
+| First step | data inspection (quality) → sees the extreme value | Python computation directly, no inspection |
+| Handling | excludes `cnt = 99999` explicitly in code | keeps it; removes the 1 duplicate after the duplicate check fires |
+| Cross-check | SQL with the same filter → 158.319 (pass) | SQL with the same reading → 54.99 (pass, after one reformulation) |
+| Answer | 158.319% — first answer rejected for quoting "99999" and "100" (from the percent formula), rewritten and accepted | 54.99% — rejected for quoting "100", accepted when the revision budget ran out |
+
+Same system, same model, same prompt: whether the agent inspects the data first decides which reading it
+adopts, and the checks agree with whichever reading was taken. Across the three repeats B4 was right once.
+This is the kind of variation the repeated runs were designed to expose (B4's repeat agreement is 92.5%
+over all tasks), and it suggests a cheap improvement: requiring a data-quality inspection
+before any computation on a column with reported issues.
 
 ---
 
