@@ -136,7 +136,7 @@
   - 9 道题的 SQL 标注（W13）；抽查 10 道题的 `valid_tools` 和 `required_capabilities`
   - 8 道画图题的评分规则（报告附录 A 里 U20–U27 的 Answer 列）
   - 意见写成清单交给 A，**11-13 晚上前**
-- [ ] **写第 2 章 Related Work**（现在只有提纲）：proposal 引用的 DSBench、TRAJECT-Bench、agent 评测综述，再加 2–3 篇 agent 自我验证/自我修正的工作；补全参考文献
+- [ ] **第 2 章 Related Work：A 已写初稿（2.1 数据分析 agent 和基准、2.2 工具使用和轨迹评测、2.3 验证和自我修正）。B 要做：逐条对照原文核实引用的说法；用 proposal 的 `references.bib` 补全 TRAJECT-Bench、评测综述、llmbook 三条；转成 BibTeX**
 - [ ] 审阅并完善第 5 章 Benchmark、第 6 章 Evaluation Method（A 已写初稿）
 - [ ] 审阅 9.4 Threats to Validity、9.5 与 proposal 的出入（A 已写初稿）
 - [x] 附录 A 任务列表：已由 `scripts/build_task_appendix.py` 生成，任务有改动时重新运行 `--write`

@@ -18,7 +18,7 @@ modes are common. A model answering from a single prompt cannot compute over the
 produce plausible but unsupported numbers. A tool-using agent that follows a fixed workflow cannot adapt
 when the data or an intermediate result is unexpected. In both cases, numerical and logical errors are
 silent: nothing tells the user that the answer is wrong. DSBench reports that the best data-science agent
-solves only 34.12% of realistic tasks [DSBench].
+solves only 34.12% of realistic tasks [Jing2025DSBench].
 
 We build an end-to-end agent that (i) chooses its next tool from the current analysis state, (ii) checks
 every intermediate result and every final answer with executable checks, and (iii) revises its approach
@@ -46,14 +46,67 @@ when a check fails. We then measure what each of these three capabilities contri
 
 ---
 
-## 2. Related Work  **[TODO: B]**
+## 2. Related Work  **[drafted by A; B to check every citation against the source and complete the three proposal references]**
 
-- **Data-science agents and benchmarks.** DSBench [DSBench]; other data-analysis agent benchmarks.
-- **Tool selection and trajectory evaluation.** TRAJECT-Bench [he2026trajectbench]: final-answer accuracy
-  hides whether tools were selected, parameterised and ordered correctly.
-- **Agent evaluation beyond success.** Survey [kehkashan2026benchmarks]: cost, reliability and robustness.
-- **Verification and self-correction.** Self-refine / self-verification lines of work; our position: the
-  model may raise a doubt, but only code issues a verdict (§4.1).
+### 2.1 Data-science agents and benchmarks
+
+Research and data-analysis agents plan an investigation, execute multi-step analysis and verify results
+before reporting [llmbook2026agents]. Early work showed that letting a language model write and execute
+code, rather than compute in text, makes numerical reasoning more reliable: PAL [Gao2023PAL] and Program of
+Thoughts [Chen2023PoT] delegate computation to an interpreter. DS-1000 [Lai2023DS1000] evaluates data-science
+code generation with pandas, NumPy and other libraries by executing the generated code against tests.
+
+Agent benchmarks then moved from single code snippets to multi-step analysis of real tables.
+InfiAgent-DABench [Hu2024DABench] poses closed-form questions over CSV files and asks agents to answer in a
+prescribed format so that answers can be matched automatically. DA-Code [Huang2024DACode] evaluates agentic
+data-science code generation in an executable environment. DSBench [Jing2025DSBench] collects 466 data-analysis
+and 74 data-modelling tasks from realistic sources and reports that the best agent it evaluated solved only
+34.12% of the data-analysis tasks. On the system side, Data Interpreter [Hong2024DataInterpreter] plans data-science
+workflows as task graphs and refines them during execution.
+
+Our benchmark borrows from this line in two ways: 10 of our 40 tasks are adapted from DSBench, and, like
+InfiAgent-DABench, every system must end with a machine-readable `FINAL_ANSWER` line. It differs in what it
+controls. We inject known data-quality problems into public tables and write rule-incomplete questions, so
+that we can ask not only whether an answer is right but whether the agent noticed and handled the problem.
+
+### 2.2 Tool use, tool selection and trajectory evaluation
+
+ReAct [Yao2023ReAct] interleaves reasoning steps with actions in an environment, the loop our agent also
+follows. Toolformer [Schick2023Toolformer] trains a model to decide when and how to call tools; ToolLLM
+[Qin2024ToolLLM] scales tool use to thousands of real APIs. AgentBench [Liu2024AgentBench] evaluates models as
+agents across several interactive environments. These works establish that the choice of the next tool is
+itself a decision the model can make; they do not isolate how much that decision is worth against a fixed
+workflow on the same tasks, which is our RQ1.
+
+Final-answer accuracy alone hides whether tools were selected, parameterised and ordered correctly
+[he2026trajectbench]. Agent evaluation should also account for cost, reliability and robustness
+[kehkashan2026benchmarks]. Kapoor et al. [Kapoor2024Agents] argue that agents should be compared on accuracy
+and cost jointly, because more elaborate agents are often not better than simple baselines once cost is
+taken into account. We follow these recommendations: every system is a configuration of the same framework,
+cost is reported next to accuracy for each system, and tool use is judged from recorded evidence (required
+capabilities, behaviour after a setback) rather than from tool names alone, because a fixed policy's tools can
+all be "valid" for a task without being sufficient.
+
+### 2.3 Verification and self-correction
+
+A large body of work lets a model critique and revise its own output. Self-Refine [Madaan2023SelfRefine]
+iterates generation, self-feedback and refinement; Reflexion [Shinn2023Reflexion] stores verbal reflections on
+failures to guide later attempts; Chain-of-Verification [Dhuliawala2024CoVe] has the model plan and answer
+verification questions before revising. CRITIC [Gou2024CRITIC] instead grounds critique in external tools such
+as a code interpreter or search engine.
+
+Whether such self-correction actually helps is contested. Huang et al. [Huang2024CannotSelfCorrect] find that,
+without external feedback, intrinsic self-correction does not reliably improve reasoning and can make it
+worse. A critical survey [Kamoi2024SelfCorrection] concludes that self-correction works mainly when reliable
+external feedback is available. Our design takes this position seriously: the model may request a check or
+raise a doubt, but every verdict comes from executable code (recomputation, cross-tool comparison, range
+checks, provenance of every number), never from the model's opinion of its own answer.
+
+Our results add evidence from the data-analysis setting. Even with executable, external checks, verification
+did not change answer correctness (§7.3): the checks reliably detect *inconsistent* computation, but the
+dominant error was a *consistent* computation under a wrong reading of the data — a case where two
+independent tools agree and no external signal exists. This suggests that, for data analysis, the useful
+external feedback is not a second computation but a check of the data-handling choices themselves.
 
 ---
 
@@ -179,7 +232,7 @@ answer returns the agent to the loop with the rejection reasons.
 
 ### 5.1 Data sources
 
-- **DSBench** [DSBench]: 10 data-analysis tasks adapted with answer checks (D01–D10).
+- **DSBench** [Jing2025DSBench]: 10 data-analysis tasks adapted with answer checks (D01–D10).
 - **UCI Machine Learning Repository**, CC BY 4.0: Bike Sharing (hourly), Wine Quality (red + white),
   Student Performance (math), Bank Marketing (U01–U30).
 
@@ -618,10 +671,47 @@ agree to checking the data-handling choices behind them.
 
 ## References
 
-- [DSBench] DSBench: How Far Are Data Science Agents from Becoming Data Science Experts? 2025.
-- [he2026trajectbench] TRAJECT-Bench. 2026.
-- [kehkashan2026benchmarks] Survey of agent benchmarks. 2026.
-- [llmbook2026agents] **[B: complete from `proposal.markdown` bibliography]**
+**[B: check every entry against the original paper; replace the three marked entries with the full entries
+from the proposal's `references.bib`; convert to BibTeX for the LaTeX template.]**
+
+- [Chen2023PoT] W. Chen, X. Ma, X. Wang, W. W. Cohen. Program of Thoughts Prompting: Disentangling Computation
+  from Reasoning for Numerical Reasoning Tasks. *TMLR*, 2023.
+- [Dhuliawala2024CoVe] S. Dhuliawala et al. Chain-of-Verification Reduces Hallucination in Large Language
+  Models. *Findings of ACL*, 2024.
+- [Gao2023PAL] L. Gao et al. PAL: Program-aided Language Models. *ICML*, 2023.
+- [Gou2024CRITIC] Z. Gou et al. CRITIC: Large Language Models Can Self-Correct with Tool-Interactive
+  Critiquing. *ICLR*, 2024.
+- [he2026trajectbench] He et al. TRAJECT-Bench. 2026. **[B: full entry from the proposal bibliography]**
+- [Hong2024DataInterpreter] S. Hong et al. Data Interpreter: An LLM Agent for Data Science. arXiv, 2024.
+- [Hu2024DABench] X. Hu et al. InfiAgent-DABench: Evaluating Agents on Data Analysis Tasks. *ICML*, 2024.
+- [Huang2024CannotSelfCorrect] J. Huang et al. Large Language Models Cannot Self-Correct Reasoning Yet.
+  *ICLR*, 2024.
+- [Huang2024DACode] Y. Huang et al. DA-Code: Agent Data Science Code Generation Benchmark for Large Language
+  Models. *EMNLP*, 2024.
+- [Jing2025DSBench] L. Jing et al. DSBench: How Far Are Data Science Agents from Becoming Data Science
+  Experts? *ICLR*, 2025.
+- [Kamoi2024SelfCorrection] R. Kamoi et al. When Can LLMs Actually Correct Their Own Mistakes? A Critical
+  Survey of Self-Correction of LLMs. *TACL*, 2024.
+- [Kapoor2024Agents] S. Kapoor, B. Stroebl, Z. S. Siegel, N. Nadgir, A. Narayanan. AI Agents That Matter.
+  arXiv, 2024.
+- [kehkashan2026benchmarks] Kehkashan et al. Survey of agent benchmarks. 2026. **[B: full entry from the
+  proposal bibliography]**
+- [Lai2023DS1000] Y. Lai et al. DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation.
+  *ICML*, 2023.
+- [Liu2024AgentBench] X. Liu et al. AgentBench: Evaluating LLMs as Agents. *ICLR*, 2024.
+- [llmbook2026agents] **[B: full entry from the proposal bibliography]**
+- [Madaan2023SelfRefine] A. Madaan et al. Self-Refine: Iterative Refinement with Self-Feedback. *NeurIPS*,
+  2023.
+- [Qin2024ToolLLM] Y. Qin et al. ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs.
+  *ICLR*, 2024.
+- [Schick2023Toolformer] T. Schick et al. Toolformer: Language Models Can Teach Themselves to Use Tools.
+  *NeurIPS*, 2023.
+- [Shinn2023Reflexion] N. Shinn et al. Reflexion: Language Agents with Verbal Reinforcement Learning.
+  *NeurIPS*, 2023.
+- [Yao2023ReAct] S. Yao et al. ReAct: Synergizing Reasoning and Acting in Language Models. *ICLR*, 2023.
+
+Data: UCI Machine Learning Repository datasets (CC BY 4.0) — Bike Sharing, Wine Quality, Student
+Performance, Bank Marketing; full citations are in each task's metadata (`data/benchmark_tasks.json`).
 
 ## Appendix A. Task list
 
