@@ -17,7 +17,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000034 question1",
@@ -42,7 +43,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000034 question5",
@@ -231,7 +233,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000010 question1",

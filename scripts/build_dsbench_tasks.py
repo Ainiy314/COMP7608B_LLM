@@ -167,9 +167,14 @@ def _task(
         "question": f"{context} {question}",
         "dataset": dataset,
         "ground_truth": ground_truth,
-        "valid_tools": valid_tools,
+        "valid_tools": [*valid_tools, "sql_analysis"] if task_id in SQL_SUITABLE else valid_tools,
         "metadata": metadata,
     }
+
+
+SQL_SUITABLE = {"D01", "D02", "D09"}
+"""Plain filtering and grouping on clean columns. The other tasks parse text
+or chain several computations, where SQL is not a natural choice."""
 
 
 def build_tasks() -> dict[str, Any]:

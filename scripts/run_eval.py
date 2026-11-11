@@ -79,6 +79,7 @@ def main() -> int:
     summary = {
         "by_system": summarize_by(records),
         "by_category": summarize_by(records, key=lambda r: f"{r.system} / {r.category}"),
+        "by_rule_type": summarize_by(records, key=lambda r: f"{r.system} / {r.rule_type}"),
         "comparisons": paired_comparisons(records),
         "llm_usage_total": llm.usage.to_dict(),
     }

@@ -179,6 +179,7 @@ def run_one(
         valid_tools=list(task.valid_tools),
         required_capabilities=list(task.required_capabilities),
         data_quality_conditions=list(task.metadata.get("data_quality_conditions") or []),
+        rule_type=task.metadata.get("rule_type", "explicit"),
     )
     try:
         state = system.run(task.question, dataframe.copy())

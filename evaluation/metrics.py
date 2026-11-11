@@ -89,6 +89,8 @@ class RunRecord:
     capabilities_met: list[str] = field(default_factory=list)
     data_quality_conditions: list[str] = field(default_factory=list)
     strategy_events: list[dict[str, Any]] = field(default_factory=list)
+    rule_type: str = "explicit"
+    """``"incomplete"`` when the question does not state its cleaning rules."""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

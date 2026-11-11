@@ -1,4 +1,4 @@
-# Adaptive Data Analysis Agent
+  # Adaptive Data Analysis Agent
 
 Research prototype studying whether dynamic tool selection, explicit
 verification, and adaptive revision improve LLM-based data-analysis

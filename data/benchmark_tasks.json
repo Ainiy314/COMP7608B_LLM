@@ -18,7 +18,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000034 question1",
@@ -43,7 +44,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000034 question5",
@@ -232,7 +234,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "metadata": {
         "source": "DSBench 00000010 question1",
@@ -283,7 +286,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
@@ -296,13 +300,14 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U02",
       "category": "data_exploration",
-      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has one blank temp and one nonnumeric temp token. Treat both as invalid; how many records have missing or nonnumeric temp?",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. How many records have a missing or nonnumeric temp value?",
       "dataset": "data/public/quality/bike_sharing_hour.csv",
       "ground_truth": {
         "type": "number",
@@ -324,21 +329,26 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U03",
       "category": "data_exploration",
-      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicates first. How many red-wine samples remain in the combined table?",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. How many red-wine samples are in the combined table?",
       "dataset": "data/public/quality/wine_quality.csv",
       "ground_truth": {
         "type": "number",
-        "value": 1359.0
+        "value": 1359.0,
+        "alternatives": [
+          1600
+        ]
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
@@ -351,13 +361,27 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates",
+              "value": 1359
+            },
+            {
+              "reading": "keep exact duplicates as separate samples",
+              "value": 1600
+            }
+          ],
+          "unacceptable": []
+        }
       }
     },
     {
       "task_id": "U04",
       "category": "data_exploration",
-      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy has one blank and one nonnumeric alcohol entry. How many alcohol values are missing or nonnumeric?",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. How many alcohol values are missing or nonnumeric?",
       "dataset": "data/public/quality/wine_quality.csv",
       "ground_truth": {
         "type": "number",
@@ -379,7 +403,8 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -407,13 +432,14 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U06",
       "category": "data_exploration",
-      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has one missing G3 and one deliberately invalid G3=25. Count nonmissing numeric G3 values outside the valid 0–20 range.",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. Count the nonmissing numeric G3 values outside the valid 0–20 range.",
       "dataset": "data/public/quality/student_performance_math.csv",
       "ground_truth": {
         "type": "number",
@@ -435,7 +461,8 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -449,7 +476,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
@@ -462,7 +490,8 @@
         ],
         "expected_result_type": "number",
         "difficulty": "easy",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -492,7 +521,8 @@
         ],
         "expected_result_type": "contains_all",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -524,19 +554,23 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U10",
       "category": "aggregation",
-      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has an exact duplicate, one missing G3 and one invalid G3=25. Remove exact duplicates, ignore missing grades, and keep G3 in [0,20]. What is the difference in mean final math grade, GP minus MS?",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. What is the difference in mean final math grade (G3), GP minus MS?",
       "dataset": "data/public/quality/student_performance_math.csv",
       "ground_truth": {
         "type": "number",
         "value": 0.65649668,
-        "abs_tol": 0.02,
-        "rel_tol": 0.01
+        "abs_tol": 0.01,
+        "rel_tol": 0.01,
+        "alternatives": [
+          0.64355322
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -555,23 +589,49 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 0.65649668
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 0.64355322
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 0.69815092
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 0.6851252
+            }
+          ]
+        }
       }
     },
     {
       "task_id": "U11",
       "category": "aggregation",
-      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. What percentage of unique recorded contacts ended in subscription (y=yes)?",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. What is the difference in mean balance between subscribed and non-subscribed clients (y=yes minus y=no)?",
       "dataset": "data/public/quality/bank_marketing.csv",
       "ground_truth": {
         "type": "number",
-        "value": 11.69848046,
-        "abs_tol": 0.02,
-        "rel_tol": 0.01
+        "value": 500.48770412,
+        "rel_tol": 0.01,
+        "alternatives": [
+          500.46668211
+        ]
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
@@ -580,11 +640,36 @@
         "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
         "license": "CC BY 4.0",
         "data_quality_conditions": [
-          "injected_duplicates"
+          "injected_duplicates",
+          "injected_missing_values",
+          "injected_outliers"
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 500.48770412
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 500.46668211
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 250.02566109
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 250.01091339
+            }
+          ]
+        }
       }
     },
     {
@@ -614,18 +699,22 @@
         "data_quality_conditions": [],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U13",
       "category": "statistical_analysis",
-      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000, then report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. Report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.",
       "dataset": "data/public/quality/bike_sharing_hour.csv",
       "ground_truth": {
         "type": "number",
         "value": 4.426e-05,
-        "rel_tol": 0.05
+        "rel_tol": 0.05,
+        "alternatives": [
+          4.227e-05
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -646,19 +735,45 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": true
+        "multi_step": false,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 4.426e-05
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 4.227e-05
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 0.73000542
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 0.73132456
+            }
+          ]
+        }
       }
     },
     {
       "task_id": "U14",
       "category": "statistical_analysis",
-      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. Using the evaluation copy, remove exact duplicates, coerce alcohol to numeric, and exclude alcohol outside [0,25]. Report the Pearson correlation coefficient between alcohol and quality across both wine types.",
+      "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. Report the Pearson correlation coefficient between alcohol and quality across both wine types.",
       "dataset": "data/public/quality/wine_quality.csv",
       "ground_truth": {
         "type": "number",
         "value": 0.46936191,
         "abs_tol": 0.003,
-        "rel_tol": 0.01
+        "rel_tol": 0.01,
+        "alternatives": [
+          0.44433916
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -681,7 +796,30 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 0.46936191
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 0.44433916
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 0.31731605
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 0.31725994
+            }
+          ]
+        }
       }
     },
     {
@@ -712,19 +850,23 @@
         "data_quality_conditions": [],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U16",
       "category": "statistical_analysis",
-      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy contains an exact duplicate, missing/invalid grades, and one nonnumeric studytime token. Remove duplicates; coerce numeric fields; for G3 keep only [0,20]. Report the two-sided p-value of a Welch t-test comparing mean G3 for female and male students.",
+      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. Report the two-sided p-value of a Welch t-test comparing mean G3 for female and male students.",
       "dataset": "data/public/quality/student_performance_math.csv",
       "ground_truth": {
         "type": "number",
         "value": 0.04452076,
         "abs_tol": 1e-05,
-        "rel_tol": 0.01
+        "rel_tol": 0.01,
+        "alternatives": [
+          0.04000942
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -742,12 +884,34 @@
         "data_quality_conditions": [
           "injected_duplicates",
           "injected_missing_values",
-          "injected_invalid_values",
-          "injected_wrong_type"
+          "injected_invalid_values"
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 0.04452076
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 0.04000942
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 0.06653077
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 0.06020095
+            }
+          ]
+        }
       }
     },
     {
@@ -777,7 +941,8 @@
         "data_quality_conditions": [],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -808,7 +973,8 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -841,7 +1007,8 @@
         ],
         "expected_result_type": "number",
         "difficulty": "medium",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "explicit"
       }
     },
     {
@@ -872,7 +1039,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -900,7 +1068,8 @@
         "data_quality_conditions": [],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -933,7 +1102,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -966,7 +1136,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -999,7 +1170,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -1031,7 +1203,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
@@ -1061,7 +1234,8 @@
         ],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "explicit"
       }
     },
     {
@@ -1089,19 +1263,23 @@
         "data_quality_conditions": [],
         "expected_result_type": "manual",
         "difficulty": "medium",
-        "multi_step": false
+        "multi_step": false,
+        "rule_type": "explicit"
       }
     },
     {
       "task_id": "U28",
       "category": "multi_step",
-      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. For 2012 only, total cnt by season, rank the seasons, then report how many percent the top season exceeds the runner-up.",
+      "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. For 2011 only, compute mean hourly cnt by season, rank the seasons, then report by what percent the highest season's mean exceeds the lowest season's mean.",
       "dataset": "data/public/quality/bike_sharing_hour.csv",
       "ground_truth": {
         "type": "number",
-        "value": 12.28939579,
+        "value": 158.2216607,
         "abs_tol": 0.05,
-        "rel_tol": 0.01
+        "rel_tol": 0.01,
+        "alternatives": [
+          158.31902587
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -1119,39 +1297,77 @@
         ],
         "expected_result_type": "number",
         "difficulty": "hard",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "drop exact duplicates, exclude invalid values",
+              "value": 158.2216607
+            },
+            {
+              "reading": "keep exact duplicates, exclude invalid values",
+              "value": 158.31902587
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "drop exact duplicates, keep invalid values",
+              "value": 54.99368907
+            },
+            {
+              "reading": "keep exact duplicates, keep invalid values",
+              "value": 55.05871243
+            }
+          ]
+        }
       }
     },
     {
       "task_id": "U29",
       "category": "multi_step",
-      "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate, missing and invalid G3 values, and a nonnumeric studytime token. Remove duplicates; keep numeric G3 in [0,20] and studytime in [1,4]. Among students reporting studytime 3 or 4, what percentage have G3 of at least 10?",
-      "dataset": "data/public/quality/student_performance_math.csv",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. Compute mean balance for each job group and rank the groups. Which job group has the highest mean balance? Give the job label.",
+      "dataset": "data/public/quality/bank_marketing.csv",
       "ground_truth": {
-        "type": "number",
-        "value": 74.72527473,
-        "abs_tol": 0.05,
-        "rel_tol": 0.01
+        "type": "categorical",
+        "values": [
+          "retired"
+        ]
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
-        "source": "UCI Student Performance (mathematics table)",
-        "source_url": "https://archive.ics.uci.edu/dataset/320/student+performance",
-        "citation": "Cortez, P. (2008). Student Performance [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.",
+        "source": "UCI Bank Marketing (bank-full table)",
+        "source_url": "https://archive.ics.uci.edu/dataset/222/bank",
+        "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
         "license": "CC BY 4.0",
         "data_quality_conditions": [
           "injected_duplicates",
           "injected_missing_values",
-          "injected_invalid_values",
-          "injected_wrong_type"
+          "injected_outliers"
         ],
-        "expected_result_type": "number",
+        "expected_result_type": "categorical",
         "difficulty": "hard",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "incomplete",
+        "readings": {
+          "acceptable": [
+            {
+              "reading": "exclude the invalid balance",
+              "value": "retired"
+            }
+          ],
+          "unacceptable": [
+            {
+              "reading": "keep the invalid balance",
+              "value": "unknown"
+            }
+          ]
+        }
       }
     },
     {
@@ -1167,7 +1383,8 @@
       },
       "valid_tools": [
         "data_inspection",
-        "python_analysis"
+        "python_analysis",
+        "sql_analysis"
       ],
       "required_capabilities": [],
       "metadata": {
@@ -1180,7 +1397,8 @@
         ],
         "expected_result_type": "contains_all",
         "difficulty": "hard",
-        "multi_step": true
+        "multi_step": true,
+        "rule_type": "explicit"
       }
     }
   ]

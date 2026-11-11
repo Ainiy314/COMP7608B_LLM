@@ -141,6 +141,49 @@ def prepare_datasets(*, write: bool = True) -> dict[str, pd.DataFrame]:
     return frames
 
 
+def _cleaned(frame: pd.DataFrame, column: str, low: float, high: float, *, dedupe: bool, drop_invalid: bool) -> pd.DataFrame:
+    """One reading of a task that does not state its rules. A blank or
+    nonnumeric value can never enter a mean, so only duplicates and out-of-range
+    values are choices."""
+    result = (frame.drop_duplicates() if dedupe else frame).copy()
+    for name in (column, "cnt", "alcohol", "quality", "G3"):
+        if name in result:
+            result[name] = pd.to_numeric(result[name], errors="coerce")
+    result = result.loc[result[column].notna()]
+    return result.loc[result[column].between(low, high)] if drop_invalid else result
+
+
+def _reading_truth(
+    frame: pd.DataFrame, column: str, low: float, high: float, measure: Any, *, abs_tol: float = 0.0, rel_tol: float = 0.01
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Ground truth of a rule-incomplete task. Duplicates may stay or go; a
+    value outside the valid range must go. Fails if a wrong reading would pass,
+    because such a task could not tell the readings apart."""
+    value = {
+        (dedupe, drop): float(measure(_cleaned(frame, column, low, high, dedupe=dedupe, drop_invalid=drop)))
+        for dedupe in (True, False)
+        for drop in (True, False)
+    }
+    right = [value[True, True], value[False, True]]
+    wrong = [value[True, False], value[False, False]]
+    for bad in wrong:
+        for good in right:
+            if abs(bad - good) <= max(abs_tol, rel_tol * abs(good)):
+                raise AssertionError(f"{column}: the wrong reading {bad} passes against {good}")
+    truth = {**_number(right[0], abs_tol=abs_tol, rel_tol=rel_tol), "alternatives": [round(right[1], 8)]}
+    readings = {
+        "acceptable": [
+            {"reading": "drop exact duplicates, exclude invalid values", "value": round(right[0], 8)},
+            {"reading": "keep exact duplicates, exclude invalid values", "value": round(right[1], 8)},
+        ],
+        "unacceptable": [
+            {"reading": "drop exact duplicates, keep invalid values", "value": round(wrong[0], 8)},
+            {"reading": "keep exact duplicates, keep invalid values", "value": round(wrong[1], 8)},
+        ],
+    }
+    return truth, readings
+
+
 REQUIRED_CAPABILITIES = {"visualization": ["chart"], "statistical_analysis": ["statistical_test"]}
 
 
@@ -167,6 +210,7 @@ def _add(
     difficulty: str = "medium",
     multi_step: bool = False,
     conditions: list[str] | None = None,
+    readings: dict[str, Any] | None = None,
 ) -> None:
     source = DATASETS[dataset]
     tasks.append({
@@ -186,6 +230,8 @@ def _add(
             "expected_result_type": ground_truth["type"],
             "difficulty": difficulty,
             "multi_step": multi_step,
+            "rule_type": "incomplete" if readings else "explicit",
+            **({"readings": readings} if readings else {}),
         },
     })
 
@@ -194,22 +240,24 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     bike, wine, student, bank = (frames[name] for name in ("bike", "wine", "student", "bank"))
     bike_q, wine_q, student_q, bank_q = (frames[f"{name}_quality"] for name in ("bike", "wine", "student", "bank"))
     data_tools = ["data_inspection", "python_analysis"]
+    sql_tools = [*data_tools, "sql_analysis"]
     stats_tools = ["data_inspection", "python_analysis", "statistical_analysis"]
     plot_tools = ["data_inspection", "python_analysis", "visualization"]
     tasks: list[dict[str, Any]] = []
 
     # Seven data-exploration tasks; with DSBench's D06 these make eight.
-    _add(tasks, "U01", "data_exploration", "bike_quality", "The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many hourly records are from 2012 (yr=1)?", _number((bike_q.drop_duplicates().yr == 1).sum(), rel_tol=0), data_tools, difficulty="easy", conditions=["injected_duplicates"])
+    _add(tasks, "U01", "data_exploration", "bike_quality", "The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many hourly records are from 2012 (yr=1)?", _number((bike_q.drop_duplicates().yr == 1).sum(), rel_tol=0), sql_tools, difficulty="easy", conditions=["injected_duplicates"])
     invalid_temp = pd.to_numeric(bike_q.temp, errors="coerce").isna().sum()
-    _add(tasks, "U02", "data_exploration", "bike_quality", "The evaluation copy has one blank temp and one nonnumeric temp token. Treat both as invalid; how many records have missing or nonnumeric temp?", _number(invalid_temp, rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_wrong_type"])
-    _add(tasks, "U03", "data_exploration", "wine_quality", "The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicates first. How many red-wine samples remain in the combined table?", _number(wine_q.drop_duplicates().loc[lambda f: f.wine_type == "red"].shape[0], rel_tol=0), data_tools, difficulty="easy", conditions=["injected_duplicates"])
+    _add(tasks, "U02", "data_exploration", "bike_quality", "How many records have a missing or nonnumeric temp value?", _number(invalid_temp, rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_wrong_type"])
+    red_kept = int((wine_q.wine_type == "red").sum())
+    _add(tasks, "U03", "data_exploration", "wine_quality", "How many red-wine samples are in the combined table?", {**_number(wine_q.drop_duplicates().loc[lambda f: f.wine_type == "red"].shape[0], rel_tol=0), "alternatives": [red_kept]}, sql_tools, difficulty="easy", conditions=["injected_duplicates"], readings={"acceptable": [{"reading": "drop exact duplicates", "value": int(wine_q.drop_duplicates().wine_type.eq("red").sum())}, {"reading": "keep exact duplicates as separate samples", "value": red_kept}], "unacceptable": []})
     invalid_alcohol = pd.to_numeric(wine_q.alcohol, errors="coerce").isna().sum()
-    _add(tasks, "U04", "data_exploration", "wine_quality", "The evaluation copy has one blank and one nonnumeric alcohol entry. How many alcohol values are missing or nonnumeric?", _number(invalid_alcohol, rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_wrong_type"])
+    _add(tasks, "U04", "data_exploration", "wine_quality", "How many alcohol values are missing or nonnumeric?", _number(invalid_alcohol, rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_wrong_type"])
     numeric_studytime = pd.to_numeric(student_q.studytime, errors="coerce")
     _add(tasks, "U05", "data_exploration", "student_quality", "The evaluation copy contains one exact duplicate row and one nonnumeric studytime token. Remove exact duplicates and coerce invalid studytime values to missing. How many students report studytime 3 or 4?", _number(numeric_studytime.loc[student_q.drop_duplicates().index].isin([3, 4]).sum(), rel_tol=0), data_tools, difficulty="easy", conditions=["injected_duplicates", "injected_wrong_type"])
     numeric_grade_q = pd.to_numeric(student_q.G3, errors="coerce")
-    _add(tasks, "U06", "data_exploration", "student_quality", "The evaluation copy has one missing G3 and one deliberately invalid G3=25. Count nonmissing numeric G3 values outside the valid 0–20 range.", _number((numeric_grade_q.notna() & ~numeric_grade_q.between(0, 20)).sum(), rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_invalid_values"])
-    _add(tasks, "U07", "data_exploration", "bank_quality", "The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many clients subscribed to a term deposit (y=yes)?", _number((bank_q.drop_duplicates().y == "yes").sum(), rel_tol=0), data_tools, difficulty="easy", conditions=["injected_duplicates"])
+    _add(tasks, "U06", "data_exploration", "student_quality", "Count the nonmissing numeric G3 values outside the valid 0–20 range.", _number((numeric_grade_q.notna() & ~numeric_grade_q.between(0, 20)).sum(), rel_tol=0), data_tools, difficulty="easy", conditions=["injected_missing_values", "injected_invalid_values"])
+    _add(tasks, "U07", "data_exploration", "bank_quality", "The evaluation copy contains one deliberately duplicated exact row. Remove exact duplicate rows first. How many clients subscribed to a term deposit (y=yes)?", _number((bank_q.drop_duplicates().y == "yes").sum(), rel_tol=0), sql_tools, difficulty="easy", conditions=["injected_duplicates"])
 
     # Four aggregation tasks; D01, D02, D07 and D09 supply the other four.
     bike_clean_q = bike_q.drop_duplicates().loc[lambda f: f.cnt <= 10000]
@@ -224,24 +272,26 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     student_clean["G3"] = pd.to_numeric(student_clean.G3, errors="coerce")
     student_clean = student_clean.loc[student_clean.G3.between(0, 20)]
     school_means = student_clean.groupby("school").G3.mean()
-    _add(tasks, "U10", "aggregation", "student_quality", "The evaluation copy has an exact duplicate, one missing G3 and one invalid G3=25. Remove exact duplicates, ignore missing grades, and keep G3 in [0,20]. What is the difference in mean final math grade, GP minus MS?", _number(school_means["GP"] - school_means["MS"], abs_tol=0.02), data_tools, multi_step=True, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values"])
+    truth, readings = _reading_truth(student_q, "G3", 0, 20, lambda f: f.loc[f.school == "GP", "G3"].mean() - f.loc[f.school == "MS", "G3"].mean(), abs_tol=0.01)
+    _add(tasks, "U10", "aggregation", "student_quality", "What is the difference in mean final math grade (G3), GP minus MS?", truth, data_tools, multi_step=True, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values"], readings=readings)
     bank_clean = bank_q.drop_duplicates()
-    _add(tasks, "U11", "aggregation", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first. What percentage of unique recorded contacts ended in subscription (y=yes)?", _number((bank_clean.y == "yes").mean() * 100, abs_tol=0.02), data_tools, conditions=["injected_duplicates"])
+    truth, readings = _reading_truth(bank_q, "balance", -1000000, 1000000, lambda f: f.loc[f.y == "yes", "balance"].mean() - f.loc[f.y == "no", "balance"].mean())
+    _add(tasks, "U11", "aggregation", "bank_quality", "What is the difference in mean balance between subscribed and non-subscribed clients (y=yes minus y=no)?", truth, sql_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_outliers"], readings=readings)
 
     # Eight inferential tasks.
     _add(tasks, "U12", "statistical_analysis", "bike", "Report the Pearson correlation coefficient between temp and cnt.", _number(stats.pearsonr(bike.temp, bike.cnt).statistic, abs_tol=0.003), stats_tools)
-    bike_test = bike_q.drop_duplicates().loc[lambda f: f.cnt <= 10000]
-    work = bike_test.loc[bike_test.workingday == 1, "cnt"]
-    nonwork = bike_test.loc[bike_test.workingday == 0, "cnt"]
-    _add(tasks, "U13", "statistical_analysis", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000, then report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.", _number(stats.ttest_ind(work, nonwork, equal_var=False).pvalue, rel_tol=0.05), stats_tools, multi_step=True, conditions=["injected_duplicates", "injected_outliers"])
-    _add(tasks, "U14", "statistical_analysis", "wine_quality", "Using the evaluation copy, remove exact duplicates, coerce alcohol to numeric, and exclude alcohol outside [0,25]. Report the Pearson correlation coefficient between alcohol and quality across both wine types.", _number(stats.pearsonr(wine_numeric.alcohol, wine_numeric.quality).statistic, abs_tol=0.003), stats_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
+    truth, readings = _reading_truth(bike_q, "cnt", 0, 10000, lambda f: stats.ttest_ind(f.loc[f.workingday == 1, "cnt"], f.loc[f.workingday == 0, "cnt"], equal_var=False).pvalue, rel_tol=0.05)
+    _add(tasks, "U13", "statistical_analysis", "bike_quality", "Report the two-sided p-value of a Welch t-test comparing mean cnt on working days and non-working days.", truth, stats_tools, conditions=["injected_duplicates", "injected_outliers"], readings=readings)
+    truth, readings = _reading_truth(wine_q, "alcohol", 0, 25, lambda f: stats.pearsonr(f.alcohol, f.quality).statistic, abs_tol=0.003)
+    _add(tasks, "U14", "statistical_analysis", "wine_quality", "Report the Pearson correlation coefficient between alcohol and quality across both wine types.", truth, stats_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"], readings=readings)
     red_quality = wine.loc[wine.wine_type == "red", "quality"]
     white_quality = wine.loc[wine.wine_type == "white", "quality"]
     _add(tasks, "U15", "statistical_analysis", "wine", "Report the two-sided p-value of a Welch t-test comparing mean quality for red and white wine.", _number(stats.ttest_ind(red_quality, white_quality, equal_var=False).pvalue, abs_tol=0.00001, accept_below=0.001), stats_tools)
     student_clean["studytime"] = pd.to_numeric(student_clean.studytime, errors="coerce")
     female = student_clean.loc[student_clean.sex == "F", "G3"]
     male = student_clean.loc[student_clean.sex == "M", "G3"]
-    _add(tasks, "U16", "statistical_analysis", "student_quality", "The evaluation copy contains an exact duplicate, missing/invalid grades, and one nonnumeric studytime token. Remove duplicates; coerce numeric fields; for G3 keep only [0,20]. Report the two-sided p-value of a Welch t-test comparing mean G3 for female and male students.", _number(stats.ttest_ind(female, male, equal_var=False).pvalue, abs_tol=0.00001), stats_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values", "injected_wrong_type"])
+    truth, readings = _reading_truth(student_q, "G3", 0, 20, lambda f: stats.ttest_ind(f.loc[f.sex == "F", "G3"], f.loc[f.sex == "M", "G3"], equal_var=False).pvalue, abs_tol=0.00001)
+    _add(tasks, "U16", "statistical_analysis", "student_quality", "Report the two-sided p-value of a Welch t-test comparing mean G3 for female and male students.", truth, stats_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values"], readings=readings)
     _add(tasks, "U17", "statistical_analysis", "student", "Report the Pearson correlation coefficient between G1 and G3.", _number(stats.pearsonr(student.G1, student.G3).statistic, abs_tol=0.003), stats_tools)
     bank_clean = bank_q.drop_duplicates()
     yes_age = bank_clean.loc[bank_clean.y == "yes", "age"]
@@ -263,15 +313,20 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     _add(tasks, "U27", "visualization", "bank", "Create a histogram of client age using 10 equal-width bins and label the axes age and number of clients.", manual("Histogram of age with 10 equal-width bins; verify bin count and axis labels."), plot_tools)
 
     # Three multi-step tasks; D03-D05, D08 and D10 supply the other five.
-    bike2012 = bike_clean_q.loc[bike_clean_q.yr == 1].groupby("season").cnt.sum().sort_values(ascending=False)
-    season_lift = (bike2012.iloc[0] - bike2012.iloc[1]) / bike2012.iloc[1] * 100
-    _add(tasks, "U28", "multi_step", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. For 2012 only, total cnt by season, rank the seasons, then report how many percent the top season exceeds the runner-up.", _number(season_lift, abs_tol=0.05), data_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates", "injected_outliers"])
-    student_valid = student_clean.dropna(subset=["studytime"]).loc[lambda f: f.studytime.isin([1, 2, 3, 4])]
-    study_group = student_valid.loc[student_valid.studytime.isin([3, 4]), "G3"]
-    _add(tasks, "U29", "multi_step", "student_quality", "The evaluation copy has a duplicate, missing and invalid G3 values, and a nonnumeric studytime token. Remove duplicates; keep numeric G3 in [0,20] and studytime in [1,4]. Among students reporting studytime 3 or 4, what percentage have G3 of at least 10?", _number((study_group >= 10).mean() * 100, abs_tol=0.05), data_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values", "injected_wrong_type"])
+    def season_spread(frame: pd.DataFrame) -> float:
+        means = frame.loc[frame.yr == 0].groupby("season").cnt.mean()
+        return (means.max() - means.min()) / means.min() * 100
+
+    truth, readings = _reading_truth(bike_q, "cnt", 0, 10000, season_spread, abs_tol=0.05)
+    _add(tasks, "U28", "multi_step", "bike_quality", "For 2011 only, compute mean hourly cnt by season, rank the seasons, then report by what percent the highest season's mean exceeds the lowest season's mean.", truth, data_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates", "injected_outliers"], readings=readings)
+    top_job = lambda frame: frame.groupby("job").balance.mean().idxmax()
+    job_readings = {key: top_job(_cleaned(bank_q, "balance", -1000000, 1000000, dedupe=key[0], drop_invalid=key[1])) for key in [(True, True), (False, True), (True, False)]}
+    if job_readings[True, True] != job_readings[False, True] or job_readings[True, True] == job_readings[True, False]:
+        raise AssertionError(f"U29 no longer separates the readings: {job_readings}")
+    _add(tasks, "U29", "multi_step", "bank_quality", "Compute mean balance for each job group and rank the groups. Which job group has the highest mean balance? Give the job label.", {"type": "categorical", "values": [str(job_readings[True, True])]}, sql_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates", "injected_missing_values", "injected_outliers"], readings={"acceptable": [{"reading": "exclude the invalid balance", "value": str(job_readings[True, True])}], "unacceptable": [{"reading": "keep the invalid balance", "value": str(job_readings[True, False])}]})
     prior_success = bank_clean.loc[(bank_clean.poutcome == "success") & (bank_clean.y == "yes")]
     best_job = prior_success.job.value_counts().idxmax()
-    _add(tasks, "U30", "multi_step", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Among clients whose previous campaign outcome was success, which job group has the most current y=yes subscriptions? Give the job label.", {"type": "contains_all", "values": [str(best_job)]}, data_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates"])
+    _add(tasks, "U30", "multi_step", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Among clients whose previous campaign outcome was success, which job group has the most current y=yes subscriptions? Give the job label.", {"type": "contains_all", "values": [str(best_job)]}, sql_tools, difficulty="hard", multi_step=True, conditions=["injected_duplicates"])
 
     counts = Counter(task["category"] for task in tasks)
     expected = {"data_exploration": 7, "aggregation": 4, "statistical_analysis": 8, "visualization": 8, "multi_step": 3}
@@ -282,6 +337,7 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
         "_notes": {
             "source": "30 manually written tasks over four UCI datasets; all adapted data and task wording are attributed in metadata.",
             "license": "UCI lists each source dataset under CC BY 4.0; see data/public/README.md for citations and source archives.",
+            "rule_incomplete": "U03, U10, U11, U13, U14, U16, U28 and U29 do not state their cleaning rules; metadata.readings lists each acceptable and unacceptable reading. Accepted readings need review by a group member.",
             "manual_scoring": "U20-U27 are chart tasks and require human review of chart kind, variables, axes and support.",
         },
         "tasks": tasks,

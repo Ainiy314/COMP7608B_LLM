@@ -69,12 +69,10 @@ def test_the_tools_a_task_may_list_are_exactly_the_registered_tools(tmp_path: Pa
         assert task.valid_tools == [name]
 
 
-def test_the_shipped_task_files_still_list_the_tools_they_listed_before():
-    """Accepting ``sql_analysis`` as a name adds it to no task: which tasks SQL
-    is a valid choice for has not been decided."""
-    for path in ("data/tasks.json", "data/dsbench/tasks.json"):
-        tasks = load_tasks(path)
-        assert all("sql_analysis" not in task.valid_tools for task in tasks), path
+def test_the_development_tasks_still_list_the_tools_they_listed_before():
+    """Accepting ``sql_analysis`` as a name adds it to no task by itself. The
+    benchmark labels SQL explicitly (``tests/test_benchmark_tasks.py``)."""
+    assert all("sql_analysis" not in task.valid_tools for task in load_tasks("data/tasks.json"))
 
 
 def test_load_tasks_rejects_duplicate_ids_and_empty_files(tmp_path: Path):
