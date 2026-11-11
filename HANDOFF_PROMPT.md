@@ -4,35 +4,40 @@
 
 ---
 
-继续 COMP7608B 的数据分析 agent 项目。先读 `HANDOFF_PROMPT.md` 的“当前状态”和 `EVALUATION_WEAKNESSES.md` 第 2 节，**不要通读其他文档**，用到再查。任务要求以 `project_requirement.markdown` 为准。下一步见“接下来做什么”第 1 条。
+继续 COMP7608B 的数据分析 agent 项目。先读 `HANDOFF_PROMPT.md` 的“当前状态”和 `WEEK_PLAN.md` 第 5 节（三份分工的打勾清单），**不要通读其他文档**，用到再查。任务要求以 `project_requirement.markdown` 为准。代码和实验已经完成，现在是写报告、处理组员反馈、准备展示的阶段。下一步见“接下来做什么”。
 
 ---
 
 ## 工作规则
 
 - 称呼用户“心爱的主人”，用中文回复；遵守 `workrule.txt`，结尾说明改了哪些文件、跑了什么测试、结果和遗留问题。
-- 不调用真实模型，除非用户说开始；费用已不是顾虑，但第一次真实运行前要先给 token 估算。真实运行设 `RUNS_DIR=outputs/trial_runs`，不要动 `outputs/runs/`。
-- 用户明确说了才 commit，push 由用户做。`.env` 不提交。
-- 任务只改 `scripts/build_benchmark_tasks.py`，不手改 JSON。
+- 不调用真实模型，除非用户说开始；真实运行前先给 token 估算。实验用 `scripts/run_eval.py --out <目录>`，轨迹会存进该目录的 `runs/`，不会碰 `outputs/runs/`。
+- 用户明确说了才 commit，push 由用户做。`.env` 不提交。`private/` 是给用户本人看的，已在 `.git/info/exclude` 里排除，不要提交。
+- 任务只改 `scripts/build_benchmark_tasks.py`，不手改 JSON。**代码已冻结在 `freeze-v2`**：改变 agent 行为的修改算新版本，结果不能和正式实验混用。
+- 报告里的每个数字要能在 `results/formal-v2/` 或运行记录里查到；没算过的说法不写。
 
 ## 环境的坑
 
 - Python 用 `.venv/Scripts/python.exe`，系统的 `python` 是空壳，没有输出也不报错。
 - 重新生成任务后，8 个 CSV 会变成 CRLF，内容没变。执行 `git checkout -- data/public/*.csv data/public/quality/*.csv` 还原，再跑 `--check`。
 - 超长或多层 heredoc 会让 Bash 解析失败，长内容用 Write 写到 scratchpad 再运行。
+- 打印运行记录里的文字要设 `PYTHONIOENCODING=utf-8`，否则遇到 `−` 等字符会报 gbk 编码错误。
 
-## 当前状态
+## 当前状态（2026-11-12）
 
-- **排期和分工：** 见 `WEEK_PLAN.md`，目标 2026-11-15 全部完成。
-- **已提交（未 push）：** `210db72` 任务修复（W3、W4、W13）；冻结版本见标签 `freeze-v1`。
-- **2026-11-12 代码收尾：** 沙箱放开 `print`、`locals`、`import re`（旧运行里这三种报错分别是 71、45、48 次）；画图题自动评分（W10，答案类型 `chart`）；U27 改题；`run_eval.py` 加 `--out`、`--ids`、`--repeats`，运行轨迹默认存进实验目录自己的 `runs/`；新增 `scripts/merge_eval.py` 合并并行跑的几部分。后端 530 条通过。
-- **并行跑法：** 每个进程跑一组系统、各用自己的 `--out`，跑完用 `merge_eval.py` 合并。不用线程（pyplot、stdout 截获、随机种子都是进程级的）。
-- **试跑已完成（2026-11-12）：** 结论在 `EVALUATION_WEAKNESSES.md` 第 8 节。修了 3 个工具问题（柱状图和箱线图的轴、统计工具的分组标签、沙箱的 numpy 子模块），后端 534 条通过。不做 A5。
-- **没有任何正式实验结果。** 10-06 和 10-11 的旧记录只能当调试参考。
-- **正式实验已完成（2026-11-12，`freeze-v2`）：** 720 次运行，8.49M token，结果在 `results/formal-v2/`，解读在 `REPORT_DRAFT.md` 第 7 章和 `EVALUATION_WEAKNESSES.md` 第 9 节。原始记录在 `outputs/eval/formal-v2/all/`（不进 git）。
+- **分工：** `WEEK_PLAN.md`。组员从第 0 节读起。A（用户本人）的部分已基本完成；B、C 还没开始，等用户 push 并通知。
+- **代码：** 冻结在标签 `freeze-v2`（提交 `22d01d3`）。后端 534 条测试通过。之后的提交只加了脚本和文档，没有改 agent 行为。
+- **正式实验：** 40 题 × 6 系统 × 3 次 = 720 次，8.49M token，1 次崩溃。原始记录在 `outputs/eval/formal-v2/all/`（不进 git，备份在 `D:/COMP7608B_LLM/backup/`），汇总、结果表和图在 `results/formal-v2/`。
+- **主要结论：** 工具 +50pp；动态选工具 +24pp（去掉画图题 +8.3pp，不显著），token 约 6 倍；检查和修订对正确率没有可测量的影响（B3→B4 −1.7pp [−5.8, +1.7]），多 6% token；答案级修订 0 次把错改对；规则不完整的题所有系统都差。
+- **报告：** `REPORT_DRAFT.md`（英文），每一章都有初稿。第 7、8 章和 9.1 节是 A 的；第 2 章、9.2–9.5 节、第 10、11 章、附录 A 也由 A 起草，等 B、C 审阅。附录 A 由 `scripts/build_task_appendix.py --write` 生成。
+- **脚本：** `report_results.py`（结果表和图）、`merge_eval.py`（合并并行的几部分）、`rescore_eval.py`（离线重新评分；用当前任务文件重评 738 个答案，结论全部一致）、`build_task_appendix.py`。
+- **试跑和正式实验的记录：** `EVALUATION_WEAKNESSES.md` 第 8、9 节。
+- **给用户的通俗总结：** `private/项目总结_给主人看.md`（不进 git）。
 
 ## 接下来做什么
 
-1. 报告第 8 章案例：从 `outputs/eval/formal-v2/all/records.jsonl` 挑成功恢复（步骤级）、漏检（U13 等规则不完整题）、误报（B4 第一次答案对却被拒的 14 次）、规则不完整各一例。
-2. 9.1 回答研究问题；把结果发给组员 B、C。
-3. B 的复核如果改了可接受答案，离线重新评分即可，不用重跑。
+1. 用户 push 后通知 B、C。报告模板和截止日期还没公布（TBA）。
+2. **B 的考题复核清单（约定 11-13 晚交）：** 只修真正的错误（标准答案算错、合理的理解漏列），改 `scripts/build_benchmark_tasks.py`，重新生成，用 `scripts/rescore_eval.py outputs/eval/formal-v2/all --out outputs/eval/formal-v2/rescored` 重评，再跑 `report_results.py`；报告第 7 章和 9.4 节写明改了什么，原数字保留。
+3. B 补全参考文献里标了 **[B: ...]** 的 3 条（TRAJECT-Bench、评测综述、llmbook），核实第 2 章的引用。
+4. C：网页截图（3.5 节）、架构图（3.1 节）、幻灯片、演示、同步 4 份过时文档、模板公布后转 LaTeX。
+5. 用户可能要的帮助：幻灯片大纲、演示脚本、答辩问答准备（`private/` 里的总结第 9 节有初稿）。
