@@ -253,7 +253,9 @@ revision→B4), whole system (B3→B4).
 ### 6.5 Experimental setup
 
 Code frozen at tag `freeze-v2`; 40 tasks × 6 systems × 3 repeats = 720 runs; DeepSeek `deepseek-chat`;
-3 parallel processes, run on 2026-11-12 in about one hour; 8.49 M tokens in total.
+3 parallel processes, run on 2026-11-12 in about one hour; 8.49 M tokens in total. Every run's answers
+and tool steps are stored; re-scoring all 738 answers from these records (`scripts/rescore_eval.py`)
+reproduces every verdict.
 
 ---
 
