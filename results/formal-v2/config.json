@@ -1,0 +1,67 @@
+  {
+  "_decisions": {
+    "D1": "fixed_tool_sequence = [data_inspection, python_analysis] (decided 2026-10-05): the standard inspect-then-compute workflow with no adaptation; the LLM fills arguments and writes the answer. Fixed-selection systems refuse to run if this is emptied.",
+    "D2": "fixed_verification uses revision_enabled=false: under a fixed policy a revision cannot change the tool, so 'revise' has no clear meaning. Change it if you define one.",
+    "D5": "no_tools_max_rows is how many table rows Baseline 1 may see.",
+    "D8": "The formal benchmark is data/benchmark_tasks.json: 10 answer-checked DSBench adaptations plus 30 manually written UCI tasks, with 8 tasks in each implemented category. U20-U27 need human chart scoring. Review the generated tasks with scripts/build_benchmark_tasks.py --check.",
+    "D9": "repeats, seed, max_steps and max_revisions are experiment-wide and should be reported with the results."
+  },
+  "_ui_systems": "ui_systems lists the four baselines the web UI offers (order = order shown). Other systems stay runnable through the API and the experiment runner.",
+  "seed": 0,
+  "repeats": 3,
+  "tasks_path": "data/benchmark_tasks.json",
+  "max_steps": 8,
+  "max_revisions": 2,
+  "fixed_tool_sequence": ["data_inspection", "python_analysis"],
+  "fixed_fill_arguments_with_llm": true,
+  "no_tools_max_rows": 20,
+  "ui_systems": ["no_tools", "fixed_no_verification", "dynamic_no_verification", "full_system"],
+  "systems": [
+    {
+      "name": "no_tools",
+      "kind": "no_tools",
+      "label": "B1 · LLM without tools",
+      "description": "Baseline 1. The model answers from a preview of the table (first 20 rows) with no code and no tools."
+    },
+    {
+      "name": "fixed_no_verification",
+      "label": "B2 · Fixed tool-use agent",
+      "description": "Baseline 2. Tools run in a fixed order (data_inspection, then python_analysis); the LLM fills the arguments and writes the answer. No adaptation, no verification.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "dynamic_no_verification",
+      "label": "B3 · Dynamic tool use, no verification",
+      "description": "Baseline 3. The agent chooses each tool from the current state, but its results are never checked and nothing is revised.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "fixed_verification",
+      "label": "Ablation · fixed + verification",
+      "description": "2x2 cell: fixed tool order with verification on, revision off.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": true,
+      "revision_enabled": false
+    },
+    {
+      "name": "dynamic_verification_no_revision",
+      "label": "Ablation · dynamic + verification, no revision",
+      "description": "2x2 cell: dynamic selection with verification, but a failed check does not trigger revision.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": false
+    },
+    {
+      "name": "full_system",
+      "label": "B4 · Proposed adaptive agent",
+      "description": "Baseline 4 (proposed). Dynamic tool selection, verification of every observation and of the final answer, and adaptive revision on failure.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true
+    }
+  ]
+}

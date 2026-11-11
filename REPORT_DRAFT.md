@@ -1,6 +1,6 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
-COMP7608B Final Report — **DRAFT v0, 2026-11-12, written before the formal experiment.**
+COMP7608B Final Report — **DRAFT v1, 2026-11-12: chapter 7 has the formal results.**
 Sections marked **[TODO]** wait for results or for the course template. Chapter owners follow `WEEK_PLAN.md` §5
 (A: 7, 8, 9.1; B: 2, 5, 6, 9.4, 9.5, App. A; C: 1, 3, 4, 9.2, 9.3, 10, 11, App. B). This draft is a starting
 point for every chapter: owners rewrite freely, but keep the numbers consistent with the code.
@@ -253,18 +253,83 @@ revision→B4), whole system (B3→B4).
 ### 6.5 Experimental setup
 
 Code frozen at tag `freeze-v2`; 40 tasks × 6 systems × 3 repeats = 720 runs; DeepSeek `deepseek-chat`;
-3 parallel processes. **[TODO: A — date, total tokens, wall-clock]**
+3 parallel processes, run on 2026-11-12 in about one hour; 8.49 M tokens in total.
 
 ---
 
-## 7. Results  **[TODO: A, after the formal experiment]**
+## 7. Results  **[A: first version, 2026-11-12; full tables in `results/formal-v2/results.md`]**
 
-7.1 Overall task quality · 7.2 Dynamic tool selection · 7.3 Checks · 7.4 Revision · 7.5 Robustness ·
-7.6 Latency and cost
+All numbers: 40 tasks × 3 repeats per system; success averaged within a task, 95% bootstrap CI over tasks.
+Paired differences are treatment − baseline in percentage points (pp); `*` marks an interval excluding zero.
+720 runs, 1 crash (U28, fixed + checks; counted as wrong), every answer judged on its `FINAL_ANSWER` line.
 
-> Pilot (not a result): 10 tasks × 6 systems × 1 run, 0 crashes, every answer had a `FINAL_ANSWER` line,
-> 0.82 M tokens. It exposed three tool-interface problems that were fixed before the formal run (see
-> `EVALUATION_WEAKNESSES.md` §8).
+### 7.1 Overall task quality
+
+| System | Success (incl. required capabilities) | Mean tokens / run | Mean latency |
+|---|---|---|---|
+| B1 no tools | 8.3% [1.7, 16.7] | 1,302 | 1.6 s |
+| B2 fixed | 58.3% [43.3, 72.5] | 3,448 | 5.0 s |
+| Fixed + checks | 56.7% [41.7, 70.8] | 3,503 | 4.9 s |
+| B3 dynamic | 82.5% [70.8, 92.5] | 20,290 | 16.3 s |
+| Dynamic + checks, no revision | 82.5% [70.8, 93.3] | 20,744 | 16.2 s |
+| B4 full system | 80.8% [68.3, 91.7] | 21,501 | 16.5 s |
+
+(Without the capability requirement B1 reaches 18.3%: some of its statistical answers are right without
+any test having been run.)
+
+![success](results/formal-v2/success.png)
+
+### 7.2 Effect of tools and of dynamic tool selection (RQ1)
+
+| Comparison | Δ success, all 40 tasks | Δ success, 32 non-chart tasks | Δ tokens / run |
+|---|---|---|---|
+| tools: B1 → B2 | +50.0 pp [+35.0, +64.2] * | +50.0 pp [+32.3, +67.7] * | +2,146 * |
+| dynamic selection: B2 → B3 | +24.2 pp [+10.0, +38.3] * | +8.3 pp [−3.1, +20.8] | +16,842 * |
+
+Most of the dynamic-selection gain comes from chart tasks, where the fixed sequence has no visualization
+tool (0% vs. 87.5%). On the other 32 tasks the gain is +8.3 pp and not distinguishable from zero, at about
+six times the tokens. After a tool error, B3 switched tools in 64% of cases; the next step succeeded in 86%
+of cases after a switch and 50% after retrying the same tool.
+
+### 7.3 Effect of checks (RQ2, RQ3)
+
+| Comparison | Δ success | Δ tokens / run |
+|---|---|---|
+| checks: B3 → dynamic + checks, no revision | +0.0 pp [−2.5, +2.5] | +455 (n.s.) |
+| revision: checks, no revision → B4 | −1.7 pp [−5.0, +1.7] | +757 (n.s.) |
+| whole system: B3 → B4 | −1.7 pp [−5.8, +1.7] | +1,212 (n.s.) |
+
+Checks and revision produced **no measurable change in correctness**. Answer-level alarms (failure or
+unstable) of B4 fired on 25.9% of its wrong answers and on 16.8% of its right answers; for dynamic +
+checks without revision the rates were 28.6% and 23.7%. 79.1% of B4's final answers passed all answer
+checks while its success rate was 80.8% — passing checks and being right are different events (§4.1).
+
+### 7.4 Effect of revision (RQ2)
+
+In 19 of B4's 120 runs the first answer was rejected by an answer check. In 14 of them the rejected answer
+was already right (and stayed right after revision, at extra cost); in 5 it was wrong and stayed wrong.
+**No run went from a wrong to a right answer through answer-level revision** (recovery 0/23). Step-level
+checks triggered revisions earlier in the runs; their net effect is contained in the comparisons above.
+
+### 7.5 Robustness
+
+| System | Success with injected issues | Without | Rule-explicit | Rule-incomplete | Repeat agreement |
+|---|---|---|---|---|---|
+| B2 fixed | 48.8% | 80.6% | 64.6% | 33.3% | 95.0% |
+| B3 dynamic | 75.0% | 100.0% | 95.8% | 29.2% | 92.5% |
+| B4 full system | 72.6% | 100.0% | 95.8% | 20.8% | 92.5% |
+
+On the 8 rule-incomplete tasks every tool-using system mostly chose an unacceptable reading (kept invalid
+values), and the checks did not flag it (B3 → B4 on these tasks: −8.3 pp [−29.2, +8.3]). This is the
+clearest limit of the current checks: they probe duplicate handling, not invalid-value handling.
+
+### 7.6 Latency and cost (RQ4)
+
+Total: 2,835 LLM calls, 7.49 M prompt tokens and 1.00 M completion tokens. Dynamic selection is the main
+cost driver (≈ 6× the tokens of the fixed policy); checks and revision add about 6% on top of B3.
+Tokens per correct answer: B2 5,910; B3 24,594; B4 26,600.
+
+![cost](results/formal-v2/cost_vs_success.png)
 
 ## 8. Case Studies  **[TODO: A]**
 

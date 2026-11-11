@@ -92,10 +92,10 @@
 
 - [x] 代码冻结：画图题自动评分、沙箱、并行跑实验，标签 `freeze-v1`
 - [x] 试跑（11-12）：结论见 `EVALUATION_WEAKNESSES.md` 第 8 节；修了 3 个工具问题（`freeze-v2`）；不做 A5
-- [ ] 正式实验（11-13）：3 个进程并行，跑完用 `scripts/merge_eval.py` 合并，立刻备份 `outputs/eval/`
-- [ ] 汇总脚本：每个系统的质量、可靠性、成本、鲁棒性指标，带 95% 区间；按类别、按规则是否写明分组；5 项成对比较
-- [ ] 画结果图：各系统成功率（带区间）、成本对成功率
-- [ ] 报告第 7 章 Results、第 8 章 Case Studies（从运行记录里各挑一例：成功恢复、漏检、误报、规则不完整的题）、9.1 回答研究问题
+- [x] 正式实验（提前到 11-12 完成）：720 次运行，8.49M token，备份在 `D:/COMP7608B_LLM/backup/`
+- [x] 汇总脚本 `scripts/report_results.py`；结果在 `results/formal-v2/results.md`
+- [x] 结果图：`results/formal-v2/success.png`、`cost_vs_success.png`
+- [ ] 报告第 7 章 Results（初稿已写进 `REPORT_DRAFT.md`）、第 8 章 Case Studies（从运行记录里各挑一例：成功恢复、漏检、误报、规则不完整的题）、9.1 回答研究问题
 - [ ] 把结果数字发给 B、C，供他们核对自己章节里提到的数字
 
 **交付：** `outputs/eval/<正式实验>/summary.json`、结果表和图、报告 7、8、9.1。

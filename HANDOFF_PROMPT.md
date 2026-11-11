@@ -29,10 +29,10 @@
 - **并行跑法：** 每个进程跑一组系统、各用自己的 `--out`，跑完用 `merge_eval.py` 合并。不用线程（pyplot、stdout 截获、随机种子都是进程级的）。
 - **试跑已完成（2026-11-12）：** 结论在 `EVALUATION_WEAKNESSES.md` 第 8 节。修了 3 个工具问题（柱状图和箱线图的轴、统计工具的分组标签、沙箱的 numpy 子模块），后端 534 条通过。不做 A5。
 - **没有任何正式实验结果。** 10-06 和 10-11 的旧记录只能当调试参考。
+- **正式实验已完成（2026-11-12，`freeze-v2`）：** 720 次运行，8.49M token，结果在 `results/formal-v2/`，解读在 `REPORT_DRAFT.md` 第 7 章和 `EVALUATION_WEAKNESSES.md` 第 9 节。原始记录在 `outputs/eval/formal-v2/all/`（不进 git）。
 
 ## 接下来做什么
 
-1. 提交并打标签 `freeze-v2`（等用户同意）。
-2. 正式实验：40 题 × 6 系统 × 3 次，约 1000 万 token，3 个进程约 1 小时，要用户说开始。每个进程用 `--out outputs/eval/formal-v2/pN`，跑完 `merge_eval.py` 合并到 `formal-v2/all`，立刻备份。
-3. 汇总脚本和结果图；报告第 7、8 章。
-4. 组员 B、C 的工作见 `WEEK_PLAN.md` 第 5 节。
+1. 报告第 8 章案例：从 `outputs/eval/formal-v2/all/records.jsonl` 挑成功恢复（步骤级）、漏检（U13 等规则不完整题）、误报（B4 第一次答案对却被拒的 14 次）、规则不完整各一例。
+2. 9.1 回答研究问题；把结果发给组员 B、C。
+3. B 的复核如果改了可接受答案，离线重新评分即可，不用重跑。
