@@ -481,48 +481,136 @@ themselves make answers more correct. The evidence points to where verification 
 *data-handling choices* (which values were excluded and why) rather than only on computational
 consistency, and a grounding rule that accepts arithmetic on recorded results.
 
-### 9.2 Design trade-offs  **[C]**
+### 9.2 Design trade-offs  **[drafted by A; C to review]**
 
-- More checks → more revisions, tokens and latency; the step budget bounds the cost.
-- Verdicts by code only: fewer false confidence signals, but checks cover only what was implemented.
-- Five semantic tools instead of many low-level ones keep tool choice interpretable as a research variable.
-- One shared working dataset lets cleaning carry over between tools, but a wrong cleaning step propagates
-  (failed steps' changes are undone).
+**Verification coverage vs. cost and false alarms.** Every check we added is cheap to run (checks add no LLM
+calls), but each alarm costs a revision: an extra LLM call, a longer prompt and more latency. Overall the
+checks and revision added about 6% tokens to B3 (§7.6). The real price is false alarms: a strict rule such
+as number grounding (A2) stops answers that quote numbers from memory, but it also rejected 17% of B4's
+correct answers (§8.3). A looser rule would admit unsupported numbers; a stricter one would block more
+honest explanations. We chose strictness and report its cost.
 
-### 9.3 Limitations  **[C]**
+**Verdicts by code only.** Letting only code decide a check's outcome makes every verdict reproducible and
+prevents the model from talking itself past a failed check. The price is coverage: a check exists only for
+problems we could express as executable tests. Questions of *judgement* — whether a value should be treated
+as invalid — have no executable verdict, and that is exactly where the agent failed (§8.2).
 
-- The duplicate-sensitivity check runs on every Python step and flags naturally duplicated data, which
-  raises revisions and false alarms (W11; the planned answer-time replay, A5, was not built).
-- No check probes invalid-value handling (A6, A7 not built).
-- The same model writes the analysis and the cross-check, so a shared misreading passes.
-- Charts are judged from their data and arguments, not the image.
-- 40 tasks give wide confidence intervals; small differences may not be detectable.
-- One model (`deepseek-chat`) only.
+**Five semantic tools instead of many low-level ones.** A small set of tools makes tool choice an
+interpretable research variable and keeps the prompt short. It also means one tool's interface decides
+whether a capability is usable at all: in the pilot, a bar-chart interface that read its arguments the
+other way round from the model's habit made one chart task fail for every system until it was fixed.
 
-### 9.4 Threats to validity  **[B]**
+**One shared working dataset.** Cleaning done by one tool is seen by all later tools, which makes
+multi-step analysis possible and lets SQL cross-check a cleaned table. The risk is that a wrong cleaning
+step propagates; we undo the data changes of failed steps, but a successful step with a wrong reading
+propagates unchecked.
 
-- B2 cannot draw charts by construction (its sequence has no visualization tool), so the B2–B3 gap on chart
-  tasks is partly definitional; results are reported with and without chart tasks.
-- Task difficulty differs between tasks with and without injected issues, so the robustness gap is
-  descriptive, not causal.
-- Acceptable readings of rule-incomplete tasks were set by the authors.
+**Dynamic vs. fixed selection.** Dynamic selection reached capabilities the fixed policy lacks (charts)
+and recovered better from tool errors, at about six times the tokens (§9.1). A hybrid — a fixed default
+workflow with dynamic selection only after an error or when a capability is missing — is a natural middle
+ground we did not test.
 
-### 9.5 Differences from the proposal  **[B]**
+**Bounded revision.** Two check-triggered revisions per run keep cost predictable, but an answer still
+failing its checks when the budget runs out is accepted and only marked; in U28 (§8.4) a wrong answer was
+accepted this way.
 
-| Proposal | Actual |
-|---|---|
-| Categories incl. "trend and root-cause", "data quality and error recovery" | exploration, aggregation, statistics, visualization, multi-step |
-| ~18 tasks with injected issues | 28 |
-| 5% relative tolerance for all numbers | per-task tolerances |
-| Charts judged by type, variables, axes, conclusion | automatic: kind, columns, plotted data, conclusion; image not inspected |
+### 9.3 Limitations  **[drafted by A; C to review]**
+
+- **The checks do not test data-handling choices.** No check asks whether values the agent itself flagged
+  as invalid were excluded. This explains most failures on rule-incomplete tasks (§8.2). The planned
+  assumption checks (A6) and coverage of known data problems (A7) were not built.
+- **The duplicate check fires too often.** It runs after every Python step, including exploratory ones, and
+  on naturally duplicated data (the wine table has 1,178 exact duplicates), consuming revision budget. The
+  planned answer-time replay over the source chain (A5) was not built.
+- **The number-grounding rule rejects derived numbers.** Sums of step outputs and numbers quoted from check
+  messages count as ungrounded (§8.3).
+- **Self-verification.** The same model writes the analysis and the cross-check, so a shared misreading
+  passes; no second model or human reviews the reading.
+- **Answers after the step budget are unchecked.** When the budget runs out, the synthesised answer is not
+  checked.
+- **The fixed policy cannot declare sources.** 102 of the 119 answer checks for fixed + checks were "unable
+  to check", so that ablation cell says little about answer checks.
+- **Charts are judged from their arguments and data, not from the image**; some chart tasks check only the
+  number of groups, not each group's value.
+- **Scale.** 40 tasks, one model (`deepseek-chat`), one language, tables of at most ~45 k rows. Confidence
+  intervals are wide for differences under about 10 pp, except for the checks/revision comparisons, whose
+  paired intervals are narrow.
+- **One crash** (U28, fixed + checks) from an unhandled DataFrame truth-value error, counted as a wrong answer
+  and not fixed, so that the frozen version stayed unchanged.
+
+### 9.4 Threats to validity  **[drafted by A; B to review]**
+
+*Internal validity.*
+- **Chart tasks favour dynamic selection by construction.** B2's fixed sequence has no visualization tool, so
+  part of the B2–B3 gap is definitional. We therefore report the comparison with and without chart tasks
+  (§7.2); without them the difference is not significant.
+- **The pilot overlapped the benchmark.** The 10 pilot tasks belong to the 40 benchmark tasks, and three tool
+  problems found in the pilot were fixed before the formal run (`freeze-v2`). The fixes concern tool
+  interfaces (argument order of bar/box charts, group labels written as text, internal numpy imports), apply
+  to every system alike, and contain no task-specific logic. The only prompt change was the bar/box argument
+  descriptions in that tool's card; no check, scoring rule or system prompt was changed after the pilot.
+- **Same model in every role.** Because the analysing model also writes cross-checks, checks are weaker than
+  they would be with an independent verifier; this biases RQ2 towards a null effect.
+
+*Construct validity.*
+- **Acceptable readings were set by the authors.** For the 8 rule-incomplete tasks, which readings count as
+  acceptable is our judgement (duplicates may stay; out-of-range values must go). A different judgement
+  would change those tasks' scores; all readings and their values are listed in the task metadata.
+- **Answer format.** Only the `FINAL_ANSWER` line is scored, which every run produced; scores therefore do not
+  reward numbers mentioned in passing, but a right analysis with a badly formatted final line scores as wrong.
+- **Chart scoring** checks arguments and plotted data, not the visual quality of the chart.
+
+*External validity.*
+- The tasks are short, single-table analyses on public data with injected issues; results may not transfer to
+  long analyses, joins across tables, or messier real-world data.
+- One model (`deepseek-chat`) with one configuration; other models may use tools and react to checks
+  differently.
+
+*Statistical conclusion validity.*
+- Repeats of a task are not independent, so intervals are computed by resampling tasks, not runs; with 40
+  tasks, small effects may go undetected. All comparisons were fixed before results were seen.
+
+### 9.5 Differences from the proposal  **[drafted by A; B to review]**
+
+| Proposal | What we did | Why |
+|---|---|---|
+| Categories incl. "trend and root-cause" and "data quality and error recovery" | data exploration, aggregation, statistical analysis, visualization, multi-step; data-quality problems injected across categories | Quality issues are a property of the data, not a task type; injecting them across categories lets robustness be measured in every category |
+| ~18 tasks with injected issues | 28 | More tasks with issues give more evidence on recovery |
+| 5% relative tolerance for all numbers | per-task tolerances; acceptable alternatives; a threshold for tiny p-values | A uniform 5% is too loose for counts and too strict for p-values near 0 |
+| Charts judged by type, variables, axes, conclusion support | automatic: kind, columns, plotted data, required conclusion; image not inspected | Manual review of 144 chart outputs was not feasible; plotted data also reveals whether cleaning happened |
+| Tool-selection appropriateness = selected tool in the annotated valid set | kept as a descriptive metric; replaced as evidence by required-capability coverage and post-setback strategy | Both fixed-policy tools are valid for every task, so the original metric cannot separate B2 from B3 |
+| Verification effectiveness on incorrect intermediate *and* final results | measured on final answers (detection and false-alarm rates); step-check outcomes reported descriptively | The planned set of labelled incorrect intermediate results was not built |
+| Rule-incomplete tasks not in the proposal | 8 tasks without stated cleaning rules | Needed to test whether checks catch reading errors (RQ3) |
+| 3 runs, bootstrap 95% CI, 2×2 ablation, revision-off variant | as proposed | — |
+
+---
 
 ## 10. Future Work  **[C]**
 
-Answer-time sensitivity replay over the source chain (A5); model-proposed assumption checks (A6); coverage
-of known data problems (A7); an optional semantic review by a second model (R1); paired clean/injected task
-versions for a causal robustness measure; more models.
+Checks on data-handling choices: model-proposed assumption checks replayed by code (A6) and a check that known
+data problems in used columns were addressed (A7); an answer-time sensitivity replay over the source chain
+(A5) replacing the per-step duplicate check; a grounding rule that accepts arithmetic on recorded results; a
+hybrid policy (fixed workflow, dynamic selection on error or missing capability); an independent verifier
+model (R1); paired clean/injected versions of each task for a causal robustness measure; more models.
 
-## 11. Conclusion  **[TODO: after results]**
+## 11. Conclusion  **[drafted by A; C to review]**
+
+We built an end-to-end data-analysis agent that chooses its tools step by step from an explicit analysis
+state, checks every intermediate result and final answer with executable checks whose verdicts come from
+code, and revises its approach when a check fails. We evaluated it against simpler configurations of the same
+framework on 40 tabular tasks with injected data problems, 720 runs in total.
+
+Tools matter most: a model that can compute over the full table answers 58% of tasks where a model reading a
+20-row preview answers 8%. Dynamic tool selection raises this to 83%, mostly by reaching capabilities a fixed
+workflow lacks, at about six times the token cost. Our executable checks did not change correctness in either
+direction (−1.7 pp, [−5.8, +1.7]) for 6% more tokens: they caught disagreements between computations, but
+not the dominant error — an agent consistently computing with values it should have excluded — and they
+rejected some correct answers.
+
+The system is therefore more transparent than it is more accurate: every number in an answer has a recorded
+source and every check a recorded outcome, which made these failure modes visible and measurable. The
+results point to the next step for agent verification on data analysis: from checking that computations
+agree to checking the data-handling choices behind them.
 
 ---
 

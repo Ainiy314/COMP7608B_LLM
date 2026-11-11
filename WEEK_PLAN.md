@@ -111,7 +111,7 @@
 - [ ] 报告第 5 章 Benchmark（数据来源和许可证、5 类各 8 题、注入的数据问题、规则写明和规则不完整的题、标准答案由代码算出并独立核对）
 - [ ] 报告第 6 章 Evaluation Method（6 个系统、评分规则、指标、按题 bootstrap、事先定好的比较；素材在 `EVALUATION_WEAKNESSES.md` 第 1、3、4、5 节）
 - [ ] 附录 A 任务列表（可以从 `data/benchmark_tasks.json` 用脚本生成）
-- [ ] 报告 9.4 Threats to Validity、9.5 与 proposal 的出入（`EVALUATION_WEAKNESSES.md` 第 6 节）
+- [ ] 报告 9.4 Threats to Validity、9.5 与 proposal 的出入：A 已写初稿，B 审阅补充
 
 **交付：** 复核清单（11-13 前）；报告第 2、5、6 章、9.4、9.5、附录 A。
 
@@ -122,7 +122,7 @@
 - [ ] 报告第 1 章 Introduction（动机、研究问题 RQ1–RQ4、贡献）
 - [ ] 报告第 3 章 System Design（总览、分析状态、动态选工具、5 个工具、网页），画系统架构图（素材：`ARCHITECTURE.md`、`WROKFLOW_DESCRIPTION.md`）
 - [ ] 报告第 4 章 Verification and Adaptive Revision（设计原则、步骤检查、答案检查、5 种结论、修订、查不出什么；素材：`RELIABILITY.md`、`VERIFICATION_REGISTRY.md`）
-- [ ] 报告 9.2 Design Trade-offs、9.3 Limitations、第 10 章 Future Work（A6、A7、R1 等）、第 11 章 Conclusion
+- [ ] 报告 9.2、9.3、第 10、11 章：A 已写初稿，C 审阅补充
 - [ ] 幻灯片：问题、系统、检查机制、实验设置、结果（结果页等 A 的图）、局限
 - [ ] 演示：选 2–3 道题，网页现场跑一道；另备已保存的运行，网络出问题时回看
 - [ ] 最后合并全文、统一格式和引用；附录 B 写个人贡献
