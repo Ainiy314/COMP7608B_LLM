@@ -12,7 +12,7 @@
 
 - 称呼用户“心爱的主人”，用中文回复；遵守 `workrule.txt`，结尾说明改了哪些文件、跑了什么测试、结果和遗留问题。
 - 不调用真实模型，除非用户说开始；真实运行前先给 token 估算。实验用 `scripts/run_eval.py --out <目录>`，轨迹会存进该目录的 `runs/`，不会碰 `outputs/runs/`。
-- 用户明确说了才 commit，push 由用户做。`.env` 不提交。`private/` 是给用户本人看的，已在 `.git/info/exclude` 里排除，不要提交。
+- 用户明确说了才 commit 和 push（2026-11-12 起用户会直接让 Claude push，没说就不推）。`.env` 不提交。`private/` 是给用户本人看的，已在 `.git/info/exclude` 里排除，不要提交。
 - 任务只改 `scripts/build_benchmark_tasks.py`，不手改 JSON。**代码已冻结在 `freeze-v2`**：改变 agent 行为的修改算新版本，结果不能和正式实验混用。
 - 报告里的每个数字要能在 `results/formal-v2/` 或运行记录里查到；没算过的说法不写。
 
@@ -25,7 +25,8 @@
 
 ## 当前状态（2026-11-12）
 
-- **分工：** `WEEK_PLAN.md`。组员从第 0 节读起。A（用户本人）的部分已基本完成；B、C 还没开始，等用户 push 并通知。
+- **已推送（2026-11-12）：** `main` 到 `2af52f9`，以及标签 `freeze-v1`、`freeze-v2`，远端是 `github.com/Ainiy314/COMP7608B_LLM`。本地和远端一致。
+- **分工：** `WEEK_PLAN.md`。组员从第 0 节读起。A（用户本人）的部分已基本完成；B、C 等用户通知后开始。
 - **代码：** 冻结在标签 `freeze-v2`（提交 `22d01d3`）。后端 534 条测试通过。之后的提交只加了脚本和文档，没有改 agent 行为。
 - **正式实验：** 40 题 × 6 系统 × 3 次 = 720 次，8.49M token，1 次崩溃。原始记录在 `outputs/eval/formal-v2/all/`（不进 git，备份在 `D:/COMP7608B_LLM/backup/`），汇总、结果表和图在 `results/formal-v2/`。
 - **主要结论：** 工具 +50pp；动态选工具 +24pp（去掉画图题 +8.3pp，不显著），token 约 6 倍；检查和修订对正确率没有可测量的影响（B3→B4 −1.7pp [−5.8, +1.7]），多 6% token；答案级修订 0 次把错改对；规则不完整的题所有系统都差。
@@ -37,7 +38,7 @@
 
 ## 接下来做什么
 
-1. 用户 push 后通知 B、C。报告模板和截止日期还没公布（TBA）。
+1. 用户通知 B、C（话术在 `private/` 总结第 7 节）。报告和展示的模板、时长、截止日期都还没公布（TBA）；公布后先对照调整 `REPORT_DRAFT.md` 和 `SLIDES_DRAFT.md`。
 2. **B 的考题复核清单（约定 11-13 晚交）：** 只修真正的错误（标准答案算错、合理的理解漏列），改 `scripts/build_benchmark_tasks.py`，重新生成，用 `scripts/rescore_eval.py outputs/eval/formal-v2/all --out outputs/eval/formal-v2/rescored` 重评，再跑 `report_results.py`；报告第 7 章和 9.4 节写明改了什么，原数字保留。
 3. B 补全参考文献里标了 **[B: ...]** 的 3 条（TRAJECT-Bench、评测综述、llmbook），核实第 2 章的引用。
 4. C：网页截图（3.5 节）、架构图（3.1 节）、同步 4 份过时文档、模板公布后转 LaTeX。幻灯片大纲和演示脚本 A 已起草（`SLIDES_DRAFT.md`），C 做成幻灯片并彩排；回放用的 7 个运行在 `results/formal-v2/demo_runs/`（启动前设 `$env:RUNS_DIR = "results/formal-v2/demo_runs"`）。
