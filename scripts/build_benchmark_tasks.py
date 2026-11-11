@@ -300,17 +300,35 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
     contingency = pd.crosstab(bank_clean.housing, bank_clean.y)
     _add(tasks, "U19", "statistical_analysis", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates first, then report the p-value of a chi-square test of independence between housing-loan status and subscription (y).", _number(stats.chi2_contingency(contingency)[1], abs_tol=0.00001, accept_below=0.001), stats_tools, multi_step=True, conditions=["injected_duplicates"])
 
-    # Eight visualization tasks are intentionally human-scored, as proposed.
-    manual = lambda description: {"type": "manual", "description": description}
-    _add(tasks, "U20", "visualization", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. Create a line chart of mean cnt by hr, with hr on x and mean cnt on y. Briefly describe the peak hour.", manual("After removing the duplicate and cnt>10000, line chart with x=hr, y=mean(cnt), 24 hourly values; verify axes and that the description agrees with the plotted peak hour."), plot_tools, conditions=["injected_duplicates", "injected_outliers"])
-    _add(tasks, "U21", "visualization", "bike", "Create a box plot of cnt grouped by season, with season on x and cnt on y.", manual("Box plot with x=season, y=cnt, four season groups; verify labels and that the plotted distributions match the data."), plot_tools)
-    _add(tasks, "U22", "visualization", "wine_quality", "The evaluation copy contains one exact duplicate, missing and nonnumeric alcohol values, and alcohol=100 as an injected outlier. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create a scatter plot with alcohol on x and quality on y.", manual("After the stated cleaning, scatter plot with x=alcohol and y=quality, one point per retained sample; verify filters and axes."), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
-    _add(tasks, "U23", "visualization", "wine_quality", "The evaluation copy contains one exact duplicate and invalid alcohol values. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create side-by-side box plots of alcohol by wine_type, with wine_type on x and alcohol on y.", manual("After the stated cleaning, two box plots for red and white wine; verify grouping and axis assignments."), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
+    # Eight visualization tasks, scored from the run's visualization calls
+    # (chart kind, columns in the tool's own terms, and the plotted data that
+    # shows whether the stated cleaning happened) plus any asked-for conclusion.
+    def chart(description: str, spec: dict[str, str], expect: dict[str, float] | None = None, values: list[str] | None = None) -> dict[str, Any]:
+        result: dict[str, Any] = {"type": "chart", "description": description, "chart": spec}
+        if expect:
+            result["expect"] = {k: round(float(v), 6) if k == "y_max" else int(v) for k, v in expect.items()}
+        if values:
+            result["values"] = values
+        return result
+
+    hourly = bike_clean_q.groupby("hr").cnt.mean()
+    wine_plot = wine_q.drop_duplicates().copy()
+    wine_plot["alcohol"] = pd.to_numeric(wine_plot.alcohol, errors="coerce")
+    wine_plot = wine_plot.loc[wine_plot.alcohol.between(0, 25)]
+    grades_plot = student_q.drop_duplicates().copy()
+    grades_plot["G3"] = pd.to_numeric(grades_plot.G3, errors="coerce")
+    grades_plot["absences"] = pd.to_numeric(grades_plot.absences, errors="coerce")
+    grades_plot = grades_plot.loc[grades_plot.G3.between(0, 20)].dropna(subset=["absences"])
+    age_band = int(bank.age.floordiv(10).mul(10).value_counts().idxmax())
+    _add(tasks, "U20", "visualization", "bike_quality", "The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. Create a line chart of mean cnt by hr, with hr on x and mean cnt on y. Briefly describe the peak hour.", chart("After removing the duplicate and cnt>10000, line chart with x=hr, y=mean(cnt), 24 hourly values; verify axes and that the description agrees with the plotted peak hour.", {"kind": "line", "x": "hr", "y": "cnt"}, {"n": 24, "y_max": hourly.max()}, [str(int(hourly.idxmax()))]), plot_tools, conditions=["injected_duplicates", "injected_outliers"])
+    _add(tasks, "U21", "visualization", "bike", "Create a box plot of cnt grouped by season, with season on x and cnt on y.", chart("Box plot with x=season, y=cnt, four season groups; verify labels and that the plotted distributions match the data.", {"kind": "box", "x": "cnt", "group_by": "season"}, {"n_groups": bike.season.nunique()}), plot_tools)
+    _add(tasks, "U22", "visualization", "wine_quality", "The evaluation copy contains one exact duplicate, missing and nonnumeric alcohol values, and alcohol=100 as an injected outlier. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create a scatter plot with alcohol on x and quality on y.", chart("After the stated cleaning, scatter plot with x=alcohol and y=quality, one point per retained sample; verify filters and axes.", {"kind": "scatter", "x": "alcohol", "y": "quality"}, {"n": wine_plot.quality.notna().sum()}), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
+    _add(tasks, "U23", "visualization", "wine_quality", "The evaluation copy contains one exact duplicate and invalid alcohol values. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create side-by-side box plots of alcohol by wine_type, with wine_type on x and alcohol on y.", chart("After the stated cleaning, two box plots for red and white wine; verify grouping and axis assignments.", {"kind": "box", "x": "alcohol", "group_by": "wine_type"}, {"n_groups": 2}), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_wrong_type", "injected_outliers"])
     student_plot = student_clean.dropna(subset=["studytime"]).loc[lambda f: f.studytime.isin([1, 2, 3, 4])]
-    _add(tasks, "U24", "visualization", "student_quality", "The evaluation copy has a duplicate, missing/invalid G3 values, and a nonnumeric studytime token. Remove duplicates, coerce numeric fields, keep G3 in [0,20] and studytime in [1,4]. Create box plots of G3 grouped by studytime, with studytime on x and G3 on y.", manual("After the stated cleaning, four studytime groups; verify x=studytime, y=G3, and the grade scale."), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values", "injected_wrong_type"])
-    _add(tasks, "U25", "visualization", "student_quality", "The evaluation copy has a duplicate and invalid/missing G3 values. Remove duplicates, coerce G3 to numeric, and keep only grades in [0,20]. Create a scatter plot of absences versus G3, with absences on x and G3 on y.", manual("After the stated cleaning, scatter plot with x=absences and y=G3; verify axes and one point per retained student."), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values"])
-    _add(tasks, "U26", "visualization", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Create a bar chart of subscription rate (percentage y=yes) by job, with job on x and rate on y.", manual("After deduplication, one bar per job; rates are the within-job share of y=yes. Verify denominator and axes."), plot_tools, multi_step=True, conditions=["injected_duplicates"])
-    _add(tasks, "U27", "visualization", "bank", "Create a histogram of client age using 10 equal-width bins and label the axes age and number of clients.", manual("Histogram of age with 10 equal-width bins; verify bin count and axis labels."), plot_tools)
+    _add(tasks, "U24", "visualization", "student_quality", "The evaluation copy has a duplicate, missing/invalid G3 values, and a nonnumeric studytime token. Remove duplicates, coerce numeric fields, keep G3 in [0,20] and studytime in [1,4]. Create box plots of G3 grouped by studytime, with studytime on x and G3 on y.", chart("After the stated cleaning, four studytime groups; verify x=studytime, y=G3, and the grade scale.", {"kind": "box", "x": "G3", "group_by": "studytime"}, {"n_groups": 4}), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values", "injected_wrong_type"])
+    _add(tasks, "U25", "visualization", "student_quality", "The evaluation copy has a duplicate and invalid/missing G3 values. Remove duplicates, coerce G3 to numeric, and keep only grades in [0,20]. Create a scatter plot of absences versus G3, with absences on x and G3 on y.", chart("After the stated cleaning, scatter plot with x=absences and y=G3; verify axes and one point per retained student.", {"kind": "scatter", "x": "absences", "y": "G3"}, {"n": len(grades_plot)}), plot_tools, conditions=["injected_duplicates", "injected_missing_values", "injected_invalid_values"])
+    _add(tasks, "U26", "visualization", "bank_quality", "The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Create a bar chart of subscription rate (percentage y=yes) by job, with job on x and rate on y.", chart("After deduplication, one bar per job; rates are the within-job share of y=yes. Verify denominator and axes.", {"kind": "bar", "group_by": "job"}, {"n_groups": bank_q.job.nunique()}), plot_tools, multi_step=True, conditions=["injected_duplicates"])
+    _add(tasks, "U27", "visualization", "bank", "Create a histogram of client age. Which ten-year age band (for example 20-29 or 30-39) contains the most clients?", chart("Histogram with x=age; the answer names the ten-year age band with the most clients.", {"kind": "histogram", "x": "age"}, None, [f"{age_band}-{age_band + 9}", f"{age_band}s"]), plot_tools)
 
     # Three multi-step tasks; D03-D05, D08 and D10 supply the other five.
     def season_spread(frame: pd.DataFrame) -> float:
@@ -338,7 +356,7 @@ def build_public_tasks(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
             "source": "30 manually written tasks over four UCI datasets; all adapted data and task wording are attributed in metadata.",
             "license": "UCI lists each source dataset under CC BY 4.0; see data/public/README.md for citations and source archives.",
             "rule_incomplete": "U03, U10, U11, U13, U14, U16, U28 and U29 do not state their cleaning rules; metadata.readings lists each acceptable and unacceptable reading. Accepted readings need review by a group member.",
-            "manual_scoring": "U20-U27 are chart tasks and require human review of chart kind, variables, axes and support.",
+            "chart_scoring": "U20-U27 are scored from the visualization calls: chart kind, columns, the plotted data (cleaning), and any asked-for conclusion.",
         },
         "tasks": tasks,
     }
@@ -357,7 +375,7 @@ def build_all(frames: dict[str, pd.DataFrame]) -> tuple[str, str]:
             "composition": "40 tasks: 10 answer-checked DSBench adaptations plus 30 manually written tasks from four UCI CC BY 4.0 datasets.",
             "dsbench": "Original benchmark archives are in data/dsbench/raw (third-party, research use only); adapted tasks are generated by scripts/build_dsbench_tasks.py.",
             "public_data": "See data/public/README.md for UCI download URLs, citations, licenses and preparation instructions.",
-            "manual_scoring": "U20-U27 require human chart review; do not count them as automatically scored answers.",
+            "chart_scoring": "U20-U27 are scored from the visualization calls: chart kind, columns, the plotted data (cleaning), and any asked-for conclusion.",
         },
         "tasks": [*dsbench_payload["tasks"], *public_payload["tasks"]],
     }

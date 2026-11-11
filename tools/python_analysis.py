@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 # Modules the snippet is allowed to `import`, beyond the pd/np/scipy/stats
 # already bound as locals below. Anything not in this list (os, sys,
 # subprocess, socket, ...) stays blocked.
-_ALLOWED_IMPORT_MODULES = {"numpy", "pandas", "scipy", "scipy.stats", "math", "statistics", "itertools", "collections"}
+_ALLOWED_IMPORT_MODULES = {"numpy", "pandas", "scipy", "scipy.stats", "math", "statistics", "itertools", "collections", "re"}
 
 
 def _restricted_import(name: str, *args: Any, **kwargs: Any) -> Any:
@@ -46,6 +46,10 @@ _ALLOWED_BUILTINS = {
     "sorted": sorted, "abs": abs, "round": round, "list": list,
     "dict": dict, "set": set, "tuple": tuple, "enumerate": enumerate,
     "zip": zip, "float": float, "int": int, "str": str, "bool": bool,
+    # Printed output is captured and shown with the result; ``locals`` lets a
+    # snippet test which names it has defined. Saved real runs failed on
+    # these three (print 71, import re 48, locals 45) and burnt a retry each.
+    "print": print, "locals": locals,
     "__import__": _restricted_import,
 }
 
@@ -71,7 +75,7 @@ class PythonAnalysisTool(Tool):
         "available -- no need to import them. To clean the data for the steps "
         "that follow, assign the cleaned frame back to 'df' (e.g. df = df.dropna()): "
         "every later tool will then use it. A small set of safe modules "
-        "(math, statistics, itertools, collections) may also be imported if "
+        "(math, statistics, itertools, collections, re) may also be imported if "
         "needed; other imports (os, sys, subprocess, ...) are blocked."
     )
     capabilities = ["filtering", "grouping", "aggregation", "transformation", "numerical_computation"]

@@ -3,7 +3,14 @@
     python scripts/run_eval.py                       # all systems, tasks from the config
     python scripts/run_eval.py --systems full_system dynamic_no_verification
     python scripts/run_eval.py --limit 3             # first 3 tasks only (cheap smoke run)
+    python scripts/run_eval.py --ids D01 U10 --repeats 1   # chosen tasks, one run each (trial)
     python scripts/run_eval.py --resume outputs/eval/<timestamp>   # finish an interrupted run
+    python scripts/run_eval.py --out outputs/eval/<name> --systems ...   # name the output directory
+
+To run in parallel, start one process per group of systems, each with its own
+``--out``, then combine them with ``scripts/merge_eval.py``. Processes, not
+threads: matplotlib's pyplot, stdout capture in python_analysis and the seeded
+global random state are all process-wide.
 
 Writes ``outputs/eval/<timestamp>/`` with ``records.jsonl`` (one full run per
 line, trajectory included), ``summary.json`` (metrics per system and per
@@ -39,7 +46,10 @@ def main() -> int:
     parser.add_argument("--tasks", help="task file (default: tasks_path from the config)")
     parser.add_argument("--systems", nargs="+", help="run only these systems")
     parser.add_argument("--limit", type=int, help="run only the first N tasks")
+    parser.add_argument("--ids", nargs="+", help="run only these task ids")
+    parser.add_argument("--repeats", type=int, help="override the config's repeats (e.g. 1 for a trial)")
     parser.add_argument("--resume", help="continue the run in this directory; finished runs are not repeated")
+    parser.add_argument("--out", help="output directory for a new run (default: outputs/eval/<timestamp>)")
     parser.add_argument("--allow-mock", action="store_true", help="allow LLM_PROVIDER=mock (pipeline smoke test only)")
     args = parser.parse_args()
 
@@ -50,8 +60,19 @@ def main() -> int:
 
     config = load_experiment_config(args.config)
     tasks = load_tasks(REPO_ROOT / (args.tasks or config.tasks_path))
+    if args.ids:
+        unknown = sorted(set(args.ids) - {t.task_id for t in tasks})
+        if unknown:
+            print(f"unknown task ids: {unknown}")
+            return 2
+        tasks = [t for t in tasks if t.task_id in set(args.ids)]
     if args.limit:
         tasks = tasks[: args.limit]
+    if args.repeats is not None:
+        if args.repeats < 1:
+            print("--repeats must be at least 1")
+            return 2
+        config.repeats = args.repeats
 
     if args.resume:
         out_dir = Path(args.resume)
@@ -59,10 +80,13 @@ def main() -> int:
             print(f"nothing to resume: no records.jsonl in {out_dir}")
             return 2
     else:
-        out_dir = REPO_ROOT / "outputs" / "eval" / datetime.now().strftime("%Y%m%d-%H%M%S")
-        out_dir.mkdir(parents=True)
+        out_dir = Path(args.out) if args.out else REPO_ROOT / "outputs" / "eval" / datetime.now().strftime("%Y%m%d-%H%M%S")
+        out_dir.mkdir(parents=True)  # an existing directory is refused: use --resume to continue it
         shutil.copy(args.config, out_dir / "config.json")
 
+    # Saved trajectories go with the experiment, never into the web UI's
+    # outputs/runs/, unless RUNS_DIR says otherwise.
+    os.environ.setdefault("RUNS_DIR", str(out_dir / "runs"))
     llm = build_llm_from_env()
     print(f"{len(tasks)} tasks x {len(config.systems)} systems x {config.repeats} repeats -> {out_dir}")
 
@@ -76,16 +100,23 @@ def main() -> int:
         on_record=lambda r: print(f"  {r.task_id} {r.system}#{r.repeat}: " + (f"CRASHED {r.error}" if r.error else str((r.final or {}).get("correct")))),
     )
 
+    summary = write_summary(out_dir, records, llm.usage.to_dict())
+    print(json.dumps(summary["by_system"], indent=2, default=str))
+    return 0
+
+
+def write_summary(out_dir: Path, records: list, llm_usage: dict) -> dict:
+    """Metrics over ``records`` written to ``out_dir/summary.json``; also used
+    by ``scripts/merge_eval.py`` for runs split across processes."""
     summary = {
         "by_system": summarize_by(records),
         "by_category": summarize_by(records, key=lambda r: f"{r.system} / {r.category}"),
         "by_rule_type": summarize_by(records, key=lambda r: f"{r.system} / {r.rule_type}"),
         "comparisons": paired_comparisons(records),
-        "llm_usage_total": llm.usage.to_dict(),
+        "llm_usage_total": llm_usage,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
-    print(json.dumps(summary["by_system"], indent=2, default=str))
-    return 0
+    return summary
 
 
 if __name__ == "__main__":

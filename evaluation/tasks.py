@@ -31,8 +31,16 @@ Ground-truth types (DECISION[D6] -- how answers are judged):
 * ``categorical``: correct if any label in ``values`` appears as whole words.
 * ``contains_all``: correct if the answer mentions every string in ``values``
   (case-insensitive) -- for rankings, group names, yes/no keywords.
-* ``manual``: cannot be checked automatically (e.g. a plot); excluded from
-  success/accuracy and counted separately for human review.
+* ``chart``: judged from the run's successful ``visualization`` calls, not from
+  the answer text. ``chart`` gives the expected call (``kind`` and the columns
+  ``x``, ``y``, ``group_by`` in the tool's own terms; a column matches when the
+  expected name is part of the actual one, so ``mean_cnt`` matches ``cnt``).
+  ``expect`` checks the plotted data (``n`` points, ``n_groups``, ``y_max``
+  within 0.5%), which shows whether the stated cleaning happened. When
+  ``values`` is given, the answer must also state one of those labels (the
+  conclusion the chart should support).
+* ``manual``: cannot be checked automatically; excluded from success/accuracy
+  and counted separately for human review.
 
 ``required_capabilities`` (optional) lists what a run must actually do on the
 task (see ``evaluation/tool_evidence.py``), for example produce a chart.
@@ -49,8 +57,10 @@ from tools.registry import default_tools
 from tools.visualization import REPO_ROOT
 
 CATEGORIES = {"data_exploration", "aggregation", "statistical_analysis", "visualization", "multi_step"}
-GROUND_TRUTH_TYPES = {"number", "contains_all", "categorical", "manual"}
+GROUND_TRUTH_TYPES = {"number", "contains_all", "categorical", "chart", "manual"}
 CAPABILITIES = {"chart", "statistical_test"}
+CHART_FIELDS = {"kind", "x", "y", "group_by"}
+CHART_EXPECTATIONS = {"n", "n_groups", "y_max"}
 TOOL_NAMES = frozenset(tool.name for tool in default_tools())
 """The names a task may list in ``valid_tools``: exactly the registered tools,
 read from the registry so the two cannot drift apart. Which of them a given
@@ -71,6 +81,10 @@ class GroundTruth:
     description: str = ""
     alternatives: list[float] = field(default_factory=list)
     accept_below: float | None = None
+    chart: dict[str, str] = field(default_factory=dict)
+    """``chart`` type: the expected visualization call."""
+    expect: dict[str, float] = field(default_factory=dict)
+    """``chart`` type: checks on the data the chart was drawn from."""
 
 
 @dataclass
@@ -178,4 +192,21 @@ def _parse_ground_truth(raw: Any, label: str) -> GroundTruth:
         if not isinstance(values, list) or not values or not all(isinstance(v, str) and v for v in values):
             raise TaskFormatError(f"{label}: ground_truth.values must be a non-empty list of strings")
         return GroundTruth(type=kind, values=list(values))
+    if kind == "chart":
+        chart, expect, values = raw.get("chart"), raw.get("expect", {}), raw.get("values", [])
+        if not isinstance(chart, dict) or not isinstance(chart.get("kind"), str):
+            raise TaskFormatError(f"{label}: ground_truth.chart must be an object with a 'kind'")
+        if set(chart) - CHART_FIELDS or not all(isinstance(v, str) and v for v in chart.values()):
+            raise TaskFormatError(f"{label}: ground_truth.chart takes non-empty strings for {sorted(CHART_FIELDS)}")
+        if not isinstance(expect, dict) or set(expect) - CHART_EXPECTATIONS or not all(_is_number(v) for v in expect.values()):
+            raise TaskFormatError(f"{label}: ground_truth.expect takes numbers for {sorted(CHART_EXPECTATIONS)}")
+        if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
+            raise TaskFormatError(f"{label}: ground_truth.values must be a list of strings")
+        return GroundTruth(
+            type=kind,
+            chart=dict(chart),
+            expect={k: float(v) for k, v in expect.items()},
+            values=list(values),
+            description=str(raw.get("description", "")),
+        )
     return GroundTruth(type=kind, description=str(raw.get("description", "")))

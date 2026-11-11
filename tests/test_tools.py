@@ -66,6 +66,14 @@ def test_python_analysis_blocks_builtin_access(sample_state: AnalysisState):
     assert not result.ok
 
 
+def test_python_analysis_allows_print_locals_and_re(sample_state: AnalysisState):
+    code = "import re\nprint('rows', len(df))\nresult = 'df' in locals() and bool(re.match(r'\\d+', '42'))"
+    result = PythonAnalysisTool().run(sample_state, code=code)
+    assert result.ok, result.error
+    assert result.data["value"] is True
+    assert result.data["stdout"] == f"rows {len(sample_state.dataframe)}"
+
+
 # ---- Statistical Analysis --------------------------------------------------
 
 

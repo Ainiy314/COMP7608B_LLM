@@ -188,7 +188,7 @@ def run_one(
         return record
 
     for attempt in state.answer_attempts:
-        score = score_answer(task.ground_truth, attempt.answer)
+        score = score_answer(task.ground_truth, attempt.answer, state.observations)
         record.attempts.append(
             {
                 "answer": attempt.answer,

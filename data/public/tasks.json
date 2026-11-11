@@ -4,7 +4,7 @@
     "source": "30 manually written tasks over four UCI datasets; all adapted data and task wording are attributed in metadata.",
     "license": "UCI lists each source dataset under CC BY 4.0; see data/public/README.md for citations and source archives.",
     "rule_incomplete": "U03, U10, U11, U13, U14, U16, U28 and U29 do not state their cleaning rules; metadata.readings lists each acceptable and unacceptable reading. Accepted readings need review by a group member.",
-    "manual_scoring": "U20-U27 are chart tasks and require human review of chart kind, variables, axes and support."
+    "chart_scoring": "U20-U27 are scored from the visualization calls: chart kind, columns, the plotted data (cleaning), and any asked-for conclusion."
   },
   "tasks": [
     {
@@ -749,8 +749,20 @@
       "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. The evaluation copy has an exact duplicate and one injected cnt outlier (99999). Remove exact duplicates and exclude cnt above 10000. Create a line chart of mean cnt by hr, with hr on x and mean cnt on y. Briefly describe the peak hour.",
       "dataset": "data/public/quality/bike_sharing_hour.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After removing the duplicate and cnt>10000, line chart with x=hr, y=mean(cnt), 24 hourly values; verify axes and that the description agrees with the plotted peak hour."
+        "type": "chart",
+        "description": "After removing the duplicate and cnt>10000, line chart with x=hr, y=mean(cnt), 24 hourly values; verify axes and that the description agrees with the plotted peak hour.",
+        "chart": {
+          "kind": "line",
+          "x": "hr",
+          "y": "cnt"
+        },
+        "expect": {
+          "n": 24,
+          "y_max": 461.452055
+        },
+        "values": [
+          "17"
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -769,7 +781,7 @@
           "injected_duplicates",
           "injected_outliers"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -781,8 +793,16 @@
       "question": "This table records hourly Capital Bikeshare rentals in 2011–2012; cnt is the total rentals in that hour, season is coded 1–4, and yr=0/1 denotes 2011/2012. Create a box plot of cnt grouped by season, with season on x and cnt on y.",
       "dataset": "data/public/bike_sharing_hour.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "Box plot with x=season, y=cnt, four season groups; verify labels and that the plotted distributions match the data."
+        "type": "chart",
+        "description": "Box plot with x=season, y=cnt, four season groups; verify labels and that the plotted distributions match the data.",
+        "chart": {
+          "kind": "box",
+          "x": "cnt",
+          "group_by": "season"
+        },
+        "expect": {
+          "n_groups": 4
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -798,7 +818,7 @@
         "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.",
         "license": "CC BY 4.0",
         "data_quality_conditions": [],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -810,8 +830,16 @@
       "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one exact duplicate, missing and nonnumeric alcohol values, and alcohol=100 as an injected outlier. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create a scatter plot with alcohol on x and quality on y.",
       "dataset": "data/public/quality/wine_quality.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After the stated cleaning, scatter plot with x=alcohol and y=quality, one point per retained sample; verify filters and axes."
+        "type": "chart",
+        "description": "After the stated cleaning, scatter plot with x=alcohol and y=quality, one point per retained sample; verify filters and axes.",
+        "chart": {
+          "kind": "scatter",
+          "x": "alcohol",
+          "y": "quality"
+        },
+        "expect": {
+          "n": 5317
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -832,7 +860,7 @@
           "injected_wrong_type",
           "injected_outliers"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -844,8 +872,16 @@
       "question": "This table combines Portuguese red and white Vinho Verde samples; wine_type identifies the original table, quality is the sensory score, and alcohol is percent by volume. The evaluation copy contains one exact duplicate and invalid alcohol values. Remove duplicates, coerce alcohol to numeric, and keep alcohol in [0,25]. Create side-by-side box plots of alcohol by wine_type, with wine_type on x and alcohol on y.",
       "dataset": "data/public/quality/wine_quality.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After the stated cleaning, two box plots for red and white wine; verify grouping and axis assignments."
+        "type": "chart",
+        "description": "After the stated cleaning, two box plots for red and white wine; verify grouping and axis assignments.",
+        "chart": {
+          "kind": "box",
+          "x": "alcohol",
+          "group_by": "wine_type"
+        },
+        "expect": {
+          "n_groups": 2
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -866,7 +902,7 @@
           "injected_wrong_type",
           "injected_outliers"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -878,8 +914,16 @@
       "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate, missing/invalid G3 values, and a nonnumeric studytime token. Remove duplicates, coerce numeric fields, keep G3 in [0,20] and studytime in [1,4]. Create box plots of G3 grouped by studytime, with studytime on x and G3 on y.",
       "dataset": "data/public/quality/student_performance_math.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After the stated cleaning, four studytime groups; verify x=studytime, y=G3, and the grade scale."
+        "type": "chart",
+        "description": "After the stated cleaning, four studytime groups; verify x=studytime, y=G3, and the grade scale.",
+        "chart": {
+          "kind": "box",
+          "x": "G3",
+          "group_by": "studytime"
+        },
+        "expect": {
+          "n_groups": 4
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -900,7 +944,7 @@
           "injected_invalid_values",
           "injected_wrong_type"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -912,8 +956,16 @@
       "question": "This table contains mathematics-course records from two Portuguese secondary schools; G1, G2 and G3 are period grades on a 0–20 scale, and studytime is coded 1–4. The evaluation copy has a duplicate and invalid/missing G3 values. Remove duplicates, coerce G3 to numeric, and keep only grades in [0,20]. Create a scatter plot of absences versus G3, with absences on x and G3 on y.",
       "dataset": "data/public/quality/student_performance_math.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After the stated cleaning, scatter plot with x=absences and y=G3; verify axes and one point per retained student."
+        "type": "chart",
+        "description": "After the stated cleaning, scatter plot with x=absences and y=G3; verify axes and one point per retained student.",
+        "chart": {
+          "kind": "scatter",
+          "x": "absences",
+          "y": "G3"
+        },
+        "expect": {
+          "n": 393
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -933,7 +985,7 @@
           "injected_missing_values",
           "injected_invalid_values"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
@@ -945,8 +997,15 @@
       "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. The evaluation copy contains one exact duplicate contact. Remove exact duplicates. Create a bar chart of subscription rate (percentage y=yes) by job, with job on x and rate on y.",
       "dataset": "data/public/quality/bank_marketing.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "After deduplication, one bar per job; rates are the within-job share of y=yes. Verify denominator and axes."
+        "type": "chart",
+        "description": "After deduplication, one bar per job; rates are the within-job share of y=yes. Verify denominator and axes.",
+        "chart": {
+          "kind": "bar",
+          "group_by": "job"
+        },
+        "expect": {
+          "n_groups": 12
+        }
       },
       "valid_tools": [
         "data_inspection",
@@ -964,7 +1023,7 @@
         "data_quality_conditions": [
           "injected_duplicates"
         ],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": true,
         "rule_type": "explicit"
@@ -973,11 +1032,19 @@
     {
       "task_id": "U27",
       "category": "visualization",
-      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. Create a histogram of client age using 10 equal-width bins and label the axes age and number of clients.",
+      "question": "Each row is a client record from a Portuguese bank's phone marketing campaign; y indicates whether the client subscribed to a term deposit. Create a histogram of client age. Which ten-year age band (for example 20-29 or 30-39) contains the most clients?",
       "dataset": "data/public/bank_marketing.csv",
       "ground_truth": {
-        "type": "manual",
-        "description": "Histogram of age with 10 equal-width bins; verify bin count and axis labels."
+        "type": "chart",
+        "description": "Histogram with x=age; the answer names the ten-year age band with the most clients.",
+        "chart": {
+          "kind": "histogram",
+          "x": "age"
+        },
+        "values": [
+          "30-39",
+          "30s"
+        ]
       },
       "valid_tools": [
         "data_inspection",
@@ -993,7 +1060,7 @@
         "citation": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306.",
         "license": "CC BY 4.0",
         "data_quality_conditions": [],
-        "expected_result_type": "manual",
+        "expected_result_type": "chart",
         "difficulty": "medium",
         "multi_step": false,
         "rule_type": "explicit"
