@@ -587,6 +587,11 @@ accepted this way.
   to check", so that ablation cell says little about answer checks.
 - **Charts are judged from their arguments and data, not from the image**; some chart tasks check only the
   number of groups, not each group's value.
+- **One chart task failed in all 18 runs (U20).** It asks for a line of *mean* rentals by hour. The
+  no-tool and fixed systems drew no chart; all 9 runs of the three dynamic systems drew a line over the raw
+  rows (17,378 after cleaning in 7 runs, 17,380 uncleaned in 2) instead of aggregating by hour first. The line-chart tool, unlike the bar chart, does not aggregate, so the task needs an
+  explicit aggregation step that no run took; this is partly a tool-design limitation. The other seven chart
+  tasks were solved in every B3 run.
 - **Scale.** 40 tasks, one model (`deepseek-chat`), one language, tables of at most ~45 k rows. Confidence
   intervals are wide for differences under about 10 pp, except for the checks/revision comparisons, whose
   paired intervals are narrow.
