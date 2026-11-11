@@ -5,6 +5,28 @@
 
 ---
 
+## 0. 组员从这里开始
+
+**现在的状态（2026-11-12）：** 代码已冻结（标签 `freeze-v2`），正式实验已经跑完（720 次运行），
+报告初稿 `REPORT_DRAFT.md` 除第 2 章外都有内容。剩下的工作是：**审阅和完善报告、写第 2 章、做幻灯片和演示、同步文档**。
+
+**按这个顺序读，每份只读标出的部分：**
+
+| 顺序 | 文件 | 读什么 | 用时 |
+|---|---|---|---|
+| 1 | `WEEK_PLAN.md`（本文） | 第 1–3 节（项目是什么、怎么衡量、做到什么算完），再看第 5 节里**自己那一份** | 10 分钟 |
+| 2 | `REPORT_DRAFT.md` | 全文通读一遍：这就是我们要交的报告 | 30 分钟 |
+| 3 | `results/formal-v2/results.md` | 全部实验数字；图在同一目录 | 10 分钟 |
+| 4 | 自己那一份列出的素材 | 只在写到对应章节时查 | 按需 |
+
+**不用读：** `HANDOFF_PROMPT.md`（给 Claude 的交接）、`linshi.txt`、`Check_challenges.txt`、`00-WORKDISTRIBUTION_DRAFT.md`（已被本文取代）。
+`project_requirement.markdown` 是课程要求，有疑问时以它为准；`proposal.markdown` 是我们交过的提案。
+
+**怎么拿到最新内容：** `git pull`（A 推送之后）。改报告直接改 `REPORT_DRAFT.md`，提交前先 `git pull`，避免冲突；
+各人只改自己负责的章节，改别人章节的意见写在群里。
+
+---
+
 ## 1. 这个项目是什么（一页回顾）
 
 **用户问题。** 分析师用自然语言问一张表格的问题（“去掉重复和异常值后，两组的平均值差多少，显著吗？”）。
@@ -97,37 +119,45 @@
 - [x] 结果图：`results/formal-v2/success.png`、`cost_vs_success.png`
 - [x] 报告第 7 章 Results、第 8 章 Case Studies（初稿已写进 `REPORT_DRAFT.md`）
 - [x] 9.1 回答研究问题（初稿已写进 `REPORT_DRAFT.md`）
-- [ ] 把结果数字发给 B、C，供他们核对自己章节里提到的数字
+- [x] 结果已放进仓库：`results/formal-v2/`
+- [x] 报告 9.2–9.5、第 10、11 章初稿，附录 A（生成）
+- [ ] 按 B 的复核清单改任务并离线重新评分；更新第 7、8 章的数字
+- [ ] 推送到远端，通知 B、C 开始
 
 **交付：** `outputs/eval/<正式实验>/summary.json`、结果表和图、报告 7、8、9.1。
 
-### B：任务、评测方法和基准章节（负责人：____）
+### B：基准、评测方法和相关工作（负责人：____）
 
-- [ ] 复核 8 道规则不完整的题的可接受答案（`EVALUATION_WEAKNESSES.md` 第 3 节 W3 的表）：判断“什么算合理的理解”是否站得住
-- [ ] 复核 9 道题的 SQL 标注（W13）；抽查 10 道题的 `valid_tools` 和 `required_capabilities`
-- [ ] 复核 8 道画图题的自动评分规则（`data/benchmark_tasks.json` 里 U20–U27 的 `chart`、`expect`、`values`）
-- [ ] 以上意见写成清单交给 A。**不要手改 JSON**，改动由 A 在 `scripts/build_benchmark_tasks.py` 里做。**11-13 正式实验开始前交**，之后的改动不进正式实验
-- [ ] 报告第 2 章 Related Work（proposal 里的 DSBench、TRAJECT-Bench、agent 评测综述等文献）
-- [ ] 报告第 5 章 Benchmark（数据来源和许可证、5 类各 8 题、注入的数据问题、规则写明和规则不完整的题、标准答案由代码算出并独立核对）
-- [ ] 报告第 6 章 Evaluation Method（6 个系统、评分规则、指标、按题 bootstrap、事先定好的比较；素材在 `EVALUATION_WEAKNESSES.md` 第 1、3、4、5 节）
-- [ ] 附录 A 任务列表（可以从 `data/benchmark_tasks.json` 用脚本生成）
-- [ ] 报告 9.4 Threats to Validity、9.5 与 proposal 的出入：A 已写初稿，B 审阅补充
+素材：`EVALUATION_WEAKNESSES.md`（第 1–6、8、9 节）、`proposal.markdown`（参考文献）、`data/benchmark_tasks.json`、`project_requirement.markdown`。
 
-**交付：** 复核清单（11-13 前）；报告第 2、5、6 章、9.4、9.5、附录 A。
+- [ ] **复核任务**（正式实验已经跑完，复核只影响评分，不用重跑；改动由 A 在生成脚本里做并离线重新评分，**不要手改 JSON**）：
+  - 8 道规则不完整的题的可接受答案（`EVALUATION_WEAKNESSES.md` 第 3 节 W3 的表），“什么算合理的理解”站不站得住
+  - 9 道题的 SQL 标注（W13）；抽查 10 道题的 `valid_tools` 和 `required_capabilities`
+  - 8 道画图题的评分规则（报告附录 A 里 U20–U27 的 Answer 列）
+  - 意见写成清单交给 A，**11-13 晚上前**
+- [ ] **写第 2 章 Related Work**（现在只有提纲）：proposal 引用的 DSBench、TRAJECT-Bench、agent 评测综述，再加 2–3 篇 agent 自我验证/自我修正的工作；补全参考文献
+- [ ] 审阅并完善第 5 章 Benchmark、第 6 章 Evaluation Method（A 已写初稿）
+- [ ] 审阅 9.4 Threats to Validity、9.5 与 proposal 的出入（A 已写初稿）
+- [x] 附录 A 任务列表：已由 `scripts/build_task_appendix.py` 生成，任务有改动时重新运行 `--write`
+- [ ] 全文核对：报告里提到的数字和 `results/formal-v2/results.md` 一致
+
+**交付：** 复核清单（11-13 晚）；第 2 章和参考文献；第 5、6 章、9.4、9.5 的修改稿。
 
 ### C：系统章节、文档、可运行性和展示（负责人：____）
 
-- [ ] 在另一台电脑上按 `README.md` 从头安装，跑通网页和一道题；把卡住的地方记下来交给 A，或直接改 README
-- [ ] 同步 4 份过时的文档：`ARCHITECTURE.md`、`INTRODUCTION.md`、`WROKFLOW_DESCRIPTION.md`、`VERIFICATION_REGISTRY.md`。以代码和 `EVALUATION_WEAKNESSES.md` 为准；主要过时的地方是评分方式、重复次数、置信区间、画图题评分、测试数量
-- [ ] 报告第 1 章 Introduction（动机、研究问题 RQ1–RQ4、贡献）
-- [ ] 报告第 3 章 System Design（总览、分析状态、动态选工具、5 个工具、网页），画系统架构图（素材：`ARCHITECTURE.md`、`WROKFLOW_DESCRIPTION.md`）
-- [ ] 报告第 4 章 Verification and Adaptive Revision（设计原则、步骤检查、答案检查、5 种结论、修订、查不出什么；素材：`RELIABILITY.md`、`VERIFICATION_REGISTRY.md`）
-- [ ] 报告 9.2、9.3、第 10、11 章：A 已写初稿，C 审阅补充
-- [ ] 幻灯片：问题、系统、检查机制、实验设置、结果（结果页等 A 的图）、局限
-- [ ] 演示：选 2–3 道题，网页现场跑一道；另备已保存的运行，网络出问题时回看
-- [ ] 最后合并全文、统一格式和引用；附录 B 写个人贡献
+素材：`ARCHITECTURE.md`、`RELIABILITY.md`、`VERIFICATION_REGISTRY.md`、`WROKFLOW_DESCRIPTION.md`、`README.md`。
 
-**交付：** 同步后的 4 份文档；报告第 1、3、4 章、9.2、9.3、10、11；幻灯片和演示；合并后的报告。
+- [ ] 在另一台电脑上按 `README.md` 从头安装，跑通网页和一道题；把卡住的地方改进 README
+- [ ] 截图：网页运行一道题的界面，放进第 3.5 节
+- [ ] 画系统架构图，替换第 3.1 节的文字图
+- [ ] 审阅并完善第 1 章 Introduction、第 3 章 System Design、第 4 章 Verification（A 已写初稿；第 4 章两张检查表要对照 `VERIFICATION_REGISTRY.md` 核实每一条的描述）
+- [ ] 审阅 9.2、9.3、第 10、11 章（A 已写初稿）
+- [ ] 同步 4 份过时的文档：`ARCHITECTURE.md`、`INTRODUCTION.md`、`WROKFLOW_DESCRIPTION.md`、`VERIFICATION_REGISTRY.md`。以代码、`EVALUATION_WEAKNESSES.md` 和报告为准；主要过时的是评分方式、重复次数、置信区间、画图题评分、沙箱规则、测试数量（现在后端 534 条）
+- [ ] 幻灯片：问题、系统、检查机制、实验设置、结果（用 `results/formal-v2/` 的两张图）、案例（报告第 8 章）、局限
+- [ ] 演示：选 2–3 道题，网页现场跑一道；另备已保存的运行，网络出问题时回看
+- [ ] 报告模板公布后：把 `REPORT_DRAFT.md` 转成模板格式（LaTeX），统一格式和引用；附录 B 写个人贡献
+
+**交付：** 截图和架构图；第 1、3、4 章和 9.2、9.3、10、11 的修改稿；同步后的 4 份文档；幻灯片和演示；排版后的报告。
 
 ## 6. 规则
 
