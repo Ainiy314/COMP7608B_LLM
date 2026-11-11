@@ -40,6 +40,6 @@
 1. 用户 push 后通知 B、C。报告模板和截止日期还没公布（TBA）。
 2. **B 的考题复核清单（约定 11-13 晚交）：** 只修真正的错误（标准答案算错、合理的理解漏列），改 `scripts/build_benchmark_tasks.py`，重新生成，用 `scripts/rescore_eval.py outputs/eval/formal-v2/all --out outputs/eval/formal-v2/rescored` 重评，再跑 `report_results.py`；报告第 7 章和 9.4 节写明改了什么，原数字保留。
 3. B 补全参考文献里标了 **[B: ...]** 的 3 条（TRAJECT-Bench、评测综述、llmbook），核实第 2 章的引用。
-4. C：网页截图（3.5 节）、架构图（3.1 节）、同步 4 份过时文档、模板公布后转 LaTeX。幻灯片大纲和演示脚本 A 已起草（`SLIDES_DRAFT.md`），C 做成幻灯片并彩排；回放用的 7 个运行在 `results/formal-v2/demo_runs/`（启动前设 `$env:RUNS_DIR = "resultsormal-v2\demo_runs"`）。
+4. C：网页截图（3.5 节）、架构图（3.1 节）、同步 4 份过时文档、模板公布后转 LaTeX。幻灯片大纲和演示脚本 A 已起草（`SLIDES_DRAFT.md`），C 做成幻灯片并彩排；回放用的 7 个运行在 `results/formal-v2/demo_runs/`（启动前设 `$env:RUNS_DIR = "results/formal-v2/demo_runs"`）。
 5. 用户可能要的帮助：把 `SLIDES_DRAFT.md` 按公布的时长调整；答辩问答（`SLIDES_DRAFT.md` 第 3 部分、`private/` 总结第 9 节）。
 6. 已知：U20 在全部 18 次运行里都错（动态系统都把折线画在原始行上，没先按小时求平均；折线图工具不做聚合），已写进报告 9.3 节。
