@@ -361,7 +361,7 @@ and tool steps are stored; `scripts/rescore_eval.py` re-scores answers from the 
 
 ---
 
-## 7. Results  **[A: first version, 2026-11-13; full tables in `results/formal-v4/results.md`]**
+## 7. Results  **[A: 2026-11-13; full tables in `results/formal-v4/results.md` (round 4) and `results/formal-v5/results.md` (round 5)]**
 
 All numbers: 40 tasks × 3 repeats per system; success averaged within a task, 95% bootstrap CI over tasks.
 Paired differences are treatment − baseline in percentage points (pp); `*` marks an interval excluding zero.
@@ -460,35 +460,7 @@ days (correct: 4.4·10⁻⁵ or 4.2·10⁻⁵; with 99999 kept, 0.73). Neither q
 **Case 1 — a self-correction (U28, B4, test run; 27.0 k tokens).**
 
 | Step | Who | What happened |
-|### 7.10 Round 5: the display defect fixed, and an instruction ablation
-
-Registered before the run (`docs/evaluation/ROUND5_PREREG.md`); results in `docs/evaluation/ROUND5_RESULTS.md`.
-
-**B4 with the defect fixed (40 tasks × 3).** 85.8% [75.0, 95.0]; **B3 → B4 round 5: +3.3 pp [+0.8, +6.7]**, the first
-interval on the verification side that excludes zero (+2.5 pp [0.0, +5.0] counting required capabilities). One
-answer changed from wrong to right after the review (U28), none from right to wrong; the agent chose to verify in
-22 runs; the review held 35. Misreadings of the hold caused by the display fell from 7 to 0 (one remaining run
-attributed the hold to an unsourced number on its own; the registered criterion of zero is therefore not strictly
-met). We do **not** attribute the gain to the review: of B4's four extra correct runs over B3, only the U28
-self-correction involves it; the other three were right at the first computation, and B4 round 4, identical
-except for the display fix, scored 81.7%. Run-to-run variation of the first computation is of the same size.
-
-**Removing the shared instruction (8 rule-incomplete tasks × 3).** "If a data-quality finding affects the result the
-task asks for, handle it the way the task specifies" was removed (and nothing put in its place) for B3 and B4 round 5.
-
-| | instruction kept | instruction removed |
 |---|---|---|
-| B3 success | 6/24 | 5/24 |
-| B4 success | 8/24 | 6/24 |
-| B4 wrong → right | 1 | 2 |
-| B4: right alternative computed but not used | 3 | 5 |
-
-By the registered rule (B4 ≥ 2 corrections, B3 not higher) this falls into "the mechanism works but the instruction
-suppresses it". The evidence is weak: both corrections are on one task (U28), success did not rise for either system,
-and the agent set aside a correct alternative more often, not less. Removing the instruction did not make the agent
-act on the evidence; the literal reading appears to be the model's own tendency, which the instruction only phrased.
-
----|---|---|
 | 1 | agent | Python: season means for 2011 → highest exceeds lowest by 55.06% (99999 kept) |
 | 2 | agent | submits 55.06% → **held** by the pre-answer review: `cnt` has an unexamined outlier |
 | 3 | system | sensitivity replay of step 1 without the outlier: one row removed, result changes; "the largest removed value is 102 × the largest kept value" |
@@ -525,6 +497,34 @@ alternative result in front of it; its flag ("data issues not examined") is the 
 with the evidence. Without verification (case 4) the decision to keep the value is made early and never
 revisited. With verification the alternative is computed and shown (cases 1–3); the agent acted on it once,
 misread it twice because of the display defect, and set it aside, citing the task's wording, in the rest.
+
+### 7.10 Round 5: the display defect fixed, and an instruction ablation
+
+Registered before the run (`docs/evaluation/ROUND5_PREREG.md`); results in `docs/evaluation/ROUND5_RESULTS.md`.
+
+**B4 with the defect fixed (40 tasks × 3).** 85.8% [75.0, 95.0]; **B3 → B4 round 5: +3.3 pp [+0.8, +6.7]**, the first
+interval on the verification side that excludes zero (+2.5 pp [0.0, +5.0] counting required capabilities). One
+answer changed from wrong to right after the review (U28), none from right to wrong; the agent chose to verify in
+22 runs; the review held 35. Misreadings of the hold caused by the display fell from 7 to 0 (one remaining run
+attributed the hold to an unsourced number on its own; the registered criterion of zero is therefore not strictly
+met). We do **not** attribute the gain to the review: of B4's four extra correct runs over B3, only the U28
+self-correction involves it; the other three were right at the first computation, and B4 round 4, identical
+except for the display fix, scored 81.7%. Run-to-run variation of the first computation is of the same size.
+
+**Removing the shared instruction (8 rule-incomplete tasks × 3).** "If a data-quality finding affects the result the
+task asks for, handle it the way the task specifies" was removed (and nothing put in its place) for B3 and B4 round 5.
+
+| | instruction kept | instruction removed |
+|---|---|---|
+| B3 success | 6/24 | 5/24 |
+| B4 success | 8/24 | 6/24 |
+| B4 wrong → right | 1 | 2 |
+| B4: right alternative computed but not used | 3 | 5 |
+
+By the registered rule (B4 ≥ 2 corrections, B3 not higher) this falls into "the mechanism works but the instruction
+suppresses it". The evidence is weak: both corrections are on one task (U28), success did not rise for either system,
+and the agent set aside a correct alternative more often, not less. Removing the instruction did not make the agent
+act on the evidence; the literal reading appears to be the model's own tendency, which the instruction only phrased.
 
 ---
 
