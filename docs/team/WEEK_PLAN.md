@@ -10,7 +10,8 @@
 
 - 第一到三轮的系统做过正式实验 formal-v2（720 次运行，代码标签 `freeze-v2`）。结论：用工具 +40pp，动态选工具 +24pp；检查和修订没有提高正确率，所有系统都是第一次的答案就是最终答案。
 - 复核（`docs/evaluation/REQUIREMENT_AUDIT.md`）发现：验证由代码在固定时机自动运行，不是 agent 选的，违背 proposal；而且 B3 的提示词也要求模型交叉检查，B3 并不是“不验证”的基线。
-- **第四轮（当前代码）** 把验证改成 agent 选择的工具，加了发布前自查；网页已适配。小规模试跑里第一次出现“第一次答错 → 自己核实 → 改对”（`docs/evaluation/ROUND4_TRIALS.md`）。**第四轮的正式实验待跑**，跑完后报告第 7–9 章换成新结果。
+- **第四轮（当前代码，`freeze-v4`）** 把验证改成 agent 选择的工具，加了发布前自查；网页已适配。试跑里出现过“第一次答错 → 自己核实 → 改对”（`docs/evaluation/ROUND4_TRIALS.md`）。
+- 第四轮正式实验已完成（11-13，480 次新运行，713 万 token）：B4 81.7%、B3 82.5%（−0.8pp [−5.0, +3.3]）；自查停下 37 次、**没有一次改变答案对错**；agent 主动验证 15/120 次；可靠性标记误报从 48% 降到 22%，检出 64%。原因和下一步见 `docs/evaluation/ROUND4_RESULTS.md`。报告第 7 章、9.1、11 已写入结果。
 
 **按这个顺序读：**
 
@@ -19,10 +20,10 @@
 | 1 | 本文 | 第 1–3 节，再看第 5 节里自己那一份 | 10 分钟 |
 | 2 | `docs/team/INTRODUCTION.md` | 全文 | 5 分钟 |
 | 3 | `docs/report/REPORT_DRAFT.md` | 全文：这就是要交的报告 | 30 分钟 |
-| 4 | `docs/evaluation/REQUIREMENT_AUDIT.md` | 第 2、3、8、9 节：为什么有第四轮、每种能力对应哪里 | 15 分钟 |
+| 4 | `docs/evaluation/REQUIREMENT_AUDIT.md`、`docs/evaluation/ROUND4_RESULTS.md` | 前者第 2、3、8、9 节：为什么有第四轮、每种能力对应哪里；后者全文：第四轮结果和下一步 | 25 分钟 |
 | 5 | 自己那一份列出的素材 | 写到对应章节时查 | 按需 |
 
-B（Jinyan）另有交接说明 `docs/team/HANDOFF_B.md`。`HANDOFF_PROMPT.md` 是给 Claude 的，不用读；`docs/archive/` 是旧文档，一般不用看。
+B（Jinyan）、C 各有交接说明：`docs/team/HANDOFF_B.md`、`docs/team/HANDOFF_C.md`。`HANDOFF_PROMPT.md` 是给 Claude 的，不用读；`docs/archive/` 是旧文档，一般不用看。
 
 **怎么拿到最新内容：** `git pull`。改报告前后都 `git pull`；各人只改自己负责的章节，对别人章节的意见写在群里。
 
@@ -68,8 +69,8 @@ B（Jinyan）另有交接说明 `docs/team/HANDOFF_B.md`。`HANDOFF_PROMPT.md` �
 
 - [x] 第四轮代码完成，后端 577 条、前端 92 条测试通过，网页已适配
 - [x] 第四轮代码提交并打标签 `freeze-v4`（B4 = A + C）
-- [ ] 第四轮正式实验跑完（规模待定，见第 4 节），记录已备份
-- [ ] 结果表：每个系统的指标带 95% 区间；迭代指标；B3 对 B4 的成对比较
+- [x] 第四轮正式实验跑完（480 次），记录已备份（`D:/COMP7608B_LLM/backup/eval/formal-v4`）
+- [x] 结果表：每个系统的指标带 95% 区间；迭代指标；B3 对 B4 的成对比较（`results/formal-v4/`）
 - [ ] 报告：按 `docs/report/REPORT_DRAFT.md` 写完；每个 RQ 有数字和至少一个具体案例；局限、迭代历史（formal-v2 → 第四轮）单独成节
 - [ ] 展示：幻灯片、现场演示一道题，备好保存的运行
 - [ ] 别人照 `README.md` 能装好并跑通一道题
@@ -81,7 +82,8 @@ B（Jinyan）另有交接说明 `docs/team/HANDOFF_B.md`。`HANDOFF_PROMPT.md` �
 | 第四轮代码和试跑 | 验证工具、自查、A/B/C、网页适配；4 次小规模试跑 | 已完成（11-13） |
 | 文档统一 | 所有文档改成第四轮口径 | 已完成（11-13） |
 | 提交、打标签 | `freeze-v4` | 待用户确认 |
-| 第四轮正式实验 | B3、B4（A + C，已定）、B4 去掉自查（只差自查，修订保留）、固定 + 验证，4 × 40 × 3 = 480 次，约 690 万 token；B1、B2 沿用 formal-v2；多 agent 不进正式实验 | 待用户确认开跑 |
+| 第四轮正式实验 | B3、B4（A + C）、B4 去掉自查、固定 + 验证，480 次，713 万 token；B1、B2 沿用 formal-v2 | 已完成（11-13） |
+| 是否追加实验 | 修复“被停下的答案显示为 rejected”的缺陷并重跑 B4；对“按题目要求处理数据问题”这句共用指令做事先定好的消融（`ROUND4_RESULTS.md` 第 7 节） | 待全组决定 |
 | 结果和报告 | 结果表、迭代指标、案例；报告第 7–9 章 | |
 | 定稿、幻灯片、彩排 | | |
 
@@ -96,8 +98,9 @@ B（Jinyan）另有交接说明 `docs/team/HANDOFF_B.md`。`HANDOFF_PROMPT.md` �
 - [x] formal-v2：720 次运行、结果表和图、报告第 7、8 章和 9.1 初稿（第二轮结果）
 - [x] 复核课程要求和 proposal，诊断检查为什么没用（`REQUIREMENT_AUDIT.md`、`CHECKS_DIAGNOSIS.md`）
 - [x] 第四轮代码、试跑、网页适配、文档统一
-- [ ] 提交 `freeze-v4`；第四轮正式实验
-- [ ] 用 `scripts/report_results.py`、`scripts/iteration_metrics.py` 出结果；报告第 7–9 章换成第四轮结果，formal-v2 保留为迭代历史
+- [x] 提交 `freeze-v4`；第四轮正式实验
+- [x] 出结果；报告第 7 章、9.1、11 写入第四轮结果，formal-v2 保留为第 8 章迭代历史
+- [ ] 报告 7.9 案例分析正文；决定是否追加实验（`ROUND4_RESULTS.md` 第 7 节）
 - [ ] 按 B 的复核清单改任务（只修真正的错误），离线重评
 
 ### B：基准、评测方法和相关工作（负责人：Jinyan）
@@ -111,6 +114,8 @@ B（Jinyan）另有交接说明 `docs/team/HANDOFF_B.md`。`HANDOFF_PROMPT.md` �
 - [ ] 可选：换一个不同的模型当独立审查者，看多 agent 协作能不能提升（`HANDOFF_B.md` 第 7 节）
 
 ### C：系统章节、可运行性和展示（负责人：____）
+
+**交接说明：`docs/team/HANDOFF_C.md`（先读）。**
 
 - [ ] 在另一台电脑上按 `README.md` 从头安装，跑通网页和一道题
 - [ ] 截图：网页运行一道题（选第四轮 B4，能看到“Run by the system”和可靠性标记的那种）

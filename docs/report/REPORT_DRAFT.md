@@ -1,7 +1,8 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
-COMP7608B Final Report — **DRAFT v2, 2026-11-13 (round 4).** Chapters 1, 3, 4 and 6 describe the current
-system (round 4, `configs/experiment_v4.json`). Chapter 7 waits for the round-4 formal experiment. Chapter 8
+COMP7608B Final Report — **DRAFT v3, 2026-11-13 (round 4, with formal results).** Chapters 1, 3, 4 and 6 describe
+the current system (round 4, `configs/experiment_v4.json`). Chapter 7 has the round-4 formal results
+(`results/formal-v4/`). Chapter 8
 keeps the round-2 formal experiment (formal-v2) and explains why verification was redesigned. Sections marked
 **[TODO]** wait for results or for the course template. Chapter owners follow `docs/team/WEEK_PLAN.md` §5
 (A: 7, 8, 9.1; B: 2, 5, 6, 9.4, 9.5, App. A; C: 1, 3, 4, 9.2, 9.3, 10, 11, App. B).
@@ -112,7 +113,8 @@ Our results add evidence from the data-analysis setting. In our first design, ex
 whether computations agree did not change answer correctness (§8.1.3): the dominant error was a *consistent*
 computation under a wrong reading of the data, where two independent tools agree and no external signal
 exists. The current design therefore supplies feedback on the data-handling choices themselves (§4.2, §4.4).
-**[TODO: A — one sentence on what round 4 showed.]**
+With that feedback the agent still rarely revised its answer (§7.3, §7.8): external evidence was necessary but
+not sufficient.
 
 ---
 
@@ -347,26 +349,109 @@ verification and review (B3→B4), the review alone (B4 without review→B4).
 
 ### 6.5 Experimental setup
 
-Round 4: code at tag `freeze-v4` **[TODO]**, configuration `configs/experiment_v4.json`, DeepSeek
-`deepseek-chat`, 40 tasks × 3 repeats per system **[TODO: runs, tokens, date]**. Round 2 (chapter 8): tag
+Round 4: code at tag `freeze-v4`, configuration `configs/experiment_v4.json`, DeepSeek `deepseek-chat`,
+40 tasks × 3 repeats for B3, B4, B4 without review and fixed + verification: 480 new runs on 2026-11-12/13,
+7.13 M tokens, no crash; B1 and B2 reuse their 240 round-2 runs. Round 2 (chapter 8): tag
 `freeze-v2`, configuration `configs/experiment.json`, 720 runs, 8.49 M tokens, 2026-11-12. Every run's answers
 and tool steps are stored; `scripts/rescore_eval.py` re-scores answers from the records.
 
 ---
 
-## 7. Results  **[TODO: A — round-4 formal experiment]**
+## 7. Results  **[A: first version, 2026-11-13; full tables in `results/formal-v4/results.md`]**
 
-To be filled from `scripts/report_results.py` and `scripts/iteration_metrics.py` on the round-4 records:
+All numbers: 40 tasks × 3 repeats per system; success averaged within a task, 95% bootstrap CI over tasks.
+Paired differences are treatment − baseline in percentage points (pp); `*` marks an interval excluding zero.
+B1 and B2 are the round-2 runs (unchanged systems). Iteration metrics come from `scripts/iteration_metrics.py`.
 
-- 7.1 Task quality per system (success, accuracy, capability-aware success; 95% CI).
-- 7.2 Dynamic selection (B2→B3; with and without chart tasks).
-- 7.3 Verification and review (B3→B4, B4 without review→B4): success, and first vs. final answer.
-- 7.4 How the agent verified: calls by initiator and mode; dependences found; candidate choice.
-- 7.5 The reliability flag: detection and false-alarm rates; accuracy with and without a flag.
-- 7.6 Robustness; 7.7 cost and latency.
-- Case studies from round-4 runs (one self-correction, one defended wrong choice, one false alarm).
+### 7.1 Overall task quality
 
-Round-2 numbers are in chapter 8 and must not be mixed with round-4 numbers.
+| System | Success | Rule-explicit (32 tasks) | Rule-incomplete (8 tasks) |
+|---|---|---|---|
+| B1 no tools | 18.3% [8.3, 30.0] | 19.8% | 12.5% |
+| B2 fixed | 58.3% [43.3, 72.5] | 64.6% | 33.3% |
+| Fixed + verification | 54.2% [39.2, 69.2] | 60.4% | 29.2% |
+| B3 dynamic | 82.5% [71.7, 92.5] | 96.9% | 25.0% |
+| B4 without review | 84.2% [72.5, 94.2] | 99.0% | 25.0% |
+| **B4** | **81.7% [70.0, 92.5]** | 96.9% | 20.8% |
+
+![success](../../results/formal-v4/success.png)
+
+### 7.2 Dynamic selection (RQ1)
+
+B2 → B3: **+24.2 pp [+10.8, +38.3]** *, at +12.4 k tokens per run — the round-2 result replicated with the
+new B3, whose prompt no longer asks for cross-checks. B3's success (82.5%) is the same as in round 2, so the
+cross-checks round-2 B3 made had no measurable effect on correctness either.
+
+### 7.3 Verification and the pre-answer review (RQ2)
+
+| Comparison | Δ success | Δ tokens / run |
+|---|---|---|
+| verification as a whole: B3 → B4 | −0.8 pp [−5.0, +3.3] | +4,157 * |
+| review alone: B4 without review → B4 | −2.5 pp [−5.8, +0.0] | +1,791 (n.s.) |
+| verification in a fixed order: B2 → fixed + verification | −4.2 pp [−10.0, +0.0] | +2,051 * |
+
+Neither verification nor the review changed correctness measurably. **No answer changed from wrong to right,
+and none from right to wrong, in any system**: the first answer the agent submitted was always as correct as
+its final answer. The review held 37 of B4's 120 runs (22 first answers right, 15 wrong); none changed after
+being held. B4's three fewer correct runs than B4 without review therefore come from differences in the first
+computation, not from the review. In the fixed order, verification is a third step whose arguments the model
+must fill without choosing it; it raised 20 tool errors and did not help.
+
+### 7.4 How the agent verified
+
+The agent chose the verification tool in 15 of B4's 120 runs (11 recomputations with another tool, 5
+sensitivity replays) and in 12 runs of B4 without review. At the review, the system ran 89 sensitivity
+replays, 49 of which showed that the answer depends on the data treatment. In the 5 cases where only the
+alternative result was correct, the final answer used it once and kept the original four times.
+
+### 7.5 The reliability flag (RQ3)
+
+| System | Wrong answers flagged (detection) | Right answers flagged (false alarm) | Accuracy flagged / unflagged |
+|---|---|---|---|
+| B3 | 20/21 | 48/99 (48%) | 71% / 98% |
+| B4 without review | 19/19 | 50/101 (50%) | 72% / 100% |
+| B4 | 14/22 (64%) | 22/98 (22%) | 61% / 90% |
+
+Without verification, the flag can only say that a used column has an unexamined problem, so it marks half
+of the right answers. B4's review examines those columns: when the alternative treatment does not change the
+result the answer is marked examined, which halves the false alarms; the price is that some wrong answers are
+then examined-and-unchanged and no longer flagged.
+
+### 7.6 Robustness, cost and latency
+
+| System | Success gap (with vs. without data issues) | Repeat agreement | Tokens / run | Latency (s) | Tokens per correct answer |
+|---|---|---|---|---|---|
+| B3 | 25.0 pp | 85.0% | 15,804 | 13.6 | 19,157 |
+| B4 without review | 22.6 pp | 92.5% | 18,171 | 14.0 | 21,589 |
+| B4 | 22.2 pp | 92.5% | 19,962 | 14.8 | 24,443 |
+
+![cost](../../results/formal-v4/cost_vs_success.png)
+
+### 7.7 Pre-registered success criteria
+
+| Criterion (fixed before the run) | Result | Met |
+|---|---|---|
+| B4 above B3 on rule-incomplete tasks, not below on rule-explicit tasks | 20.8% vs. 25.0%; 96.9% vs. 96.9% | no |
+| flag detection ≥ 70% and false alarms ≤ 25% | 64% and 22% | partly |
+| more wrong→right than right→wrong changes | 0 vs. 0 | no |
+
+### 7.8 Why the agent did not change its answers
+
+In 29 of the 37 held runs the agent read the review correctly — the result changes when the flagged values
+are excluded — and kept its answer; all three U13 runs, for example, stated that "the task explicitly asks for
+the p-value on raw cnt as recorded — no cleaning is specified". The wording echoes an instruction every
+dynamic system shares: *"If a data-quality finding affects the result the task asks for, handle it the way the
+task specifies."* In 7 held runs the agent misread the hold as a rejection by an answer check, because the
+state showed the held answer as "rejected (failed verification)" although round-4 answer checks only record
+(a defect found after the run). Case studies: §7.9.
+
+### 7.9 Case studies  **[TODO: A — write up from `results/formal-v4/demo_runs/`]**
+
+- U28, B4 (web run during testing): review → system sensitivity replay → the agent calls 99999 "a sentinel"
+  → inspects → recomputes → 55.1% → 158.3% (correct). The only self-correction we observed outside the pilots.
+- U13, B4 (formal run): review → p changes from 0.73 to 4.2·10⁻⁵ without 99999 → agent keeps 0.73, "as the
+  task specifies"; flagged as depending on a data-handling choice.
+- U13, B3 (formal run): the same task without verification; 0.73, no evidence shown.
 
 ---
 
@@ -600,10 +685,32 @@ within noise.
 
 ## 9. Discussion
 
-### 9.1 Answering the research questions  **[TODO: A — after the round-4 experiment]**
+### 9.1 Answering the research questions  **[A: first version, 2026-11-13]**
 
-Round-2 answers, for reference: tools +40 pp and dynamic selection +24 pp (RQ1, §8.1.2); code checks and
-revision did not change correctness (§8.1.3–8.1.4), for reasons given in §8.3.
+**RQ1 — Does dynamic tool selection beat a fixed sequence?** Yes: +24.2 pp [+10.8, +38.3], replicated in two
+rounds, at about 4.6× the tokens. As in round 2, much of the gain comes from capabilities the fixed sequence
+lacks (charts).
+
+**RQ2 — Does agent-chosen verification with a pre-answer review let the agent correct its own errors?** Not in
+the formal run. The agent verified on its own in 15 of 120 runs, and the review put evidence that the answer
+depended on a data choice in front of it in 37 runs; no answer changed from wrong to right (or from right to
+wrong). Self-correction did occur in pilots and in a test run (U28, §7.9), so the mechanism can work, but with
+this model and this instruction set the agent almost always keeps its first answer. Correctness did not change
+(B3 → B4 −0.8 pp [−5.0, +3.3]).
+
+**RQ3 — What does verification catch and miss; can answers needing a human be flagged?** The review found a
+data dependence in 49 replays; what it misses is the agent's decision to keep a value it calls impossible
+(§7.8). The reliability flag of B4 marks 64% of wrong answers with 22% false alarms; unflagged answers are 90%
+correct, flagged ones 61%. Without verification the flag catches almost every wrong answer but also half of
+the right ones.
+
+**RQ4 — What do these capabilities cost?** Dynamic selection: +12.4 k tokens and +8.6 s per run over the fixed
+sequence. Verification and review: +4.2 k tokens (+26%) and +1.2 s over B3.
+
+**Overall.** The agentic capabilities that change outcomes are tool use and dynamic selection. Verification,
+once it is the agent's own decision, makes the agent's data choices visible and its risky answers
+identifiable, but the agent rarely acts on the evidence. The evidence points to the decision policy — here
+reinforced by a shared instruction to follow the task's wording — rather than to missing checks.
 
 ### 9.2 Design trade-offs  **[drafted by A; C to review — round-2 points kept where they still apply]**
 
@@ -658,6 +765,9 @@ accepted this way.
   data-quality finding "the way the task specifies"; when the task specifies nothing, this may support the
   model's choice to leave the data unchanged. It is identical for every system and was kept unchanged so that
   rounds stay comparable and no wording is tuned after seeing results.
+- **The held answer was shown as rejected by a check.** Round-4 answer checks only record, but a held answer
+  carried their result and the state labelled it "rejected (failed verification)"; in 7 of 37 held runs the
+  agent reacted to that label instead of to the data problem (§7.8). Found after the formal run.
 - **The review text is read by the model.** It states facts only, but it is still text that may prompt
   reconsideration; its effect is isolated by the review ablation.
 - **The number-grounding rule rejects derived numbers** (round 2, §8.2.3); in round 4 it only records.
@@ -733,7 +843,9 @@ accepted this way.
 
 ## 10. Future Work  **[C]**
 
-Reading a data dictionary (each column's type and valid range, e.g. grades 0–20) so that range checks run
+Fixing the held-answer label (§9.3) and re-running B4; a pre-registered ablation of the shared instruction to
+handle data problems "the way the task specifies", replaced identically in B3 and B4, to test whether it
+suppresses self-correction (`docs/evaluation/ROUND4_RESULTS.md` §7.2). Reading a data dictionary (each column's type and valid range, e.g. grades 0–20) so that range checks run
 without the agent having to think of them — in our benchmark the descriptions state ranges only for some
 columns, so this would reach two of the eight rule-incomplete tasks; a reviewer that is a different model
 from the analyst; retrieval of dataset documentation to inform range checks; tasks designed so that first answers
@@ -741,13 +853,17 @@ are wrong for diverse reasons (more opportunities for self-correction); a hybrid
 dynamic selection on error or missing capability); paired clean/injected versions of each task for a causal
 robustness measure; more models.
 
-## 11. Conclusion  **[TODO: A/C — after the round-4 experiment]**
+## 11. Conclusion  **[drafted by A; C to review]**
 
-Round 2 established that tools matter most (+40 pp) and that dynamic selection adds capability a fixed
-workflow lacks (+24 pp), and showed that verification run by code at fixed points, checking only that
-computations agree, neither corrected nor harmed answers. Round 4 makes verification a decision of the
-agent and computes the consequence of data-handling choices before an answer is released.
-**[TODO: what round 4 achieved, in numbers.]**
+We built an end-to-end data-analysis agent that chooses its tools step by step, may choose to verify its own
+results, and has the consequence of its data-handling choices computed before an answer is released. Tools
+matter most (+40 pp over a model reading a 20-row preview) and dynamic selection adds capability a fixed
+workflow lacks (+24 pp, replicated in two rounds). Verification run by code at fixed points (round 2) neither
+corrected nor harmed answers. Made the agent's own decision (round 4), verification was used by the agent,
+put the right alternative in front of it, and flagged risky answers with half the false alarms — but the agent
+almost never changed its answer: no wrong answer was corrected in the formal run, and correctness did not
+change (−0.8 pp [−5.0, +3.3]). The agent's stated reason — compute "as the task specifies" — points to its
+decision policy, reinforced by a shared instruction, as the next thing to study rather than further checks.
 
 ---
 

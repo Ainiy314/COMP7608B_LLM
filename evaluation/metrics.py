@@ -486,6 +486,10 @@ PLANNED_COMPARISONS = [
     ("checks", "dynamic_no_verification", "dynamic_verification_no_revision"),
     ("revision", "dynamic_verification_no_revision", "full_system"),
     ("whole_system", "dynamic_no_verification", "full_system"),
+    # Round 4 (report section 6.4, fixed before the round-4 formal run). Computed only when both systems ran.
+    ("verification_v4", "dynamic_no_verification", "full_system_v4_auto"),
+    ("review_v4", "full_system_v4_no_review", "full_system_v4_auto"),
+    ("fixed_verification_v4", "fixed_no_verification", "fixed_verification_v4"),
 ]
 """The comparisons fixed before any result is seen. Each changes one thing,
 except ``whole_system``, which asks whether checks and revision together help."""

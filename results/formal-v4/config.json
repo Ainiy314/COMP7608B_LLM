@@ -1,0 +1,153 @@
+{
+  "_note": "Round 4 (docs/evaluation/REQUIREMENT_AUDIT.md section 3). Verification is a tool the agent chooses; code checks are guardrails only (answer checks are recorded, not blocking; the per-step duplicate check is replaced by the tool's sensitivity mode). Systems differ only by switches, never by prompt text: B3 has no verification tool and no verification instruction. B1 and B2 are unchanged from formal-v2 and may be reused from it.",
+  "seed": 0,
+  "repeats": 3,
+  "tasks_path": "data/benchmark_tasks.json",
+  "max_steps": 8,
+  "max_revisions": 2,
+  "fixed_tool_sequence": [
+    "data_inspection",
+    "python_analysis"
+  ],
+  "fixed_fill_arguments_with_llm": true,
+  "no_tools_max_rows": 20,
+  "ui_systems": [
+    "no_tools",
+    "fixed_no_verification",
+    "dynamic_no_verification",
+    "full_system_v4_auto"
+  ],
+  "systems": [
+    {
+      "name": "no_tools",
+      "kind": "no_tools",
+      "label": "B1 · LLM without tools",
+      "description": "Baseline 1. The model answers from a preview of the table (first 20 rows) with no code and no tools."
+    },
+    {
+      "name": "fixed_no_verification",
+      "label": "B2 · Fixed tool-use agent",
+      "description": "Baseline 2. Tools run in a fixed order (data_inspection, then python_analysis); the LLM fills the arguments and writes the answer. No adaptation, no verification.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "dynamic_no_verification",
+      "label": "B3 · Dynamic tool use, no verification",
+      "description": "Baseline 3. The agent chooses each tool from the current state. It has no verification tool, no verification instruction and no checks.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "fixed_verification_v4",
+      "label": "Ablation · fixed + verification tool",
+      "description": "2x2 cell: fixed order data_inspection, python_analysis, verification (the LLM fills the verification arguments); guardrails on; no revision.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": true,
+      "revision_enabled": false,
+      "fixed_tool_sequence": [
+        "data_inspection",
+        "python_analysis",
+        "verification"
+      ],
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ]
+    },
+    {
+      "name": "full_system_v4_no_revision",
+      "label": "Ablation · B4 without adaptive revision",
+      "description": "Dynamic selection with the verification tool; no pre-answer review and no revision after a failed guardrail.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": false,
+      "answer_review_enabled": false,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ]
+    },
+    {
+      "name": "full_system_v4",
+      "label": "B4 · Proposed adaptive agent (round 4)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ]
+    },
+    {
+      "name": "full_system_v4_reviewer",
+      "label": "B4 + independent reviewer (multi-agent)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. When a sensitivity run shows the answer depends on a data-handling choice, an independent reviewer (separate LLM call, restricted context) chooses between the two results; not binding.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "candidate_review_enabled": true
+    },
+    {
+      "name": "full_system_v4_no_review",
+      "label": "Ablation · B4 without the pre-answer review",
+      "description": "B4 with one difference: no pre-answer review (and so no system-run sensitivity at review). The verification tool, guardrails and revision are as in B4.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": false,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": false
+    },
+    {
+      "name": "full_system_v4_auto",
+      "label": "B4 · Proposed adaptive agent (round 4)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review).",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true
+    },
+    {
+      "name": "full_system_v4_auto_reviewer",
+      "label": "B4 + review-time sensitivity + independent reviewer (A+B+C)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review). An independent reviewer judges the two candidates; not binding.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true,
+      "candidate_review_enabled": true
+    }
+  ],
+  "_ui_systems": "ui_systems lists what the web UI offers; the last one is the default (the proposed system).",
+  "_formal_systems": "Round-4 formal experiment (decided 2026-11-13): dynamic_no_verification (B3), full_system_v4_auto (B4 = verification tool + guardrails with revision + pre-answer review with system sensitivity replays), full_system_v4_no_review (B4 without the pre-answer review; the only difference from B4), fixed_verification_v4 (2x2 cell). B1 and B2 reuse formal-v2. full_system_v4_no_revision (no review and no revision) is superseded by full_system_v4_no_review; full_system_v4, full_system_v4_reviewer and full_system_v4_auto_reviewer were pilot variants; the reviewer (multi-agent) and range extraction from data dictionaries are left to B / future work."
+}

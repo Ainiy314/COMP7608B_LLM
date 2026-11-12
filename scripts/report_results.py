@@ -26,6 +26,10 @@ ORDER = [
     ("dynamic_no_verification", "B3 dynamic"),
     ("dynamic_verification_no_revision", "Dynamic + checks, no revision"),
     ("full_system", "B4 full system"),
+    # round 4
+    ("fixed_verification_v4", "Fixed + verification tool"),
+    ("full_system_v4_no_review", "B4 without review"),
+    ("full_system_v4_auto", "B4 (round 4)"),
 ]
 CATEGORIES = ["data_exploration", "aggregation", "statistical_analysis", "visualization", "multi_step"]
 

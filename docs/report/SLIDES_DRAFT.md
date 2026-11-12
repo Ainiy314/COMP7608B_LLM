@@ -2,7 +2,7 @@
 
 **Draft by A, updated 2026-11-13 for round 4, for C.** The format and length are not announced yet (TBA);
 this draft assumes **about 10 minutes + Q&A** and 13 slides. Round-2 numbers come from
-`results/formal-v2/results.md` and report chapter 8; round-4 numbers **[TODO]** come from the round-4 formal
+`results/formal-v2/results.md` and report chapter 8; round-4 numbers come from `results/formal-v4/results.md` and the round-4 formal
 experiment (report chapter 7). Never mix the two. Slides in English; notes are short so that any of us can present.
 
 Who presents what (suggestion): A — results and iteration story (8–11); B — benchmark and evaluation (6–7);
@@ -62,12 +62,20 @@ Diagram (C's architecture figure, report §3.1):
 | B3 | dynamic | – | – |
 | B4 (ours) | dynamic | agent-chosen tool + guardrails | ✓ |
 + ablations: fixed + verification; B4 without review.
-- 40 tasks × 3 repeats per system **[TODO: runs, tokens]**; only the `FINAL_ANSWER:` line is scored; 95% CIs by resampling tasks.
+- 40 tasks × 3 repeats per system (480 new runs, 7.1 M tokens; B1, B2 reused); only the `FINAL_ANSWER:` line is scored; 95% CIs by resampling tasks.
 - New metric: **first answer vs. final answer** — did the agent correct itself?
 
-### Slide 8 — Main result (1:00)  **[TODO: round-4 numbers]**
-Figure: round-4 success chart. Table: B1, B2, B3, B4 success with CIs.
-*Notes:* tools (+40 pp in round 2) and dynamic selection (+24 pp) are the big steps; say what verification added.
+### Slide 8 — Main result (1:00)
+Figure: `results/formal-v4/success.png`.
+| System | Success |
+|---|---|
+| B1 no tools | 18% |
+| B2 fixed | 58% |
+| B3 dynamic | 83% |
+| B4 (verification + review) | 82% |
+
+*Notes:* tools +40 pp; dynamic selection +24 pp (replicated); verification and review ≈ 0 on correctness
+(−0.8 pp [−5.0, +3.3]). Say it plainly, then show slides 10–11 for why.
 
 ### Slide 9 — RQ1: dynamic selection (0:45)  (round-2 numbers, unchanged design)
 - B2 → B3: **+24 pp** [+10, +38]; without the 8 chart tasks **+8 pp** [−3, +21], not significant.
@@ -80,12 +88,16 @@ Figure: round-4 success chart. Table: B1, B2, B3, B4 success with CIs.
   choices. And B3's prompt also asked for cross-checks, so B3 was not a no-verification baseline.
 - Fix (round 4): verification as a tool the agent chooses; evidence about data choices; review before release.
 
-### Slide 11 — RQ2/RQ3: one self-correction, one defended choice (1:00)
-**U28 (pilot):** answer 55% → review holds it → agent runs a sensitivity replay → "99999 is 102× the largest
-value, a sentinel" → recomputes → **158% (correct)**.
-**U13:** the agent sees p jump from 0.73 to 0.00004 without 99999, and still answers 0.73: "the task asks for
-the data as given". The answer is flagged for a human.
-**[TODO: round-4 counts — wrong→right, right→wrong, flag detection / false-alarm rates.]**
+### Slide 11 — RQ2/RQ3: the agent sees the evidence — and usually keeps its answer (1:00)
+**U28 (test run):** answer 55% → review holds it → system re-runs without 99999 → agent: "a sentinel" →
+recomputes → **158% (correct)**.
+**U13 (formal run):** p jumps from 0.73 to 0.00004 without 99999; agent keeps 0.73 "as the task specifies".
+- Formal run: review held 37/120 answers; **0 changed** (wrong→right 0, right→wrong 0).
+- The agent verified on its own in 15/120 runs.
+- Reliability flag: 64% of wrong answers flagged, 22% of right ones (B3's flag: 48% false alarms);
+  unflagged answers 90% correct.
+- Why: a shared instruction to handle data problems "the way the task specifies"; and a defect that showed the
+  held answer as "rejected" (7/37).
 
 ### Slide 12 — Limitations and what we would do next (0:45)
 - The model defends a literal reading even after naming a value impossible; a reviewer that is the same
@@ -94,10 +106,11 @@ the data as given". The answer is flagged for a human.
 - Few tasks need self-correction; one model; 40 tasks.
 - Next: a different model as reviewer; data dictionaries for valid ranges; tasks with more correctable errors.
 
-### Slide 13 — Conclusion (0:30)  **[TODO: final wording after round 4]**
+### Slide 13 — Conclusion (0:30)
 - Tools are the biggest gain; dynamic selection reaches capabilities a fixed workflow lacks.
-- Verification works when it is the agent's own decision and computes the consequence of a data choice;
-  **[TODO: how much it corrected and how well the flag marks wrong answers].**
+- Verification as the agent's own tool makes data choices visible and risky answers identifiable —
+  but the agent rarely changes its answer: external evidence is necessary, not sufficient.
+- Next: test the "as the task specifies" instruction; a different model as reviewer; data dictionaries.
 - Everything is reproducible: code tags, run records, re-scoring scripts.
 
 ---
@@ -134,11 +147,17 @@ Round-2 runs are in `results/formal-v2/demo_runs/` (the old design: no verificat
 | `…-U14-dynamic_no_verification-c329bf` | B3 keeps the outlier, r = 0.317, wrong, nothing flags it |
 | `…-U26-dynamic_no_verification-506f89` | a chart task B2 cannot do |
 
-**[TODO: A — after the round-4 formal run, copy 3–4 round-4 runs (one self-correction, one held answer
-with the reliability flag, one B3 run on the same task) into `results/<round-4>/demo_runs/`.]**
+Round-4 runs are in `results/formal-v4/demo_runs/`:
+
+| Run file | What it shows |
+|---|---|
+| `…-U28-full_system_v4_auto-fa036c` | self-correction: held → system replay → "sentinel" → 158% (saved before two display fixes: the system step's title is lowercase and its objective shows the previous step's) |
+| `…-U28-full_system_v4_auto-8efa42` | same task, the agent keeps 55%; flagged |
+| `…-U13-full_system_v4_auto-db6dc9` | formal run: held, both p-values shown, kept 0.73 "as the task specifies"; flagged |
+| `…-U13-dynamic_no_verification-41d320` | B3 on the same task: 0.73, no evidence |
 
 ```powershell
-$env:RUNS_DIR = "results\formal-v2\demo_runs"
+$env:RUNS_DIR = "results\formal-v4\demo_runs"   # round 2: results\formal-v2\demo_runs
 .\run.bat
 ```
 

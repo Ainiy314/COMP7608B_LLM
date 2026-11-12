@@ -4,7 +4,7 @@
 
 ---
 
-继续 COMP7608B 的数据分析 agent 项目。先读 `HANDOFF_PROMPT.md` 的“当前状态”和 `docs/team/WEEK_PLAN.md` 第 5 节（三份分工的打勾清单），**不要通读其他文档**，用到再查。任务要求以 `docs/course/project_requirement.markdown` 为准。现在是第四轮：代码、试跑、网页、文档已完成，等用户确认后提交、打标签、跑第四轮正式实验，再写结果。下一步见“接下来做什么”。
+继续 COMP7608B 的数据分析 agent 项目。先读 `HANDOFF_PROMPT.md` 的“当前状态”和 `docs/team/WEEK_PLAN.md` 第 5 节（三份分工的打勾清单），**不要通读其他文档**，用到再查。任务要求以 `docs/course/project_requirement.markdown` 为准。现在是第四轮：代码、试跑、网页、文档、第四轮正式实验都已完成，报告已写入结果；接下来是决定是否追加实验，以及 B、C 的工作。下一步见“接下来做什么”。
 
 ---
 
@@ -24,22 +24,19 @@
 - 超长或多层 heredoc 会让 Bash 解析失败，长内容用 Write 写到 scratchpad 再运行。
 - 打印运行记录里的文字要设 `PYTHONIOENCODING=utf-8`，否则遇到 `−` 等字符会报 gbk 编码错误。
 
-## 当前状态（2026-11-13）
+## 当前状态（2026-11-13，第四轮正式实验之后）
 
-- **提交**：第三、四轮的全部工作已提交并打标签 `freeze-v4`（2026-11-13），**尚未推送**；远端停在 `8ae352b`。
-- **formal-v2（第二轮，`freeze-v2`）**：720 次运行，结果在 `results/formal-v2/`。工具 +40pp，动态选择 +24pp；检查和修订没有作用；所有系统首答即终答。
-- **复核**（`docs/evaluation/REQUIREMENT_AUDIT.md`）：验证由代码自动跑、不是 agent 选的（违背 proposal）；B3 的提示词也要求交叉检查（B3 在 80/120 次运行里交叉检查）；检查查的是前后一致，查不出数据处理选择。诊断见 `docs/evaluation/CHECKS_DIAGNOSIS.md`。
-- **第三轮**（A7，驳回没说明处理方式的答案）：57 次试跑，无效，`configs/experiment_v3.json`。
-- **第四轮（当前代码，`configs/experiment_v4.json`）**：`tools/verification.py`（agent 选的验证工具：sensitivity、range_check、recompute）；护栏（`agent/verifier.py`）；答案检查只记录不驳回；发布前自查（`agent/core.py` 的 `_hold_for_review`）；A：敏感性结果附被去掉的值的事实；C：自查时系统做敏感性（`review_auto_sensitivity`）；B：独立审查者 `agent/reviewer.py`（同模型，没帮上忙）；可靠性标记 `agent/coverage.py`；迭代指标 `scripts/iteration_metrics.py`。
-- **试跑**（`docs/evaluation/ROUND4_TRIALS.md`，记录在 `outputs/eval/v4-smoke*`，未备份）：12 题 × 1 次 × 5 个版本；第一次出现首答错 → 终答对（U28、U14）；模型和同模型审查者常坚持“题目没要求就不改数据”。**B4 已定 = A + C（`full_system_v4_auto`）**；多 agent（审查者）不进正式实验，留给 Jinyan。
-- **网页**：已适配（验证工具、“Run by the system”、“Held for review”、可靠性标记、审查意见），默认读 `experiment_v4.json`（`EXPERIMENT_CONFIG` 可改）。测试：后端 577 条、前端 92 条通过；前端 `npm run build` 通过。
-- **文档**：全部改成第四轮口径；旧设计文档在 `docs/archive/`；报告第 1、3、4、6 章已按第四轮重写，第 7 章等结果，第 8 章是迭代历史（formal-v2 的数字都在这里）。
-- **B = Jinyan（用 Codex）**，交接 `docs/team/HANDOFF_B.md`；C 未认领。
+- **提交**：`main` 上的全部工作已提交，**尚未推送**（远端停在 `8ae352b`；用户说推送时再推，推 `main` 和标签）。标签 `freeze-v4` = 第四轮正式实验所用的 agent 代码（`ae62679`；实验在 `335785c` 上跑，两者只差报告文档）。
+- **formal-v2（第二轮）**：`results/formal-v2/`，报告第 8 章。
+- **第四轮正式实验**：`results/formal-v4/`（表、图、`demo_runs/` 4 个回放运行）；原始记录 `outputs/eval/formal-v4/`，已备份 `D:/COMP7608B_LLM/backup/eval/`。B3、B4（`full_system_v4_auto`）、B4 去掉自查（`full_system_v4_no_review`）、固定 + 验证各 120 次，713 万 token；B1、B2 沿用 formal-v2。
+- **结果**：B4 81.7%、B3 82.5%（−0.8pp [−5.0, +3.3]）；动态选择 +24.2pp（重复了第二轮）；所有系统错 → 对、对 → 错都是 0；自查停下 37 次，没有改变任何答案；agent 主动验证 15/120 次；可靠性标记误报 48% → 22%、检出 64%。事先定的三条成功标准都没完全达到。
+- **原因**（`docs/evaluation/ROUND4_RESULTS.md` 第 5 节）：29/37 次 agent 理解了证据仍坚持原样，理由是“as the task specifies”，呼应共用提示词里“handle it the way the task specifies”一句；7/37 次被一个缺陷误导（被停下的答案在状态里显示为“REJECTED（failed verification）”，`agent/state_view.py` 第 58 行附近）。
+- **文档**：报告第 7 章、9.1、9.3、10、11 和幻灯片已写入结果；`ROUND4_RESULTS.md`（结果、诊断、下一步建议）；`HANDOFF_B.md`（第 10 节：结果对 B 的意义）、`HANDOFF_C.md`（第 6 节：结果、回放运行、截图）；WEEK_PLAN 已更新。
+- **B = Jinyan（用 Codex）**；C 未认领。多 agent（审查者）、范围提取留给 B / 未来工作。
 
 ## 接下来做什么
 
-1. 用户说推送时再推送（`main` 和标签 `freeze-v4`）。
-2. 用户同意后跑第四轮正式实验：B3、B4、B4 去掉自查（`full_system_v4_no_review`，只差自查）、固定 + 验证，共 480 次，约 690 万 token（`configs/experiment_v4.json` 的 `_formal_systems`）。B3 必须重跑。跑前先给 token 估算；用 `scripts/run_eval.py --config configs/experiment_v4.json --out outputs/eval/<名字>`，可按系统分进程并行，再用 `scripts/merge_eval.py` 合并。
-3. 跑完：`scripts/report_results.py`、`scripts/iteration_metrics.py` 出结果；报告第 7 章、9.1、11 填数字；幻灯片 8、11、13；挑 3–4 个运行做演示回放。
-4. 处理 Jinyan 的考题复核（尤其是 8 道规则不完整题的判定原则），只修真正的错误。
-5. 备份 `outputs/eval/v3-trial-a7`、`v4-smoke*` 和正式实验记录到 `D:/COMP7608B_LLM/backup/`。
+1. 用户决定是否追加实验（`ROUND4_RESULTS.md` 第 7 节）：① 修复“被停下的答案显示为 rejected”的缺陷并重跑 B4（120 次，约 240 万 token）；② 对“按题目要求处理数据问题”这句共用指令做事先定好的消融，B3、B4 同样替换（规则不完整的 8 题 48 次约 90 万，或全部 240 次约 430 万）。做之前写定措辞和判定标准；改了行为就是新版本（`freeze-v5`），结果单独报告。
+2. 用户说推送时推送 `main` 和标签，然后通知 B、C（交接文档已写好）。
+3. 报告 7.9 节案例分析正文（素材：`results/formal-v4/demo_runs/`）。
+4. 处理 Jinyan 的考题复核（判定原则由全组决定，不因模型的答案而改）。
