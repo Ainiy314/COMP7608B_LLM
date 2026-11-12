@@ -297,7 +297,7 @@ independent script. Three questions that leaked their answer were rewritten.
 | B2 fixed | inspection → Python | – | – | – | – |
 | B3 dynamic | dynamic | – | – | – | – |
 | Fixed + verification (ablation) | inspection → Python → verification | yes (arguments by the model) | yes | – | – |
-| B4 without review (ablation) | dynamic | yes | yes, no revision | – | – |
+| B4 without review (ablation; differs from B4 only by the review) | dynamic | yes | yes | – | – |
 | **B4 full system** | dynamic | yes | yes | yes, with system sensitivity replays | – |
 | B4 + reviewer (pilot only; not in the formal run) | dynamic | yes | yes | yes | yes |
 
@@ -720,8 +720,10 @@ accepted this way.
 
 ## 10. Future Work  **[C]**
 
-A reviewer that is a different model from the analyst, or that is given a data dictionary with valid
-ranges; retrieval of dataset documentation to inform range checks; tasks designed so that first answers
+Reading a data dictionary (each column's type and valid range, e.g. grades 0–20) so that range checks run
+without the agent having to think of them — in our benchmark the descriptions state ranges only for some
+columns, so this would reach two of the eight rule-incomplete tasks; a reviewer that is a different model
+from the analyst; retrieval of dataset documentation to inform range checks; tasks designed so that first answers
 are wrong for diverse reasons (more opportunities for self-correction); a hybrid policy (fixed workflow,
 dynamic selection on error or missing capability); paired clean/injected versions of each task for a causal
 robustness measure; more models.

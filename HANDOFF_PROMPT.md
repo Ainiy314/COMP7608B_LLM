@@ -39,7 +39,7 @@
 ## 接下来做什么
 
 1. 用户说推送时再推送（`main` 和标签 `freeze-v4`）。
-2. 用户同意后跑第四轮正式实验：B3、B4、B4 去掉自查、固定 + 验证，共 480 次，约 690 万 token（`configs/experiment_v4.json` 的 `_formal_systems`）。B3 必须重跑。跑前先给 token 估算；用 `scripts/run_eval.py --config configs/experiment_v4.json --out outputs/eval/<名字>`，可按系统分进程并行，再用 `scripts/merge_eval.py` 合并。
+2. 用户同意后跑第四轮正式实验：B3、B4、B4 去掉自查（`full_system_v4_no_review`，只差自查）、固定 + 验证，共 480 次，约 690 万 token（`configs/experiment_v4.json` 的 `_formal_systems`）。B3 必须重跑。跑前先给 token 估算；用 `scripts/run_eval.py --config configs/experiment_v4.json --out outputs/eval/<名字>`，可按系统分进程并行，再用 `scripts/merge_eval.py` 合并。
 3. 跑完：`scripts/report_results.py`、`scripts/iteration_metrics.py` 出结果；报告第 7 章、9.1、11 填数字；幻灯片 8、11、13；挑 3–4 个运行做演示回放。
 4. 处理 Jinyan 的考题复核（尤其是 8 道规则不完整题的判定原则），只修真正的错误。
 5. 备份 `outputs/eval/v3-trial-a7`、`v4-smoke*` 和正式实验记录到 `D:/COMP7608B_LLM/backup/`。

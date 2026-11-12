@@ -102,6 +102,21 @@
       "candidate_review_enabled": true
     },
     {
+      "name": "full_system_v4_no_review",
+      "label": "Ablation · B4 without the pre-answer review",
+      "description": "B4 with one difference: no pre-answer review (and so no system-run sensitivity at review). The verification tool, guardrails and revision are as in B4.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": false,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": false
+    },
+    {
       "name": "full_system_v4_auto",
       "label": "B4 · Proposed adaptive agent (round 4)",
       "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review).",
@@ -134,5 +149,5 @@
     }
   ],
   "_ui_systems": "ui_systems lists what the web UI offers; the last one is the default (the proposed system).",
-  "_formal_systems": "Round-4 formal experiment (decided 2026-11-13): dynamic_no_verification (B3), full_system_v4_auto (B4 = verification tool + guardrails + pre-answer review with system sensitivity replays), full_system_v4_no_revision (B4 without review/revision), fixed_verification_v4 (2x2 cell). B1 and B2 reuse formal-v2. The other systems (full_system_v4, full_system_v4_reviewer, full_system_v4_auto_reviewer) were pilot variants; the reviewer (multi-agent) is left to B as optional follow-up work."
+  "_formal_systems": "Round-4 formal experiment (decided 2026-11-13): dynamic_no_verification (B3), full_system_v4_auto (B4 = verification tool + guardrails with revision + pre-answer review with system sensitivity replays), full_system_v4_no_review (B4 without the pre-answer review; the only difference from B4), fixed_verification_v4 (2x2 cell). B1 and B2 reuse formal-v2. full_system_v4_no_revision (no review and no revision) is superseded by full_system_v4_no_review; full_system_v4, full_system_v4_reviewer and full_system_v4_auto_reviewer were pilot variants; the reviewer (multi-agent) and range extraction from data dictionaries are left to B / future work."
 }

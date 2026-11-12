@@ -54,11 +54,11 @@
 | B2 `fixed_no_verification` | 固定：数据检查 → Python | – | – | – | – | – |
 | B3 `dynamic_no_verification` | 动态 | 无 | 无 | 无 | – | – |
 | 固定 + 验证 `fixed_verification_v4` | 固定：检查 → Python → 验证 | 有（参数由模型填） | 有 | 无 | – | – |
-| B4 去掉修订 `full_system_v4_no_revision` | 动态 | 有 | 有，不修订 | 无 | – | – |
+| B4 去掉自查 `full_system_v4_no_review`（消融：和 B4 只差发布前自查） | 动态 | 有 | 有，修订 | 无 | 无 | – |
 | **B4 `full_system_v4_auto`**（A + C，正式系统，2026-11-13 定） | 动态 | 有 | 有 | 有 | 有 | – |
 | B4 + 审查者 `full_system_v4_auto_reviewer`（试跑用，不进正式实验，留给 B） | 动态 | 有 | 有 | 有 | 有 | 有 |
 
-还有 `full_system_v4`、`full_system_v4_reviewer`（没有 C 的版本），只用于试跑比较。正式实验 formal-v2 的配置是 `configs/experiment.json`，代码标签 `freeze-v2`；第三轮 A7 试跑的配置是 `configs/experiment_v3.json`。
+还有 `full_system_v4`、`full_system_v4_reviewer`（没有 C 的版本）和 `full_system_v4_no_revision`（同时去掉自查和修订，已被 `full_system_v4_no_review` 取代），只用于试跑。正式实验 formal-v2 的配置是 `configs/experiment.json`，代码标签 `freeze-v2`；第三轮 A7 试跑的配置是 `configs/experiment_v3.json`。
 
 ## 6. 网页和接口
 
