@@ -1,28 +1,28 @@
 # 最后一周的计划和分工
 
 读者：全组。建立：2026-11-11，更新：2026-11-12。目标：**2026-11-15（周日）全部内容完成**，11-16 留作缓冲。
-本文取代 `00-WORKDISTRIBUTION_DRAFT.md` 的排期部分；那份文件里的研究问题和背景仍然有效。
+本文取代 `docs/archive/00-WORKDISTRIBUTION_DRAFT.md` 的排期部分；那份文件里的研究问题和背景仍然有效。
 
 ---
 
 ## 0. 组员从这里开始
 
 **现在的状态（2026-11-12）：** 代码已冻结（标签 `freeze-v2`），正式实验已经跑完（720 次运行），
-报告初稿 `REPORT_DRAFT.md` 除第 2 章外都有内容。剩下的工作是：**审阅和完善报告、写第 2 章、做幻灯片和演示、同步文档**。
+报告初稿 `docs/report/REPORT_DRAFT.md` 除第 2 章外都有内容。剩下的工作是：**审阅和完善报告、写第 2 章、做幻灯片和演示、同步文档**。
 
 **按这个顺序读，每份只读标出的部分：**
 
 | 顺序 | 文件 | 读什么 | 用时 |
 |---|---|---|---|
-| 1 | `WEEK_PLAN.md`（本文） | 第 1–3 节（项目是什么、怎么衡量、做到什么算完），再看第 5 节里**自己那一份** | 10 分钟 |
-| 2 | `REPORT_DRAFT.md` | 全文通读一遍：这就是我们要交的报告 | 30 分钟 |
+| 1 | `docs/team/WEEK_PLAN.md`（本文） | 第 1–3 节（项目是什么、怎么衡量、做到什么算完），再看第 5 节里**自己那一份** | 10 分钟 |
+| 2 | `docs/report/REPORT_DRAFT.md` | 全文通读一遍：这就是我们要交的报告 | 30 分钟 |
 | 3 | `results/formal-v2/results.md` | 全部实验数字；图在同一目录 | 10 分钟 |
 | 4 | 自己那一份列出的素材 | 只在写到对应章节时查 | 按需 |
 
-**不用读：** `HANDOFF_PROMPT.md`（给 Claude 的交接）、`linshi.txt`、`Check_challenges.txt`、`00-WORKDISTRIBUTION_DRAFT.md`（已被本文取代）。
-`project_requirement.markdown` 是课程要求，有疑问时以它为准；`proposal.markdown` 是我们交过的提案。
+**不用读：** `HANDOFF_PROMPT.md`（给 Claude 的交接）、`linshi.txt`、`docs/archive/Check_challenges.txt`、`docs/archive/00-WORKDISTRIBUTION_DRAFT.md`（已被本文取代）。
+`docs/course/project_requirement.markdown` 是课程要求，有疑问时以它为准；`docs/course/proposal.markdown` 是我们交过的提案。
 
-**怎么拿到最新内容：** `git pull`（A 推送之后）。改报告直接改 `REPORT_DRAFT.md`，提交前先 `git pull`，避免冲突；
+**怎么拿到最新内容：** `git pull`（A 推送之后）。改报告直接改 `docs/report/REPORT_DRAFT.md`，提交前先 `git pull`，避免冲突；
 各人只改自己负责的章节，改别人章节的意见写在群里。
 
 ---
@@ -77,9 +77,9 @@
 - [ ] 代码冻结在一个标签上，别人照 `README.md` 能装好并跑通一道题（网页和命令行都行）
 - [ ] 正式实验跑完：6 系统 × 40 题 × 3 次，记录已备份
 - [ ] 结果表：每个系统的上面 5 类指标，带 95% 区间；第 4 节的 5 项成对比较
-- [ ] 报告：按 `REPORT_OUTLINE.md` 写完，每个 RQ 有数字和至少一个具体案例；局限和与 proposal 的出入单独成节
+- [ ] 报告：按 `docs/archive/REPORT_OUTLINE.md` 写完，每个 RQ 有数字和至少一个具体案例；局限和与 proposal 的出入单独成节
 - [ ] 展示：幻灯片、现场演示一道题，并备好已保存的运行（网络出问题时回看）
-- [ ] 文档与代码一致：`ARCHITECTURE.md`、`INTRODUCTION.md`、`WROKFLOW_DESCRIPTION.md`、`VERIFICATION_REGISTRY.md` 没有过时的描述
+- [ ] 文档与代码一致：`docs/design/ARCHITECTURE.md`、`docs/team/INTRODUCTION.md`、`docs/design/WORKFLOW_DESCRIPTION.md`、`docs/design/VERIFICATION_REGISTRY.md` 没有过时的描述
 
 **应该有（时间紧就砍，砍了写进局限）：**
 
@@ -103,7 +103,7 @@
 如果试跑决定要做 A5，它算 `freeze-v2`，正式实验用 v2。
 
 **报告是必交的。** 课程要求里 Report & Code 合占 50%，展示占 30%；报告模板和要求还没公布（TBA）。
-先按 `REPORT_OUTLINE.md` 写，模板公布后再对照调整。正文用英文。
+先按 `docs/archive/REPORT_OUTLINE.md` 写，模板公布后再对照调整。正文用英文。
 
 ## 5. 三份工作
 
@@ -113,12 +113,12 @@
 ### A：实验和结果（负责人：____）
 
 - [x] 代码冻结：画图题自动评分、沙箱、并行跑实验，标签 `freeze-v1`
-- [x] 试跑（11-12）：结论见 `EVALUATION_WEAKNESSES.md` 第 8 节；修了 3 个工具问题（`freeze-v2`）；不做 A5
+- [x] 试跑（11-12）：结论见 `docs/evaluation/EVALUATION_WEAKNESSES.md` 第 8 节；修了 3 个工具问题（`freeze-v2`）；不做 A5
 - [x] 正式实验（提前到 11-12 完成）：720 次运行，8.49M token，备份在 `D:/COMP7608B_LLM/backup/`
 - [x] 汇总脚本 `scripts/report_results.py`；结果在 `results/formal-v2/results.md`
 - [x] 结果图：`results/formal-v2/success.png`、`cost_vs_success.png`
-- [x] 报告第 7 章 Results、第 8 章 Case Studies（初稿已写进 `REPORT_DRAFT.md`）
-- [x] 9.1 回答研究问题（初稿已写进 `REPORT_DRAFT.md`）
+- [x] 报告第 7 章 Results、第 8 章 Case Studies（初稿已写进 `docs/report/REPORT_DRAFT.md`）
+- [x] 9.1 回答研究问题（初稿已写进 `docs/report/REPORT_DRAFT.md`）
 - [x] 结果已放进仓库：`results/formal-v2/`
 - [x] 报告 9.2–9.5、第 10、11 章初稿，附录 A（生成）
 - [x] 离线重新评分脚本 `scripts/rescore_eval.py`：用当前任务文件重评 738 个答案，结论全部一致（可复现）
@@ -129,10 +129,10 @@
 
 ### B：基准、评测方法和相关工作（负责人：____）
 
-素材：`EVALUATION_WEAKNESSES.md`（第 1–6、8、9 节）、`proposal.markdown`（参考文献）、`data/benchmark_tasks.json`、`project_requirement.markdown`。
+素材：`docs/evaluation/EVALUATION_WEAKNESSES.md`（第 1–6、8、9 节）、`docs/course/proposal.markdown`（参考文献）、`data/benchmark_tasks.json`、`docs/course/project_requirement.markdown`。
 
 - [ ] **复核任务**（正式实验已经跑完，复核只影响评分，不用重跑；改动由 A 在生成脚本里做并离线重新评分，**不要手改 JSON**）：
-  - 8 道规则不完整的题的可接受答案（`EVALUATION_WEAKNESSES.md` 第 3 节 W3 的表），“什么算合理的理解”站不站得住
+  - 8 道规则不完整的题的可接受答案（`docs/evaluation/EVALUATION_WEAKNESSES.md` 第 3 节 W3 的表），“什么算合理的理解”站不站得住
   - 9 道题的 SQL 标注（W13）；抽查 10 道题的 `valid_tools` 和 `required_capabilities`
   - 8 道画图题的评分规则（报告附录 A 里 U20–U27 的 Answer 列）
   - 意见写成清单交给 A，**11-13 晚上前**
@@ -146,17 +146,17 @@
 
 ### C：系统章节、文档、可运行性和展示（负责人：____）
 
-素材：`ARCHITECTURE.md`、`RELIABILITY.md`、`VERIFICATION_REGISTRY.md`、`WROKFLOW_DESCRIPTION.md`、`README.md`。
+素材：`docs/design/ARCHITECTURE.md`、`docs/design/RELIABILITY.md`、`docs/design/VERIFICATION_REGISTRY.md`、`docs/design/WORKFLOW_DESCRIPTION.md`、`README.md`。
 
 - [ ] 在另一台电脑上按 `README.md` 从头安装，跑通网页和一道题；把卡住的地方改进 README
 - [ ] 截图：网页运行一道题的界面，放进第 3.5 节
 - [ ] 画系统架构图，替换第 3.1 节的文字图
-- [ ] 审阅并完善第 1 章 Introduction、第 3 章 System Design、第 4 章 Verification（A 已写初稿；第 4 章两张检查表要对照 `VERIFICATION_REGISTRY.md` 核实每一条的描述）
+- [ ] 审阅并完善第 1 章 Introduction、第 3 章 System Design、第 4 章 Verification（A 已写初稿；第 4 章两张检查表要对照 `docs/design/VERIFICATION_REGISTRY.md` 核实每一条的描述）
 - [ ] 审阅 9.2、9.3、第 10、11 章（A 已写初稿）
-- [ ] 同步 4 份过时的文档：`ARCHITECTURE.md`、`INTRODUCTION.md`、`WROKFLOW_DESCRIPTION.md`、`VERIFICATION_REGISTRY.md`。以代码、`EVALUATION_WEAKNESSES.md` 和报告为准；主要过时的是评分方式、重复次数、置信区间、画图题评分、沙箱规则、测试数量（现在后端 534 条）
-- [ ] 幻灯片：**A 已写草稿 `SLIDES_DRAFT.md`**（13 页大纲、每页讲稿要点、时间分配、谁讲哪页的建议、答辩问答）。C 要做：做成真正的幻灯片，加架构图和两张结果图，按公布的时长调整
-- [ ] 演示：**A 已写演示脚本（`SLIDES_DRAFT.md` 第 2 部分）**，备用回放的 7 个运行在 `results/formal-v2/demo_runs/`。C 要做：彩排两种模式（现场跑 U14；断网时回放），把网页里选数据集的具体点击步骤补进脚本，确认历史页能打开回放运行
-- [ ] 报告模板公布后：把 `REPORT_DRAFT.md` 转成模板格式（LaTeX），统一格式和引用；附录 B 写个人贡献
+- [ ] 同步 4 份过时的文档：`docs/design/ARCHITECTURE.md`、`docs/team/INTRODUCTION.md`、`docs/design/WORKFLOW_DESCRIPTION.md`、`docs/design/VERIFICATION_REGISTRY.md`。以代码、`docs/evaluation/EVALUATION_WEAKNESSES.md` 和报告为准；主要过时的是评分方式、重复次数、置信区间、画图题评分、沙箱规则、测试数量（现在后端 534 条）
+- [ ] 幻灯片：**A 已写草稿 `docs/report/SLIDES_DRAFT.md`**（13 页大纲、每页讲稿要点、时间分配、谁讲哪页的建议、答辩问答）。C 要做：做成真正的幻灯片，加架构图和两张结果图，按公布的时长调整
+- [ ] 演示：**A 已写演示脚本（`docs/report/SLIDES_DRAFT.md` 第 2 部分）**，备用回放的 7 个运行在 `results/formal-v2/demo_runs/`。C 要做：彩排两种模式（现场跑 U14；断网时回放），把网页里选数据集的具体点击步骤补进脚本，确认历史页能打开回放运行
+- [ ] 报告模板公布后：把 `docs/report/REPORT_DRAFT.md` 转成模板格式（LaTeX），统一格式和引用；附录 B 写个人贡献
 
 **交付：** 截图和架构图；第 1、3、4 章和 9.2、9.3、10、11 的修改稿；同步后的 4 份文档；幻灯片和演示；排版后的报告。
 

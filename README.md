@@ -151,8 +151,10 @@ cd frontend && npm run build   # production build
   the experiment runner; `configs/experiment.json` defines the systems
   (baselines + 2x2 + revision-off ablations) and
   `python scripts/run_eval.py` runs them.
-* `DECISIONS.md` -- experimental-design choices the team still has to make
+* `docs/design/DECISIONS.md` -- experimental-design choices the team still has to make
   (Baseline 2's tool sequence and the task set block the experiment).
+* `docs/` -- project documents (team plan, report and slides drafts, design
+  notes, course materials); start from `docs/README.md`.
 * `tests/` -- unit + integration tests; none require a real API key.
 * `scripts/` -- `setup.ps1`, `run.ps1`, `test.ps1` (wrapped by the root
   `setup.bat`/`run.bat`).

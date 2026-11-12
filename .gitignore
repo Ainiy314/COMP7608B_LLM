@@ -9,6 +9,7 @@ venv/
 outputs/
 *.png
 !tests/**/*.png
+!results/**/*.png
 .idea/
 .DS_Store
 

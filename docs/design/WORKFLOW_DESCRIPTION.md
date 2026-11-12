@@ -6,9 +6,9 @@
 |---|---|
 | 版本 | Iteration 1（第一个迭代版本） |
 | 日期 | 2026-10-11 |
-| 描述范围 | 完整系统 B4（`full_system`）**已经实现**的工作流：`RELIABILITY.md` 第 15 节的阶段 0 到 2 |
+| 描述范围 | 完整系统 B4（`full_system`）**已经实现**的工作流：`docs/design/RELIABILITY.md` 第 15 节的阶段 0 到 2 |
 | 不在范围内 | 已决定但未实现的机制（阶段 3 到 6），只在第 8 节列出 |
-| 依据 | `agent/core.py`、`ARCHITECTURE.md`、`RELIABILITY.md`、`VERIFICATION_REGISTRY.md`。检查的编号（S1、A3 等）沿用 `VERIFICATION_REGISTRY.md` |
+| 依据 | `agent/core.py`、`docs/design/ARCHITECTURE.md`、`docs/design/RELIABILITY.md`、`docs/design/VERIFICATION_REGISTRY.md`。检查的编号（S1、A3 等）沿用 `docs/design/VERIFICATION_REGISTRY.md` |
 
 ---
 

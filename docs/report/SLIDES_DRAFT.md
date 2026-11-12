@@ -2,7 +2,7 @@
 
 **Draft by A (2026-11-12) for C.** The presentation format and length are not announced yet (TBA); this draft
 assumes **about 10 minutes + Q&A** and 13 slides. Adjust the timing when the format is known. Every number
-comes from `results/formal-v2/results.md` or `REPORT_DRAFT.md`; if you change a number, check it there.
+comes from `results/formal-v2/results.md` or `docs/report/REPORT_DRAFT.md`; if you change a number, check it there.
 Slides in English (the report is in English); speaker notes are short so that any of us can present.
 
 Who presents what (suggestion): A — results (slides 8–11); B — benchmark and evaluation (6–7);

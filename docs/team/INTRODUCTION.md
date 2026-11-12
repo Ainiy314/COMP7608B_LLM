@@ -1,4 +1,4 @@
-# 项目介绍(给队友的快速上手指南)
+  # 项目介绍(给队友的快速上手指南)
 
 **Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification**
 COMP7608B 大语言模型课程项目。截至 2026-10-06。
@@ -19,7 +19,7 @@ B1,B2,B3,B4是指baseline（页面上的system选择，如B1为LLM without tools
 -----
 
 这份文档回答四个问题:项目结构是什么、每个文件做什么(按一次分析的调用顺序讲)、agent 怎么选工具、
-五个工具各做什么。最后有一张"想改什么 → 去哪个文件"的速查表。英文技术参考见 `ARCHITECTURE.md`。
+五个工具各做什么。最后有一张"想改什么 → 去哪个文件"的速查表。英文技术参考见 `docs/design/ARCHITECTURE.md`。
 
 五个工具分别负责什么？
 
@@ -46,7 +46,7 @@ B1,B2,B3,B4是指baseline（页面上的system选择，如B1为LLM without tools
 研究问题:**动态选工具 + 结果验证 + 自适应修订,能否提高 LLM 数据分析 agent 的准确性、鲁棒性和效率?**
 所以系统必须能做对照:固定 vs 动态选工具、有无验证、有无修订(见第 8 节)。
 
-设计原则(以 `project_requirement.markdown` 和 `proposal.markdown` 为准):工具是五个语义工具(proposal 列出的五类:数据检查、Python 计算、SQL 查询、统计分析、可视化);
+设计原则(以 `docs/course/project_requirement.markdown` 和 `docs/course/proposal.markdown` 为准):工具是五个语义工具(proposal 列出的五类:数据检查、Python 计算、SQL 查询、统计分析、可视化);
 代码里不能写死"检查→计算→统计→画图"的顺序;选哪个工具由 LLM 决定,代码只做校验;不能写针对某个具体任务的逻辑;API key 只走环境变量。
 
 一定不要做
@@ -205,9 +205,9 @@ Agent (agent/)              任务理解 → 循环{ 选工具 → 执行 → �
   `tests/support/frontend_fixture.py` 生成前端夹具。不需要真实 API key。
   最近新增:`test_sql_analysis.py`(SQL 工具)、`test_cross_check.py`(交叉检查)、`test_working_dataframe.py`(工作数据框)、
   `test_systems.py`(四个基线和 `/api/systems`)。
-- `proposal.markdown`、`project_requirement.markdown`(课程要求)、
-  `DECISIONS.md`(实验设计问题 D1–D9,D1 已决定)、`README.md`(安装使用)、`ARCHITECTURE.md`(英文技术参考)、
-  `workrule.txt`(AI 协作时的工作效率规则)、`explain.md`、`linshi.txt`(团队笔记,非系统代码)。
+- `docs/course/proposal.markdown`、`docs/course/project_requirement.markdown`(课程要求)、
+  `docs/design/DECISIONS.md`(实验设计问题 D1–D9,D1 已决定)、`README.md`(安装使用)、`docs/design/ARCHITECTURE.md`(英文技术参考)、
+  `workrule.txt`(AI 协作时的工作效率规则)、`docs/archive/explain.md`、`linshi.txt`(团队笔记,非系统代码)。
 
 ---
 
@@ -272,7 +272,7 @@ POST /api/analyze
 复杂任务可以是"检查 → Python → 统计 → 可视化 → 答案"。失败后模型会读到真实的报错或验证失败原因并调整。
 测试 `tests/test_dynamic_selection_tasks.py` 证明了:工具结果进入下一次决策、报错后工具选择改变、验证失败触发修订。
 
-**基线对照**:`FixedSequenceSelector` 按预设顺序调用工具(顺序为 `data_inspection → python_analysis`,见 `DECISIONS.md` D1 和第 8 节),
+**基线对照**:`FixedSequenceSelector` 按预设顺序调用工具(顺序为 `data_inspection → python_analysis`,见 `docs/design/DECISIONS.md` D1 和第 8 节),
 LLM 只负责填参数,这样和动态版本的差别只在"选哪个工具"。
 
 ---
@@ -354,7 +354,7 @@ LLM 只负责填参数,这样和动态版本的差别只在"选哪个工具"。
   **检查通过只说明答案能追溯到执行过的步骤,不说明答案正确。**
 - **五种检查结论**(2026-10-11 起):每条检查的结论是 失败 / 不稳定 / 未能检查 / 通过(已披露敏感性)/ 通过 之一,多条检查合并取最差的。
   只有"失败"表示有证据说明结果有问题;"不稳定"表示结果依赖一个没说明的数据处理选择(比如去重后结果会变);"未能检查"表示检查没法做,不代表结果错。
-  检查通过不等于答案正确,所以界面上写的是 "Checks passed",不是 "Verified"。详见 `RELIABILITY.md` 第 5 节。
+  检查通过不等于答案正确,所以界面上写的是 "Checks passed",不是 "Verified"。详见 `docs/design/RELIABILITY.md` 第 5 节。
 - **修订**:`Reviser` 只限制次数并贴策略标签,真正的"换方法"由模型读到原因后自己完成。次数分两个额度:
   工具报错最多重试 2 次,检查结论(失败、不稳定)最多修订 2 次,互不占用。"未能检查"不引起修订。
   步骤上额度用完时,这一类重试不再批准(也不再计数),模型会在状态里看到提示,但运行不会因此结束,它仍可以在步数上限内换一条路;
@@ -408,8 +408,8 @@ LLM 只负责填参数,这样和动态版本的差别只在"选哪个工具"。
 目前的运行状态(2026-10-11):
 
 - **只有 B4 真实运行过**,19 个开发任务各 1 次(2026-10-06)。B1、B2、B3 和消融格子都还没有跑,所以现在没有任何对比数据,不能说"B4 比 B3 好"。
-- 检查机制计划扩展(见 `RELIABILITY.md`)。扩展后在 B4 这一档里再分四种配置:V0 不检查(就是 B3)、V1 现有的 8 条检查(就是今天的 B4)、V2 加上扩展的程序化检查、V3 再加默认关闭的语义审查。
-- 检查逐条的实现状态见 `VERIFICATION_REGISTRY.md`。
+- 检查机制计划扩展(见 `docs/design/RELIABILITY.md`)。扩展后在 B4 这一档里再分四种配置:V0 不检查(就是 B3)、V1 现有的 8 条检查(就是今天的 B4)、V2 加上扩展的程序化检查、V3 再加默认关闭的语义审查。
+- 检查逐条的实现状态见 `docs/design/VERIFICATION_REGISTRY.md`。
 
 ---
 
@@ -493,7 +493,7 @@ LLM 只负责填参数,这样和动态版本的差别只在"选哪个工具"。
 2. 交叉检查保持可选,还是对最终答案里的标量自动复算?自动更可靠,但每个任务多花调用。
 3. SQL 继续用内存副本,还是改成真正的 SQLite 文件?内存副本够用;文件版本更能体现"与数据库交互"。
 
-**需要团队决定**(`DECISIONS.md`)
+**需要团队决定**(`docs/design/DECISIONS.md`)
 
 D1 已决定:基线 2 的固定工具顺序为 `data_inspection → python_analysis`。D2 固定策略加验证时是否开启修订、
 D3 每个结果给模型看多少字符、D4 验证的严格程度、D5 基线 1 能看到多少行数据、D6 答案打分规则、
@@ -519,4 +519,4 @@ cd frontend; npm run build                  # 前端构建
 .\.venv\Scripts\python.exe scripts\run_eval.py --limit 3 --systems full_system
 ```
 
-用 AI 协助开发时,请让它先读 `ARCHITECTURE.md` 和 `workrule.txt`,不必重新遍历整个项目。
+用 AI 协助开发时,请让它先读 `docs/design/ARCHITECTURE.md` 和 `workrule.txt`,不必重新遍历整个项目。

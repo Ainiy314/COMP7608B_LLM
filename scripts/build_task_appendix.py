@@ -1,7 +1,7 @@
 """Build the report's Appendix A (task list) from the task file.
 
     python scripts/build_task_appendix.py            # print the appendix
-    python scripts/build_task_appendix.py --write    # replace Appendix A in REPORT_DRAFT.md
+    python scripts/build_task_appendix.py --write    # replace Appendix A in docs/report/REPORT_DRAFT.md
 
 Generated, never typed by hand, so the appendix cannot drift from
 ``data/benchmark_tasks.json``. The UCI dataset descriptions that open every
@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from build_benchmark_tasks import DATASETS  # noqa: E402
 
 TASKS = REPO_ROOT / "data" / "benchmark_tasks.json"
-REPORT = REPO_ROOT / "REPORT_DRAFT.md"
+REPORT = REPO_ROOT / "docs" / "report" / "REPORT_DRAFT.md"
 HEADING = "## Appendix A. Task list"
 NEXT_HEADING = "## Appendix B."
 
@@ -103,7 +103,7 @@ def build() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--write", action="store_true", help="replace Appendix A in REPORT_DRAFT.md")
+    parser.add_argument("--write", action="store_true", help="replace Appendix A in docs/report/REPORT_DRAFT.md")
     args = parser.parse_args()
     appendix = build()
     if not args.write:

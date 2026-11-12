@@ -1,7 +1,7 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
 COMP7608B Final Report — **DRAFT v1, 2026-11-12: chapter 7 has the formal results.**
-Sections marked **[TODO]** wait for results or for the course template. Chapter owners follow `WEEK_PLAN.md` §5
+Sections marked **[TODO]** wait for results or for the course template. Chapter owners follow `docs/team/WEEK_PLAN.md` §5
 (A: 7, 8, 9.1; B: 2, 5, 6, 9.4, 9.5, App. A; C: 1, 3, 4, 9.2, 9.3, 10, 11, App. B). This draft is a starting
 point for every chapter: owners rewrite freely, but keep the numbers consistent with the code.
 
@@ -332,7 +332,7 @@ Paired differences are treatment − baseline in percentage points (pp); `*` mar
 (Without the capability requirement B1 reaches 18.3%: some of its statistical answers are right without
 any test having been run.)
 
-![success](results/formal-v2/success.png)
+![success](../../results/formal-v2/success.png)
 
 ### 7.2 Effect of tools and of dynamic tool selection (RQ1)
 
@@ -384,7 +384,7 @@ Total: 2,835 LLM calls, 7.49 M prompt tokens and 1.00 M completion tokens. Dynam
 cost driver (≈ 6× the tokens of the fixed policy); checks and revision add about 6% on top of B3.
 Tokens per correct answer: B2 5,910; B3 24,594; B4 26,600.
 
-![cost](results/formal-v2/cost_vs_success.png)
+![cost](../../results/formal-v2/cost_vs_success.png)
 
 ## 8. Case Studies  **[A: first version, 2026-11-12]**
 
