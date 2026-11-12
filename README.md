@@ -2,7 +2,7 @@
 
 Research prototype studying whether dynamic tool selection, agent-chosen
 verification, and a pre-answer review improve LLM-based data-analysis
-agents. Current design (round 4): [`docs/design/ARCHITECTURE.md`](docs/design/ARCHITECTURE.md)
+agents. Final design (round 5, tag `freeze-v5`): [`docs/design/ARCHITECTURE.md`](docs/design/ARCHITECTURE.md)
 and [`docs/design/RELIABILITY.md`](docs/design/RELIABILITY.md); team documents
 start at [`docs/README.md`](docs/README.md).
 
@@ -151,9 +151,10 @@ cd frontend && npm run build   # production build
 * `baselines/` -- Baseline 1 (`no_tools.py`); Baselines 2/3 are `Agent`
   configurations.
 * `evaluation/` -- task schema (`tasks.py`), answer scoring, metrics and
-  the experiment runner. `configs/experiment_v4.json` defines the current
-  (round-4) systems and is what the web UI offers (override with the
-  `EXPERIMENT_CONFIG` environment variable); `configs/experiment.json` is the
+  the experiment runner. `configs/experiment_v5.json` defines the final
+  (round-5) systems and is what the web UI offers (override with the
+  `EXPERIMENT_CONFIG` environment variable); `configs/experiment_v4.json` is
+  round 4; `configs/experiment.json` is the
   round-2 (formal-v2) configuration and the runner's default;
   `python scripts/run_eval.py --config <file> --out <dir>` runs them.
 * `docs/design/ARCHITECTURE.md` section 8 -- the experimental-design decisions (`DECISION[Dn]` in the code).
@@ -166,7 +167,7 @@ cd frontend && npm run build   # production build
 ## Tools
 
 `tools/registry.py` registers five analysis tools; systems with verification
-(round 4) also get `verification`, a tool the agent chooses to collect evidence
+(rounds 4-5) also get `verification`, a tool the agent chooses to collect evidence
 about an earlier result. Each tool's `name`/`description`/`input_schema`/cost/reliability come
 from `tools/base.py`'s `ToolSpec` and are what the LLM sees when
 `ToolSelector` (`agent/selector.py`) makes a dynamic-selection decision.

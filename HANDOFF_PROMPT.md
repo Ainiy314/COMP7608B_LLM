@@ -24,21 +24,17 @@
 - 超长或多层 heredoc 会让 Bash 解析失败，长内容用 Write 写到 scratchpad 再运行。
 - 打印运行记录里的文字要设 `PYTHONIOENCODING=utf-8`，否则遇到 `−` 等字符会报 gbk 编码错误。
 
-## 当前状态（2026-11-13，第四轮正式实验之后）
+## 当前状态（2026-11-13，实验全部完成）
 
-- **提交**：`main` 上的全部工作已提交，**尚未推送**（远端停在 `8ae352b`；用户说推送时再推，推 `main` 和标签）。标签 `freeze-v4` = 第四轮正式实验所用的 agent 代码（`ae62679`；实验在 `335785c` 上跑，两者只差报告文档）。
-- **formal-v2（第二轮）**：`results/formal-v2/`，报告第 8 章。
-- **第四轮正式实验**：`results/formal-v4/`（表、图、`demo_runs/` 4 个回放运行）；原始记录 `outputs/eval/formal-v4/`，已备份 `D:/COMP7608B_LLM/backup/eval/`。B3、B4（`full_system_v4_auto`）、B4 去掉自查（`full_system_v4_no_review`）、固定 + 验证各 120 次，713 万 token；B1、B2 沿用 formal-v2。
-- **结果**：B4 81.7%、B3 82.5%（−0.8pp [−5.0, +3.3]）；动态选择 +24.2pp（重复了第二轮）；所有系统错 → 对、对 → 错都是 0；自查停下 37 次，没有改变任何答案；agent 主动验证 15/120 次；可靠性标记误报 48% → 22%、检出 64%。事先定的三条成功标准都没完全达到。
-- **原因**（`docs/evaluation/ROUND4_RESULTS.md` 第 5 节）：29/37 次 agent 理解了证据仍坚持原样，理由是“as the task specifies”，呼应共用提示词里“handle it the way the task specifies”一句；7/37 次被一个缺陷误导（被停下的答案在状态里显示为“REJECTED（failed verification）”，`agent/state_view.py` 第 58 行附近）。
-- **文档**：报告第 7 章、9.1、9.3、10、11 和幻灯片已写入结果；`ROUND4_RESULTS.md`（结果、诊断、下一步建议）；`HANDOFF_B.md`（第 10 节：结果对 B 的意义）、`HANDOFF_C.md`（第 6 节：结果、回放运行、截图）；WEEK_PLAN 已更新。
-- **第五轮（`freeze-v5` = `69f149c`，实验已完成：`results/formal-v5/`、`docs/evaluation/ROUND5_RESULTS.md`）**：修复后的 B4 85.8%，B3 → B4 +3.3pp [+0.8, +6.7]（主要不来自自我纠正），正式实验里 1 次自我纠正；删掉指令没有改善。缺陷修复（`AnalysisState.rejected_answers`）；消融开关 `AgentConfig.data_handling_instruction`；`configs/experiment_v5.json`（网页默认读它）；事先登记 `docs/evaluation/ROUND5_PREREG.md`（跑完不改）。
-- **成就汇总**：`docs/team/ACHIEVEMENTS.md`（交接给组员时用）。
-- **B = Jinyan（用 Codex）**；C 未认领。多 agent（审查者）、范围提取留给 B / 未来工作。
+- **远端**：`main` 和标签 `freeze-v2`、`freeze-v4`、`freeze-v5` 已推送；最终代码 `freeze-v5`。
+- **五轮迭代**：`docs/team/ITERATIONS.md`（每轮做了什么、结果、改进）；成就汇总 `docs/team/ACHIEVEMENTS.md`。
+- **最终结果**（`results/formal-v5/`，报告第 7 章）：B1 18.3%、B2 58.3%、B3 82.5%、**B4 `full_system_v5` 85.8%**（B3 → B4 +3.3pp [+0.8, +6.7]，主要不来自自我纠正，只有 1 次改对）；用工具 +40pp、动态选工具 +24pp。删掉“按题目要求处理”这句共用指令没有改善（`docs/evaluation/ROUND5_RESULTS.md`）。
+- **记录**：formal-v2、formal-v4、formal-v5 和各次试跑都在 `outputs/eval/`，已备份到 `D:/COMP7608B_LLM/backup/eval/`。
+- **报告**：每一章都有内容；7.9 案例、7.10 第五轮已写；剩下的 TODO 只有 C 的架构图和截图。幻灯片大纲数字已更新。
+- **交接**：`docs/team/HANDOFF_B.md`（Jinyan，用 Codex：考题复核、第 2 章、第 5、6 章审阅、可选优化及缺陷清单）、`docs/team/HANDOFF_C.md`（C 未认领：装好跑通、截图、架构图、审阅、幻灯片、排版）；WEEK_PLAN 已更新。
 
 ## 接下来做什么
 
-1. 【已完成】第五轮实验：按 `ROUND5_PREREG.md` 第 2 节跑 168 次（约 330 万 token），按第 3 节判定，结果写进新的 `docs/evaluation/ROUND5_RESULTS.md`、报告第 7 章；之前的说明（① 修复“被停下的答案显示为 rejected”的缺陷并重跑 B4（120 次，约 240 万 token）；② 对“按题目要求处理数据问题”这句共用指令做事先定好的消融，B3、B4 同样替换（规则不完整的 8 题 48 次约 90 万，或全部 240 次约 430 万）。做之前写定措辞和判定标准；改了行为就是新版本（`freeze-v5`），结果单独报告）。
-2. 用户说推送时推送 `main` 和标签，然后通知 B、C（交接文档已写好）。
-3. 报告 7.9 节案例分析正文（素材：`results/formal-v4/demo_runs/`）。
-4. 处理 Jinyan 的考题复核（判定原则由全组决定，不因模型的答案而改）。
+1. 收到 Jinyan 的考题复核清单后：只修真正的错误，改 `scripts/build_benchmark_tasks.py`，用 `scripts/rescore_eval.py` 对 formal-v2、v4、v5 的记录离线重评，报告写明改了什么。判定原则如果由全组改变，所有系统按新原则重评，报告里两种判定都给出。
+2. 如果 Jinyan 决定做优化（缺陷清单 `HANDOFF_B.md` 第 7 节，最值得试的是换模型当审查者）：先事先登记（参照 `ROUND5_PREREG.md`），改了行为打 `freeze-v6`，结果单独报告。
+3. 课程公布报告模板和评估要求后：对照检查指标和篇幅，配合 C 排版。

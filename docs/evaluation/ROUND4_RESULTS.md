@@ -1,5 +1,8 @@
 # 第四轮正式实验：结果、诊断和下一步（2026-11-13）
 
+> **口径说明。** 本文是第四轮的记录。第 7.1、7.2 节建议的两件事已在第五轮完成：显示缺陷已修复，最终 B4 是 `full_system_v5`（85.8%）；那句共用指令的消融没有带来改善。见 `docs/evaluation/ROUND5_RESULTS.md`。
+
+
 读者：全组。数字来自 `results/formal-v4/results.md`（`scripts/report_results.py`）和 `scripts/iteration_metrics.py outputs/eval/formal-v4/all/records.jsonl`；记录在 `outputs/eval/formal-v4/`（备份在 `D:/COMP7608B_LLM/backup/eval/formal-v4`）。代码：提交 `335785c`，和标签 `freeze-v4` 的 agent 代码完全相同。
 
 ## 1. 实验

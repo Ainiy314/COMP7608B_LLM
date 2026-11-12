@@ -1,6 +1,6 @@
 # Presentation draft: slide outline and demo script
 
-**Draft by A, updated 2026-11-13 for round 4, for C.** The format and length are not announced yet (TBA);
+**Draft by A, updated 2026-11-13 with the final (round-5) results, for C.** The format and length are not announced yet (TBA);
 this draft assumes **about 10 minutes + Q&A** and 13 slides. Round-2 numbers come from
 `results/formal-v2/results.md` and report chapter 8; round-4 numbers come from `results/formal-v4/results.md` and the round-4 formal
 experiment (report chapter 7). Never mix the two. Slides in English; notes are short so that any of us can present.
@@ -126,7 +126,7 @@ recomputes → **158% (correct)**.
 ### Mode 1 — Live run (preferred if the network is reliable)
 
 1. Start: `run.bat` → backend http://localhost:8000, frontend http://localhost:5173. The page offers the
-   round-4 systems; the default (last in the list) is **B4 · review-time sensitivity**.
+   final systems (B1–B4); the default (last in the list) is **B4 · Proposed adaptive agent (round 5)**.
 2. Load the bike table with injected problems: `data/public/quality/bike_sharing_hour.csv`
    (**C: write the exact clicks for selecting or uploading a dataset**).
 3. Ask the U28 question (report Appendix A, U28).

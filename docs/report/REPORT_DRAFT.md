@@ -1,7 +1,7 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
 COMP7608B Final Report — **DRAFT v4, 2026-11-13 (rounds 4 and 5, with formal results).** Chapters 1, 3, 4 and 6 describe
-the current system (round 4, `configs/experiment_v4.json`). Chapter 7 has the round-4 formal results
+the final system (round 5, `configs/experiment_v5.json`, tag `freeze-v5`; round 4 differs only by a display defect, §7.10). Chapter 7 has the round-4 formal results
 (`results/formal-v4/`). Chapter 8
 keeps the round-2 formal experiment (formal-v2) and explains why verification was redesigned. Sections marked
 **[TODO]** wait for results or for the course template. Chapter owners follow `docs/team/WEEK_PLAN.md` §5
@@ -134,7 +134,7 @@ Tools:      data_inspection | python_analysis | sql_analysis | statistical_analy
             | verification (only in systems with verification)
 ```
 
-A *system* is a configuration (`configs/experiment_v4.json`), not separate code: the web UI, the API and the
+A *system* is a configuration (`configs/experiment_v5.json`), not separate code: the web UI, the API and the
 experiment runner construct every system through the same function, and **every dynamic system uses the same
 system prompt**. Systems differ only in their tool list and control-flow switches, so a difference between
 two systems is caused by a mechanism, not by prompt wording.

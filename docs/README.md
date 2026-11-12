@@ -1,6 +1,6 @@
-# 文档目录（2026-11-13，第四轮口径）
+# 文档目录（2026-11-13，最终版）
 
-组员先读 `team/WEEK_PLAN.md`（第 0 节起），再按自己的分工找下面的材料。
+组员先读 `team/ITERATIONS.md`、`team/ACHIEVEMENTS.md`，再读 `team/WEEK_PLAN.md` 和自己的交接说明（`team/HANDOFF_B.md` 或 `team/HANDOFF_C.md`）。
 实验结果（表格、图、演示回放）在仓库根目录的 `results/`，不在这里。
 
 | 目录 | 内容 | 谁用 |
@@ -14,7 +14,7 @@
 
 ## 口径
 
-- **当前系统 = 第四轮**（`configs/experiment_v4.json`；网页默认读它）：验证是 agent 选择的工具，代码只做护栏和发布前把关。
+- **当前系统 = 第五轮的 B4**（`full_system_v5`，`configs/experiment_v5.json`，标签 `freeze-v5`；网页默认读它）：验证是 agent 选择的工具，代码只做护栏和发布前把关。第四轮的结果在 `results/formal-v4/`，第五轮在 `results/formal-v5/`。
 - **formal-v2 = 第二轮的正式实验**（`configs/experiment.json`，代码标签 `freeze-v2`，结果在 `results/formal-v2/`）：验证由代码在固定时机自动运行。它的数字只出现在报告第 8 章“迭代历史”，不和第四轮的数字混用。
 - 报告里的每个数字都要能在结果文件或运行记录里查到；报告附录 A 由 `scripts/build_task_appendix.py --write` 生成，不要手改。
 

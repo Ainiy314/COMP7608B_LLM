@@ -122,7 +122,7 @@ agent 和其他工具一样选择它、填参数。代码执行并返回结构�
 | 提交前自查 | `agent/core.py` 的 `_hold_for_review`：控制流里的一个节点，由代码根据运行记录判断要不要停一次 | 没有。停下时状态里多一段代码算出的事实（哪些标出问题的列被用到、没被核实） |
 | 候选结果 | 敏感性工具返回两个结果，两者都是可引用的计算结果 | 没有。选哪个由 agent 的 `source_steps` 体现 |
 | 风险标记 | `agent/coverage.py` 的 `reliability_flag`：从运行记录算出 | 没有 |
-| 系统之间的区别 | 配置开关（`configs/experiment_v4.json`） | **所有动态系统共用同一段提示词**，B3 和 B4 的区别只在工具列表和控制流 |
+| 系统之间的区别 | 配置开关（`configs/experiment_v4.json`、`configs/experiment_v5.json`） | **所有动态系统共用同一段提示词**，B3 和 B4 的区别只在工具列表和控制流 |
 
 据此删掉了：共用提示词里“用另一个工具重算重要结果、填 `check_of`”一句（V3 的来源），SQL 工具卡片里“作为独立核对”的说法和 `check_of` 参数说明，以及 Python 工具卡片里“不设 keep_duplicates 就会验证失败”的说法（指已关闭的旧去重检查）。共用提示词里保留了两句：读状态时看“verification status”，以及“检查失败时根据原因调整做法”。它们只说明检查有结果时怎么反应，不要求做验证；B3 的检查状态永远为空，这两句对它不起作用。`tests/test_verification_tool.py` 按实验的方式构建 B3，确认它没有验证工具、没有检查、看到的内容里没有任何验证指示。原计划中的“每一步之后让模型判断可信度”本身就是一条提示词指令，**没有采用**，由控制流里的提交前自查代替。
 
@@ -143,7 +143,7 @@ agent 和其他工具一样选择它、填参数。代码执行并返回结构�
 | V7：文档 | 已统一为第四轮口径（2026-11-13）：`docs/design/ARCHITECTURE.md`、`RELIABILITY.md`、`docs/team/INTRODUCTION.md` 重写，旧版移到 `docs/archive/`；报告和幻灯片按第四轮改写，结果章节等正式实验 |
 | 网页 | 已适配：验证工具名称、系统发起的检查（“Run by the system”）、被停下的答案（“Held for review”）、可靠性标记、自查事实、审查意见；网页默认读 `configs/experiment_v4.json` |
 | 全部测试 | 后端 577 条、前端 92 条通过；原有测试只改了 1 处文字（“held or rejected”）和测试用的配置路径；前端测试数据按新接口重新生成 |
-| 实验配置 | `configs/experiment_v4.json`：B1、B2 与 formal-v2 相同可沿用；B3、固定 + 验证、B4 去掉自查（只差自查）、B4 需要重跑 |
+| 实验配置和结果 | formal-v4（`configs/experiment_v4.json`）和 formal-v5（`configs/experiment_v5.json`，缺陷修复后的最终 B4）都已完成，见 `docs/evaluation/ROUND4_RESULTS.md`、`ROUND5_RESULTS.md` |
 
 ## 8. 课程要求的七种能力，逐条对应
 

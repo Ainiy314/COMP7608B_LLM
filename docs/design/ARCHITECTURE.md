@@ -1,6 +1,6 @@
-# 系统架构（第四轮，2026-11-13）
+# 系统架构（最终版，第五轮，2026-11-13）
 
-读者：组员、想读代码的人。描述**当前代码**。第一到三轮（正式实验 formal-v2 所用，代码标签 `freeze-v2`）的设计记录在 `docs/archive/`。验证部分的细节见 `docs/design/RELIABILITY.md`。
+读者：组员、想读代码的人。描述**当前代码**（最终版本，标签 `freeze-v5`）。各轮的变化见 `docs/team/ITERATIONS.md`；第一到三轮的设计记录在 `docs/archive/`。验证部分的细节见 `docs/design/RELIABILITY.md`。
 
 ## 1. 系统做什么
 
@@ -46,19 +46,20 @@
 
 ## 5. 系统（实验的比较对象）
 
-当前配置 `configs/experiment_v4.json`（网页默认读它；`EXPERIMENT_CONFIG` 环境变量可改）：
+当前配置 `configs/experiment_v5.json`（网页默认读它；`EXPERIMENT_CONFIG` 环境变量可改）。正式实验用到的系统：
 
-| 系统 | 选择 | 验证工具 | 护栏 | 发布前自查 | 系统做敏感性（C） | 独立审查者（B） |
-|---|---|---|---|---|---|---|
-| B1 `no_tools` | 无工具，看前 20 行直接回答 | – | – | – | – | – |
-| B2 `fixed_no_verification` | 固定：数据检查 → Python | – | – | – | – | – |
-| B3 `dynamic_no_verification` | 动态 | 无 | 无 | 无 | – | – |
-| 固定 + 验证 `fixed_verification_v4` | 固定：检查 → Python → 验证 | 有（参数由模型填） | 有 | 无 | – | – |
-| B4 去掉自查 `full_system_v4_no_review`（消融：和 B4 只差发布前自查） | 动态 | 有 | 有，修订 | 无 | 无 | – |
-| **B4 `full_system_v4_auto`**（A + C，正式系统，2026-11-13 定） | 动态 | 有 | 有 | 有 | 有 | – |
-| B4 + 审查者 `full_system_v4_auto_reviewer`（试跑用，不进正式实验，留给 B） | 动态 | 有 | 有 | 有 | 有 | 有 |
+| 系统 | 选择 | 验证工具 | 护栏 | 发布前自查（含系统做敏感性） | 结果 |
+|---|---|---|---|---|---|
+| B1 `no_tools` | 无工具，看前 20 行直接回答 | – | – | – | 18.3% |
+| B2 `fixed_no_verification` | 固定：数据检查 → Python | – | – | – | 58.3% |
+| B3 `dynamic_no_verification` | 动态 | 无 | 无 | 无 | 82.5% |
+| 固定 + 验证 `fixed_verification_v4` | 固定：检查 → Python → 验证 | 有（参数由模型填） | 有 | 无 | 54.2% |
+| B4 去掉自查 `full_system_v4_no_review` | 动态 | 有 | 有，修订 | 无 | 84.2% |
+| B4 第四轮 `full_system_v4_auto` | 动态 | 有 | 有，修订 | 有 | 81.7% |
+| **B4（最终）`full_system_v5`** | 动态 | 有 | 有，修订 | 有；被停下的答案不再显示为“被检查驳回” | **85.8%** |
+| B3 / B4 删掉指令（消融，8 题）`*_noinstr` | 同 B3 / B4 最终版，删掉共用指令“按题目的要求处理数据问题” | | | | 5/24、6/24 |
 
-还有 `full_system_v4`、`full_system_v4_reviewer`（没有 C 的版本）和 `full_system_v4_no_revision`（同时去掉自查和修订，已被 `full_system_v4_no_review` 取代），只用于试跑。正式实验 formal-v2 的配置是 `configs/experiment.json`，代码标签 `freeze-v2`；第三轮 A7 试跑的配置是 `configs/experiment_v3.json`。
+B1、B2 的结果来自 formal-v2；B3、固定 + 验证、B4 去掉自查、B4 第四轮来自 formal-v4（`configs/experiment_v4.json`）；最终 B4 和消融来自 formal-v5。试跑用过的版本（`full_system_v4`、带审查者的 `*_reviewer`、`full_system_v4_no_revision`）仍在 `configs/experiment_v4.json` 里，不进正式结果；审查者（多 agent）留给 B 评估。formal-v2 的配置是 `configs/experiment.json`（标签 `freeze-v2`），第三轮 A7 试跑的配置是 `configs/experiment_v3.json`。
 
 ## 6. 网页和接口
 
@@ -78,7 +79,7 @@
 | D1 | B2 的固定顺序 | `data_inspection` → `python_analysis`，模型填参数 |
 | D2 | 固定 + 验证是否修订 | 不修订 |
 | D3 | 每个工具结果给模型看多少 | 每条约 800 字符（`MAX_OBSERVATION_DATA_CHARS`） |
-| D4 | 检查的松紧 | 第四轮答案检查不驳回；每步去重检查关闭 |
+| D4 | 检查的松紧 | 第四、五轮答案检查不驳回；每步去重检查关闭 |
 | D5 | B1 看多少行 | 20 行 |
 | D6、D7 | 评分和指标定义 | `evaluation/scoring.py`、`evaluation/metrics.py`，报告第 6 章 |
 | D8 | 任务集 | 40 题，B 正在复核 |
@@ -94,7 +95,7 @@
 - **数据检查不懂业务含义**：按统计规则报警，认不出“在合理范围内但无效”的值（如超出 0–20 分但不极端的成绩）。范围核对需要模型自己给出范围。
 - **护栏和答案检查的已知误报**：数字溯源会把换算、引用的数字当成无来源（第四轮只记录，不驳回）。
 - **【已在第五轮 `freeze-v5` 修复】被停下的答案显示为“REJECTED（failed verification）”（缺陷，第四轮正式实验后发现）**：第四轮答案检查只记录，但被自查停下的答案仍带着答案检查的结果，状态把它显示成被检查驳回；37 次停下里有 7 次 agent 因此去改来源数字，而不是处理数据问题。修复要改 `agent/state_view.py` 的 REJECTED 一行，并重跑 B4（`docs/evaluation/ROUND4_RESULTS.md` 第 7.1 节）。
-- **共用指令“按题目的要求处理数据问题”**：可能强化了字面理解，agent 的理由里反复出现“as the task specifies”（同上，第 5 节）。
+- **模型的字面理解倾向**：agent 的理由里反复出现“as the task specifies”；第五轮删掉相关的共用指令后也没有改善（`docs/evaluation/ROUND5_RESULTS.md`），是模型自身的倾向。
 - **提交前自查的那段说明是给模型看的文字**：它只陈述代码算出的事实，但仍是一种引导，报告里如实说明（`docs/evaluation/REQUIREMENT_AUDIT.md` 第 6 节）。
 - **基准里需要自我纠正的题少**：规则明确的题模型照做即可，见 `REQUIREMENT_AUDIT.md` V5。
 - 代码注释里引用的 `RELIABILITY.md` 某节、`DECISIONS.md`，多指第一到三轮的旧版，现存于 `docs/archive/`。
