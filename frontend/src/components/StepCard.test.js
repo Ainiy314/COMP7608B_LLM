@@ -314,3 +314,22 @@ describe('round 4 steps', () => {
     expect(wrapper.text()).toContain('pre-answer review')
   })
 })
+
+describe('round 4 steps, details', () => {
+  it('shows the facts a held answer was shown, and that a system step is itself a check', () => {
+    const held = {
+      step_id: 'step-2', step_index: 2, step_type: 'final_answer', title: 'Final Answer', status: 'rejected',
+      answer: { text: 'FINAL_ANSWER: 55', accepted: false, origin: 'review', note: 'Held once at the pre-answer review.',
+        verification_reason: "held once for review:   - verification step 3: the result of step 1 changes under exclude_outliers(cnt)", provenance: {}, declaration: {} },
+      events: [],
+    }
+    const heldCard = mount(StepCard, { props: { step: held, expanded: true } })
+    expect(heldCard.text()).toContain('Shown to the agent: - verification step 3: the result of step 1 changes under exclude_outliers(cnt)')
+    const system = {
+      step_id: 'step-3', step_index: 3, step_type: 'tool_action', title: 'Verification', status: 'completed', tool_name: 'verification',
+      selection: { selected_tool: 'verification', reason: 'run by the system', initiated_by: 'system', candidates: [] },
+      observation: { status: 'success', summary: 's', view: 'v', artifacts: [] }, events: [],
+    }
+    expect(mount(StepCard, { props: { step: system, expanded: true } }).text()).toContain('itself a check run by the system')
+  })
+})

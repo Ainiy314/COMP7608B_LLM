@@ -468,3 +468,18 @@ def test_b3_as_the_round4_experiment_builds_it_has_no_verification_of_any_kind()
         assert phrase not in seen, phrase
     b4 = build_system(next(s for s in config.systems if s.name == "full_system_v4_auto"), config, MockLLM(["{}"]))
     assert "verification" in b4.tools.names() and b4.config.review_auto_sensitivity
+
+
+def test_a_system_step_has_its_own_title_and_objective():
+    from agent.trajectory import build_trajectory
+
+    with_outlier = float(_rentals().loc[lambda d: d["workingday"] == 1, "cnt"].mean())
+    state = _round4_c([
+        _call("data_inspection", aspect="quality"),
+        _call("python_analysis", code=MEAN_CODE),
+        _answer(f"FINAL_ANSWER: {with_outlier}", [2]),
+        _answer("FINAL_ANSWER: 10.0", [4]),
+    ], reviewer=False)
+    step = next(s for s in build_trajectory(state) if s.tool_name == "verification")
+    assert step.title == "Verification"
+    assert step.subtask == "Pre-answer review: re-run step 2 with exclude_outliers(cnt) to see whether the answer depends on it"

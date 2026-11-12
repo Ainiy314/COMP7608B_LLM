@@ -50,8 +50,10 @@ STEP_STATUSES = (
 _TOOL_TITLES = {
     "data_inspection": "Data Inspection",
     "python_analysis": "Python Analysis",
+    "sql_analysis": "SQL Analysis",
     "statistical_analysis": "Statistical Analysis",
     "visualization": "Visualization",
+    "verification": "Verification",
 }
 
 # Internal event -> the step-level vocabulary a reader sees.
@@ -213,7 +215,16 @@ def _system_selection(obs: Observation) -> ToolSelectionRecord:
         reason=_SYSTEM_REASON,
         arguments=dict(obs.tool_input),
         timestamp=obs.timestamp,
+        next_objective=_system_objective(obs),
     )
+
+
+def _system_objective(obs: Observation) -> str:
+    args = obs.tool_input or {}
+    if obs.tool_name == "verification" and args.get("mode") == "sensitivity":
+        treatment = (obs.data or {}).get("treatment") or args.get("treatment")
+        return f"Pre-answer review: re-run step {args.get('step')} with {treatment} to see whether the answer depends on it"
+    return "Pre-answer review: a check run by the system"
 
 
 def _understanding_step(state: AnalysisState, events: list[AgentEvent]) -> TrajectoryStep | None:

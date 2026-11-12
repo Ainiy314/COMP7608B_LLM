@@ -26,6 +26,13 @@ const stateUpdate = computed(() => props.step.state_update)
 const newFindings = computed(() => stateUpdate.value?.new_findings ?? [])
 const understanding = computed(() => props.step.understanding)
 const answer = computed(() => props.step.answer)
+// For an answer held once (round 4): the facts or the reviewer's choice it was shown, from the backend's reason text.
+const heldFacts = computed(() => {
+  const a = answer.value
+  if (!a || a.accepted || !['review', 'candidate_review'].includes(a.origin)) return ''
+  const reason = (a.verification_reason || '').replace(/^held once(?: for review)?:\s*/, '')
+  return reason ? `Shown to the agent: ${reason}` : ''
+})
 
 // Copies the step's whole record (what the backend returned for it), not only what is expanded on screen.
 const copyState = ref('idle')
@@ -209,6 +216,7 @@ async function copyRecord() {
             {{ declarationText(answer.declaration) }}
           </p>
           <p v-if="answer.note" class="note">{{ answer.note }}</p>
+          <p v-if="heldFacts" class="note held-facts">{{ heldFacts }}</p>
         </section>
         <section v-if="selection?.reason">
           <h4>Why the agent answered now</h4>
@@ -239,7 +247,7 @@ async function copyRecord() {
       </section>
       <section v-else-if="!isUnderstanding && (step.observation || answer)" class="note-section">
         <h4>Verification</h4>
-        <p class="note">Not run for this step (verification disabled).</p>
+        <p class="note">{{ selection?.initiated_by === 'system' ? 'This step is itself a check run by the system; no guardrail runs on it.' : 'Not run for this step (verification disabled).' }}</p>
       </section>
 
       <section v-if="step.revision" class="revision">
