@@ -305,6 +305,19 @@ All systems use the same model (`deepseek-chat`) and limits (8 steps; two retrie
 systems share one system prompt; B3 has no verification tool and no verification instruction. B1 and B2
 are unchanged from round 2 and reuse its runs. B3 must be re-run: its prompt and tool cards changed (§8.3).
 
+**Why B3 has no guardrails.** The proposal defines B3 as an agent that "does not explicitly verify intermediate
+or final results", and its own list of verification methods includes detecting execution failures and
+suspicious outputs, validating results against known constraints, and independent recomputation — exactly
+what the guardrails do. B3 therefore has none of them. B3 still sees a tool error, because the error is the
+tool's output and appears in the state like any other result, and it may change its arguments or switch
+tools; reading the environment's feedback is part of acting, not verification. What B3 lacks is checking
+results that ran without error (NaN, out-of-range statistics, a recomputation that disagrees) and the
+revision these checks trigger. B3 vs. B4 thus measures the verification capabilities as a whole; the
+contribution of the pre-answer review alone is isolated by the B4-without-review ablation, which differs from
+B4 in nothing else. We did not add a separate guardrails-only ablation: in round 2, adding automatic checks to
+B3 changed success by +0.0 pp [−2.5, +2.5] (§8.1.3), and in the round-4 pilots guardrails led to a revision in
+2 of 25 B4 runs.
+
 ### 6.2 Answer scoring
 
 Every system must end its answer with a line `FINAL_ANSWER: <value>`; only that line is judged. Numbers use
