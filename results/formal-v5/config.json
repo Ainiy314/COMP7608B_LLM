@@ -1,0 +1,85 @@
+{
+  "_note": "Round 5 (docs/evaluation/ROUND5_PREREG.md, registered before the run): the held-answer defect fixed (code, all systems) and an ablation that removes the shared data-handling instruction. Systems not listed in _formal_systems are kept for the web UI and are unchanged from round 4.",
+  "_formal_systems": "full_system_v5 on all 40 tasks; dynamic_no_verification_noinstr and full_system_v5_noinstr on the 8 rule-incomplete tasks (U03 U10 U11 U13 U14 U16 U28 U29). B3 with the instruction reuses the round-4 runs.",
+  "seed": 0,
+  "repeats": 3,
+  "tasks_path": "data/benchmark_tasks.json",
+  "max_steps": 8,
+  "max_revisions": 2,
+  "fixed_tool_sequence": [
+    "data_inspection",
+    "python_analysis"
+  ],
+  "fixed_fill_arguments_with_llm": true,
+  "no_tools_max_rows": 20,
+  "ui_systems": [
+    "no_tools",
+    "fixed_no_verification",
+    "dynamic_no_verification",
+    "full_system_v5"
+  ],
+  "systems": [
+    {
+      "name": "no_tools",
+      "kind": "no_tools",
+      "label": "B1 · LLM without tools",
+      "description": "Baseline 1. The model answers from a preview of the table (first 20 rows) with no code and no tools."
+    },
+    {
+      "name": "fixed_no_verification",
+      "label": "B2 · Fixed tool-use agent",
+      "description": "Baseline 2. Tools run in a fixed order (data_inspection, then python_analysis); the LLM fills the arguments and writes the answer. No adaptation, no verification.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "dynamic_no_verification",
+      "label": "B3 · Dynamic tool use, no verification",
+      "description": "Baseline 3. The agent chooses each tool from the current state. It has no verification tool, no verification instruction and no checks.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "full_system_v5",
+      "label": "B4 · Proposed adaptive agent (round 5)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review). Round 5: a held answer is no longer shown to the agent as rejected by a check.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true
+    },
+    {
+      "name": "dynamic_no_verification_noinstr",
+      "label": "Ablation · B3 without the data-handling instruction",
+      "description": "Baseline 3. The agent chooses each tool from the current state. It has no verification tool, no verification instruction and no checks. The shared instruction to handle data-quality findings 'the way the task specifies' is removed.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": false,
+      "revision_enabled": false,
+      "data_handling_instruction": false
+    },
+    {
+      "name": "full_system_v5_noinstr",
+      "label": "Ablation · B4 without the data-handling instruction",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review). Round 5: a held answer is no longer shown to the agent as rejected by a check. The shared instruction to handle data-quality findings 'the way the task specifies' is removed.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": false,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true,
+      "data_handling_instruction": false
+    }
+  ]
+}

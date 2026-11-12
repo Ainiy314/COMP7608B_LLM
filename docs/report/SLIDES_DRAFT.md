@@ -66,16 +66,16 @@ Diagram (C's architecture figure, report §3.1):
 - New metric: **first answer vs. final answer** — did the agent correct itself?
 
 ### Slide 8 — Main result (1:00)
-Figure: `results/formal-v4/success.png`.
+Figure: `results/formal-v5/success.png`.
 | System | Success |
 |---|---|
 | B1 no tools | 18% |
 | B2 fixed | 58% |
 | B3 dynamic | 83% |
-| B4 (verification + review) | 82% |
+| B4 (final, round 5) | 86% |
 
-*Notes:* tools +40 pp; dynamic selection +24 pp (replicated); verification and review ≈ 0 on correctness
-(−0.8 pp [−5.0, +3.3]). Say it plainly, then show slides 10–11 for why.
+*Notes:* tools +40 pp; dynamic selection +24 pp (replicated); B3 → B4 +3.3 pp [+0.8, +6.7] — significant but small,
+and mostly not from self-correction (slide 11).
 
 ### Slide 9 — RQ1: dynamic selection (0:45)  (round-2 numbers, unchanged design)
 - B2 → B3: **+24 pp** [+10, +38]; without the 8 chart tasks **+8 pp** [−3, +21], not significant.
@@ -92,12 +92,12 @@ Figure: `results/formal-v4/success.png`.
 **U28 (test run):** answer 55% → review holds it → system re-runs without 99999 → agent: "a sentinel" →
 recomputes → **158% (correct)**.
 **U13 (formal run):** p jumps from 0.73 to 0.00004 without 99999; agent keeps 0.73 "as the task specifies".
-- Formal run: review held 37/120 answers; **0 changed** (wrong→right 0, right→wrong 0).
+- Round 4: review held 37/120 answers, **0 changed**; round 5 (display defect fixed): 35 held, **1 corrected**, 0 harmed.
 - The agent verified on its own in 15/120 runs.
 - Reliability flag: 64% of wrong answers flagged, 22% of right ones (B3's flag: 48% false alarms);
   unflagged answers 90% correct.
-- Why: a shared instruction to handle data problems "the way the task specifies"; and a defect that showed the
-  held answer as "rejected" (7/37).
+- Why: a display defect (fixed in round 5) and, mainly, the model's literal reading — removing the shared
+  instruction "handle it the way the task specifies" did not change it.
 
 ### Slide 12 — Limitations and what we would do next (0:45)
 - The model defends a literal reading even after naming a value impossible; a reviewer that is the same

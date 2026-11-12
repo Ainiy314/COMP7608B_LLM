@@ -30,6 +30,10 @@ ORDER = [
     ("fixed_verification_v4", "Fixed + verification tool"),
     ("full_system_v4_no_review", "B4 without review"),
     ("full_system_v4_auto", "B4 (round 4)"),
+    # round 5
+    ("full_system_v5", "B4 (round 5, fixed)"),
+    ("dynamic_no_verification_noinstr", "B3, instruction removed (8 tasks)"),
+    ("full_system_v5_noinstr", "B4 round 5, instruction removed (8 tasks)"),
 ]
 CATEGORIES = ["data_exploration", "aggregation", "statistical_analysis", "visualization", "multi_step"]
 

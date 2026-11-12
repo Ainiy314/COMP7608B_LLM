@@ -13,8 +13,8 @@
 - **第四轮（当前代码，`freeze-v4`）** 把验证改成 agent 选择的工具，加了发布前自查；网页已适配。试跑里出现过“第一次答错 → 自己核实 → 改对”（`docs/evaluation/ROUND4_TRIALS.md`）。
 - 第四轮正式实验已完成（11-13，480 次新运行，713 万 token）：B4 81.7%、B3 82.5%（−0.8pp [−5.0, +3.3]）；自查停下 37 次、**没有一次改变答案对错**；agent 主动验证 15/120 次；可靠性标记误报从 48% 降到 22%，检出 64%。原因和下一步见 `docs/evaluation/ROUND4_RESULTS.md`。报告第 7 章、9.1、11 已写入结果。
 
-- **第五轮（代码 `freeze-v5`，已提交，实验未跑）**：修复了“被停下的答案显示为被检查驳回”的缺陷；加了一个消融开关，删掉共用指令“按题目的要求处理数据问题”。实验设计已事先登记（`docs/evaluation/ROUND5_PREREG.md`）：修复后的 B4（`full_system_v5`）跑全部 40 题，B3、B4 删掉指令后各跑 8 道规则不完整题，共 168 次，约 330 万 token。
-- **我们已经取得了什么：`docs/team/ACHIEVEMENTS.md`（先读这份，答辩和报告都会用到）。**
+- **第五轮（代码 `freeze-v5`，实验已完成，结果见 `docs/evaluation/ROUND5_RESULTS.md`）**：修复了“被停下的答案显示为被检查驳回”的缺陷；加了一个消融开关，删掉共用指令“按题目的要求处理数据问题”。实验设计已事先登记（`docs/evaluation/ROUND5_PREREG.md`）：修复后的 B4（`full_system_v5`）跑全部 40 题，B3、B4 删掉指令后各跑 8 道规则不完整题，共 168 次，约 330 万 token。
+- **刚加入先读两份：`docs/team/ITERATIONS.md`（五轮迭代各做了什么、结果、为什么改）和 `docs/team/ACHIEVEMENTS.md`（我们取得了什么，答辩和报告都会用到）。**
 
 **按这个顺序读：**
 
@@ -104,8 +104,8 @@ B（Jinyan）、C 各有交接说明：`docs/team/HANDOFF_B.md`、`docs/team/HAN
 - [x] 提交 `freeze-v4`；第四轮正式实验
 - [x] 出结果；报告第 7 章、9.1、11 写入第四轮结果，formal-v2 保留为第 8 章迭代历史
 - [x] 第五轮代码：缺陷修复、指令消融开关、事先登记（`freeze-v5`）
-- [ ] 第五轮实验：`scripts/run_eval.py --config configs/experiment_v5.json`，`full_system_v5` 跑全部 40 题；`dynamic_no_verification_noinstr`、`full_system_v5_noinstr` 加 `--ids U03 U10 U11 U13 U14 U16 U28 U29`；结果按 `ROUND5_PREREG.md` 第 3 节判定，写进 `docs/evaluation/ROUND5_RESULTS.md` 和报告第 7 章
-- [ ] 报告 7.9 案例分析正文
+- [x] 第五轮实验（11-13，168 次，321 万 token）：`scripts/run_eval.py --config configs/experiment_v5.json`，`full_system_v5` 跑全部 40 题；`dynamic_no_verification_noinstr`、`full_system_v5_noinstr` 加 `--ids U03 U10 U11 U13 U14 U16 U28 U29`；结果按 `ROUND5_PREREG.md` 第 3 节判定，写进 `docs/evaluation/ROUND5_RESULTS.md` 和报告第 7 章
+- [x] 报告 7.9 案例分析正文；第 7.10 节第五轮结果；9.1、11 按第五轮改写
 - [ ] 按 B 的复核清单改任务（只修真正的错误），离线重评
 
 ### B：基准、评测方法和相关工作（负责人：Jinyan）

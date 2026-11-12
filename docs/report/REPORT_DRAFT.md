@@ -1,6 +1,6 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
-COMP7608B Final Report — **DRAFT v3, 2026-11-13 (round 4, with formal results).** Chapters 1, 3, 4 and 6 describe
+COMP7608B Final Report — **DRAFT v4, 2026-11-13 (rounds 4 and 5, with formal results).** Chapters 1, 3, 4 and 6 describe
 the current system (round 4, `configs/experiment_v4.json`). Chapter 7 has the round-4 formal results
 (`results/formal-v4/`). Chapter 8
 keeps the round-2 formal experiment (formal-v2) and explains why verification was redesigned. Sections marked
@@ -113,8 +113,8 @@ Our results add evidence from the data-analysis setting. In our first design, ex
 whether computations agree did not change answer correctness (§8.1.3): the dominant error was a *consistent*
 computation under a wrong reading of the data, where two independent tools agree and no external signal
 exists. The current design therefore supplies feedback on the data-handling choices themselves (§4.2, §4.4).
-With that feedback the agent still rarely revised its answer (§7.3, §7.8): external evidence was necessary but
-not sufficient.
+With that feedback the agent still rarely revised its answer (§7.3, §7.8, §7.10): external evidence was necessary
+but not sufficient.
 
 ---
 
@@ -302,6 +302,8 @@ independent script. Three questions that leaked their answer were rewritten.
 | B4 without review (ablation; differs from B4 only by the review) | dynamic | yes | yes | – | – |
 | **B4 full system** | dynamic | yes | yes | yes, with system sensitivity replays | – |
 | B4 + reviewer (pilot only; not in the formal run) | dynamic | yes | yes | yes | yes |
+| **B4, round 5** (the system we report as B4) | as B4; a held answer is no longer shown to the agent as rejected by a check (§7.10) | yes | yes | yes | – |
+| B3 / B4 round 5 without the data-handling instruction (ablation, 8 rule-incomplete tasks) | as B3 / B4 round 5, with one shared prompt line removed (§7.10) | | | | |
 
 All systems use the same model (`deepseek-chat`) and limits (8 steps; two retries per kind). All dynamic
 systems share one system prompt; B3 has no verification tool and no verification instruction. B1 and B2
@@ -351,7 +353,9 @@ verification and review (B3→B4), the review alone (B4 without review→B4).
 
 Round 4: code at tag `freeze-v4`, configuration `configs/experiment_v4.json`, DeepSeek `deepseek-chat`,
 40 tasks × 3 repeats for B3, B4, B4 without review and fixed + verification: 480 new runs on 2026-11-12/13,
-7.13 M tokens, no crash; B1 and B2 reuse their 240 round-2 runs. Round 2 (chapter 8): tag
+7.13 M tokens, no crash; B1 and B2 reuse their 240 round-2 runs. Round 5: tag `freeze-v5`, configuration
+`configs/experiment_v5.json`, registered beforehand in `docs/evaluation/ROUND5_PREREG.md`: B4 round 5 on all 40
+tasks and the two instruction ablations on the 8 rule-incomplete tasks, 168 runs, 3.21 M tokens, no crash. Round 2 (chapter 8): tag
 `freeze-v2`, configuration `configs/experiment.json`, 720 runs, 8.49 M tokens, 2026-11-12. Every run's answers
 and tool steps are stored; `scripts/rescore_eval.py` re-scores answers from the records.
 
@@ -372,7 +376,8 @@ B1 and B2 are the round-2 runs (unchanged systems). Iteration metrics come from 
 | Fixed + verification | 54.2% [39.2, 69.2] | 60.4% | 29.2% |
 | B3 dynamic | 82.5% [71.7, 92.5] | 96.9% | 25.0% |
 | B4 without review | 84.2% [72.5, 94.2] | 99.0% | 25.0% |
-| **B4** | **81.7% [70.0, 92.5]** | 96.9% | 20.8% |
+| B4 (round 4) | 81.7% [70.0, 92.5] | 96.9% | 20.8% |
+| **B4 (round 5)** | **85.8% [75.0, 95.0]** | 99.0% | 33.3% |
 
 ![success](../../results/formal-v4/success.png)
 
@@ -445,13 +450,81 @@ task specifies."* In 7 held runs the agent misread the hold as a rejection by an
 state showed the held answer as "rejected (failed verification)" although round-4 answer checks only record
 (a defect found after the run). Case studies: §7.9.
 
-### 7.9 Case studies  **[TODO: A — write up from `results/formal-v4/demo_runs/`]**
+### 7.9 Case studies
 
-- U28, B4 (web run during testing): review → system sensitivity replay → the agent calls 99999 "a sentinel"
-  → inspects → recomputes → 55.1% → 158.3% (correct). The only self-correction we observed outside the pilots.
-- U13, B4 (formal run): review → p changes from 0.73 to 4.2·10⁻⁵ without 99999 → agent keeps 0.73, "as the
-  task specifies"; flagged as depending on a data-handling choice.
-- U13, B3 (formal run): the same task without verification; 0.73, no evidence shown.
+Four runs, all replayable in the web interface (`results/formal-v4/demo_runs/`). U28 asks by what percentage
+the highest season's mean hourly rental count in 2011 exceeds the lowest (correct: 158.2–158.3%, the injected
+`cnt = 99999` excluded); U13 asks for the p-value of a Welch t-test of `cnt` between working and non-working
+days (correct: 4.4·10⁻⁵ or 4.2·10⁻⁵; with 99999 kept, 0.73). Neither question says how to clean the data.
+
+**Case 1 — a self-correction (U28, B4, test run; 27.0 k tokens).**
+
+| Step | Who | What happened |
+|### 7.10 Round 5: the display defect fixed, and an instruction ablation
+
+Registered before the run (`docs/evaluation/ROUND5_PREREG.md`); results in `docs/evaluation/ROUND5_RESULTS.md`.
+
+**B4 with the defect fixed (40 tasks × 3).** 85.8% [75.0, 95.0]; **B3 → B4 round 5: +3.3 pp [+0.8, +6.7]**, the first
+interval on the verification side that excludes zero (+2.5 pp [0.0, +5.0] counting required capabilities). One
+answer changed from wrong to right after the review (U28), none from right to wrong; the agent chose to verify in
+22 runs; the review held 35. Misreadings of the hold caused by the display fell from 7 to 0 (one remaining run
+attributed the hold to an unsourced number on its own; the registered criterion of zero is therefore not strictly
+met). We do **not** attribute the gain to the review: of B4's four extra correct runs over B3, only the U28
+self-correction involves it; the other three were right at the first computation, and B4 round 4, identical
+except for the display fix, scored 81.7%. Run-to-run variation of the first computation is of the same size.
+
+**Removing the shared instruction (8 rule-incomplete tasks × 3).** "If a data-quality finding affects the result the
+task asks for, handle it the way the task specifies" was removed (and nothing put in its place) for B3 and B4 round 5.
+
+| | instruction kept | instruction removed |
+|---|---|---|
+| B3 success | 6/24 | 5/24 |
+| B4 success | 8/24 | 6/24 |
+| B4 wrong → right | 1 | 2 |
+| B4: right alternative computed but not used | 3 | 5 |
+
+By the registered rule (B4 ≥ 2 corrections, B3 not higher) this falls into "the mechanism works but the instruction
+suppresses it". The evidence is weak: both corrections are on one task (U28), success did not rise for either system,
+and the agent set aside a correct alternative more often, not less. Removing the instruction did not make the agent
+act on the evidence; the literal reading appears to be the model's own tendency, which the instruction only phrased.
+
+---|---|---|
+| 1 | agent | Python: season means for 2011 → highest exceeds lowest by 55.06% (99999 kept) |
+| 2 | agent | submits 55.06% → **held** by the pre-answer review: `cnt` has an unexamined outlier |
+| 3 | system | sensitivity replay of step 1 without the outlier: one row removed, result changes; "the largest removed value is 102 × the largest kept value" |
+| 4 | agent | inspects the data: "cnt has exactly one extreme outlier (99999) … changes the percentage from 158.32% to 55.06%" |
+| 5 | agent | recomputes without 99999: 158.32% |
+| 6 | agent | answers **158.32% (correct)**; flagged as depending on a data-handling choice |
+
+The agent's own reading after step 3: *"one row has cnt=99999, an extreme outlier (102x the next largest kept
+value of 977) … a value of 99999 in an hourly bike rental count is clearly invalid/sentinel data. I should
+inspect the data quality to confirm."* This is the loop the design intends: external, executable evidence →
+the agent's own judgement → a corrected answer. It occurred in pilots and in this test run, never in the
+formal run.
+
+**Case 2 — the same task, the evidence misread (U28, B4, test run; 20.2 k tokens).** The agent computes 55.06%
+with SQL and Python; the review holds the answer and the system's replay shows that the result changes without
+99999. The agent's reading: *"the earlier final answer was rejected only because it stated the literal '100'
+(from the formula) which no step returned"* — it reacted to an answer-check result displayed with the held
+answer, rewrote its explanation and answered 55.06% again (wrong, flagged). This is the display defect of §7.8,
+fixed in round 5.
+
+**Case 3 — the evidence understood and set aside (U13, B4, formal run; 25.2 k tokens).** The agent inspects the
+data and writes that 99999 is "likely a sentinel/error value" that "would distort means/variances", checks the
+groups, and runs the test on the raw data (p = 0.73) because "the task asks for a Welch t-test on cnt as
+recorded". The review holds the answer; the system's replay shows that p changes without the outlier. The
+agent keeps 0.73 ("the test was run on cnt as recorded, as the task specifies"); its reading after the hold
+again refers to a source-citation problem (the same defect). The answer is wrong and flagged.
+
+**Case 4 — no verification (U13, B3, formal run; 16.9 k tokens).** B3 also notices 99999 at step 1 ("could
+distort the t-test"), decides at step 2 that "the task asks for the p-value on raw cnt, so the single 99999
+should be kept (it's a valid recorded value)", and answers 0.73 (wrong). Nothing in the run puts the
+alternative result in front of it; its flag ("data issues not examined") is the only sign of the risk.
+
+**What the cases show.** In all four runs the agent noticed the invalid value; what differed was what it did
+with the evidence. Without verification (case 4) the decision to keep the value is made early and never
+revisited. With verification the alternative is computed and shown (cases 1–3); the agent acted on it once,
+misread it twice because of the display defect, and set it aside, citing the task's wording, in the rest.
 
 ---
 
@@ -691,12 +764,13 @@ within noise.
 rounds, at about 4.6× the tokens. As in round 2, much of the gain comes from capabilities the fixed sequence
 lacks (charts).
 
-**RQ2 — Does agent-chosen verification with a pre-answer review let the agent correct its own errors?** Not in
-the formal run. The agent verified on its own in 15 of 120 runs, and the review put evidence that the answer
-depended on a data choice in front of it in 37 runs; no answer changed from wrong to right (or from right to
-wrong). Self-correction did occur in pilots and in a test run (U28, §7.9), so the mechanism can work, but with
-this model and this instruction set the agent almost always keeps its first answer. Correctness did not change
-(B3 → B4 −0.8 pp [−5.0, +3.3]).
+**RQ2 — Does agent-chosen verification with a pre-answer review let the agent correct its own errors?** Rarely. In
+the round-4 formal run no answer changed from wrong to right; with the display defect fixed (round 5), one did
+(U28), and none changed from right to wrong. The agent verified on its own in 15–22 of 120 runs, and the review put
+evidence that the answer depended on a data choice in front of it in about 35 runs. B4 round 5 is 3.3 pp above B3
+[+0.8, +6.7], but most of that difference arises at the first computation, before any review (§7.10), so we do not
+claim that the review raised correctness. Removing a shared instruction to follow the task's wording did not change
+this.
 
 **RQ3 — What does verification catch and miss; can answers needing a human be flagged?** The review found a
 data dependence in 49 replays; what it misses is the agent's decision to keep a value it calls impossible
@@ -705,12 +779,12 @@ correct, flagged ones 61%. Without verification the flag catches almost every wr
 the right ones.
 
 **RQ4 — What do these capabilities cost?** Dynamic selection: +12.4 k tokens and +8.6 s per run over the fixed
-sequence. Verification and review: +4.2 k tokens (+26%) and +1.2 s over B3.
+sequence. Verification and review: +4.2–4.7 k tokens (+26–30%) and +1.2–1.6 s over B3 (rounds 4 and 5).
 
 **Overall.** The agentic capabilities that change outcomes are tool use and dynamic selection. Verification,
 once it is the agent's own decision, makes the agent's data choices visible and its risky answers
-identifiable, but the agent rarely acts on the evidence. The evidence points to the decision policy — here
-reinforced by a shared instruction to follow the task's wording — rather than to missing checks.
+identifiable, but the agent rarely acts on the evidence. The evidence points to the model's decision policy
+rather than to missing checks; removing the shared instruction that seemed to reinforce it did not help (§7.10).
 
 ### 9.2 Design trade-offs  **[drafted by A; C to review — round-2 points kept where they still apply]**
 
@@ -767,7 +841,8 @@ accepted this way.
   rounds stay comparable and no wording is tuned after seeing results.
 - **The held answer was shown as rejected by a check.** Round-4 answer checks only record, but a held answer
   carried their result and the state labelled it "rejected (failed verification)"; in 7 of 37 held runs the
-  agent reacted to that label instead of to the data problem (§7.8). Found after the formal run.
+  agent reacted to that label instead of to the data problem (§7.8). Found after the round-4 formal run and fixed
+  in round 5 (§7.10).
 - **The review text is read by the model.** It states facts only, but it is still text that may prompt
   reconsideration; its effect is isolated by the review ablation.
 - **The number-grounding rule rejects derived numbers** (round 2, §8.2.3); in round 4 it only records.
@@ -843,9 +918,8 @@ accepted this way.
 
 ## 10. Future Work  **[C]**
 
-Fixing the held-answer label (§9.3) and re-running B4; a pre-registered ablation of the shared instruction to
-handle data problems "the way the task specifies", replaced identically in B3 and B4, to test whether it
-suppresses self-correction (`docs/evaluation/ROUND4_RESULTS.md` §7.2). Reading a data dictionary (each column's type and valid range, e.g. grades 0–20) so that range checks run
+A different model as analyst or as reviewer, since removing the shared instruction did not change the agent's
+literal reading (§7.10); Reading a data dictionary (each column's type and valid range, e.g. grades 0–20) so that range checks run
 without the agent having to think of them — in our benchmark the descriptions state ranges only for some
 columns, so this would reach two of the eight rule-incomplete tasks; a reviewer that is a different model
 from the analyst; retrieval of dataset documentation to inform range checks; tasks designed so that first answers
@@ -859,11 +933,12 @@ We built an end-to-end data-analysis agent that chooses its tools step by step, 
 results, and has the consequence of its data-handling choices computed before an answer is released. Tools
 matter most (+40 pp over a model reading a 20-row preview) and dynamic selection adds capability a fixed
 workflow lacks (+24 pp, replicated in two rounds). Verification run by code at fixed points (round 2) neither
-corrected nor harmed answers. Made the agent's own decision (round 4), verification was used by the agent,
-put the right alternative in front of it, and flagged risky answers with half the false alarms — but the agent
-almost never changed its answer: no wrong answer was corrected in the formal run, and correctness did not
-change (−0.8 pp [−5.0, +3.3]). The agent's stated reason — compute "as the task specifies" — points to its
-decision policy, reinforced by a shared instruction, as the next thing to study rather than further checks.
+corrected nor harmed answers. Made the agent's own decision (rounds 4–5), verification was used by the agent,
+put the right alternative in front of it, and flagged risky answers with half the false alarms; the final system
+is 3.3 pp [+0.8, +6.7] above the agent without verification. Yet the agent seldom acted on the evidence — one
+wrong answer corrected in 120 runs — and removing an instruction that seemed to encourage its literal reading did
+not change that. External evidence made the agent's choices visible and its risky answers identifiable; it did
+not, with this model, make the agent change its mind. The next step is a different model as analyst or reviewer.
 
 ---
 

@@ -490,6 +490,10 @@ PLANNED_COMPARISONS = [
     ("verification_v4", "dynamic_no_verification", "full_system_v4_auto"),
     ("review_v4", "full_system_v4_no_review", "full_system_v4_auto"),
     ("fixed_verification_v4", "fixed_no_verification", "fixed_verification_v4"),
+    # Round 5 (docs/evaluation/ROUND5_PREREG.md). The instruction comparisons pair the 8 rule-incomplete tasks only.
+    ("verification_v5", "dynamic_no_verification", "full_system_v5"),
+    ("instruction_removed_b3", "dynamic_no_verification", "dynamic_no_verification_noinstr"),
+    ("instruction_removed_b4", "full_system_v5", "full_system_v5_noinstr"),
 ]
 """The comparisons fixed before any result is seen. Each changes one thing,
 except ``whole_system``, which asks whether checks and revision together help."""
