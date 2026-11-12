@@ -641,6 +641,10 @@ accepted this way.
 - **Few tasks need self-correction.** In tasks whose question states the cleaning rule the first answer is
   usually right, so there is nothing to correct; evidence on self-correction comes mainly from the 8
   rule-incomplete tasks.
+- **A shared prompt line may reinforce literal readings.** Since round 1 the selection prompt says to handle a
+  data-quality finding "the way the task specifies"; when the task specifies nothing, this may support the
+  model's choice to leave the data unchanged. It is identical for every system and was kept unchanged so that
+  rounds stay comparable and no wording is tuned after seeing results.
 - **The review text is read by the model.** It states facts only, but it is still text that may prompt
   reconsideration; its effect is isolated by the review ablation.
 - **The number-grounding rule rejects derived numbers** (round 2, §8.2.3); in round 4 it only records.
