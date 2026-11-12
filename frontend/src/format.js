@@ -10,6 +10,7 @@ const TOOL_LABELS = {
   sql_analysis: 'SQL Analysis',
   statistical_analysis: 'Statistical Analysis',
   visualization: 'Visualization',
+  verification: 'Verification',
 }
 
 const TOOL_ICONS = {
@@ -18,6 +19,7 @@ const TOOL_ICONS = {
   sql_analysis: '🗄',
   statistical_analysis: '📊',
   visualization: '📈',
+  verification: '🧪',
 }
 
 export function toolLabel(name) {
@@ -48,6 +50,53 @@ const STATUS = {
 
 export function statusMeta(status) {
   return STATUS[status] || { label: String(status), symbol: '•', cls: 'neutral' }
+}
+
+// A final answer held once (round 4) is not a rejection: the agent was shown facts and decided again.
+const HELD = {
+  review: { label: 'Held for review', symbol: '⏸', cls: 'warn' },
+  candidate_review: { label: 'Held: reviewer chose the other result', symbol: '⏸', cls: 'warn' },
+}
+
+export function stepStatusMeta(step) {
+  const origin = step?.answer?.origin
+  if (step?.step_type === 'final_answer' && step.answer && !step.answer.accepted && HELD[origin]) return HELD[origin]
+  return statusMeta(step?.status)
+}
+
+// The answer's reliability flag (agent/coverage.py). It says whether the data problems the answer's
+// computation touched were examined -- not whether the answer is right.
+const RELIABILITY = {
+  verified: { text: 'Data issues examined', cls: 'ok' },
+  no_findings: { text: 'No data issues found', cls: 'ok' },
+  sensitive: { text: '⚑ Depends on a data-handling choice', cls: 'warn' },
+  unverified_choice: { text: '⚑ Data issues not examined', cls: 'warn' },
+  disagreement: { text: '⚑ Recomputation disagreed', cls: 'warn' },
+  source_unknown: { text: '⚑ Source of the answer unknown', cls: 'warn' },
+}
+
+export function reliabilityMeta(reliability) {
+  if (!reliability || !reliability.flag) return null
+  return RELIABILITY[reliability.flag] || { text: reliability.flag, cls: 'neutral' }
+}
+
+export function reliabilityText(reliability) {
+  const facts = reliability?.facts
+  if (!facts) return ''
+  const parts = []
+  for (const u of facts.unverified || []) parts.push(`${u.column}: ${u.kind} not examined`)
+  for (const s of facts.sensitive || []) parts.push(`step ${s.step} changes under ${s.treatment}`)
+  for (const d of facts.disagreements || []) parts.push(`${d.second_tool} disagrees with step ${d.step}`)
+  if (!parts.length) return ''
+  return (reliability.for_review ? 'Worth a human check: ' : '') + parts.join('; ')
+}
+
+export function candidateReviewText(review) {
+  if (!review || review.status !== 'ok') return ''
+  const chosen = review.choice === 'alternative' ? `the result after ${review.treatment}` : 'the result on all rows'
+  const final = review.final_analyst_choice
+  const followed = final ? (final === review.choice ? ' The agent followed it.' : ' The agent kept the other result.') : ''
+  return `Independent reviewer chose ${chosen}: ${review.reason}${followed}`
 }
 
 // The outcome of a check (agent/state.py OUTCOME_*) -> display text and CSS class.

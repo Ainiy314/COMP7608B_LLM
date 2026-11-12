@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { analyze, getHealth, getRun, getRuns, getSystems } from './api'
-import { declarationText, outcomeMeta, sourceText } from './format'
+import { candidateReviewText, declarationText, outcomeMeta, reliabilityMeta, reliabilityText, sourceText } from './format'
 import StepTimeline from './components/StepTimeline.vue'
 import AnalysisStatePanel from './components/AnalysisStatePanel.vue'
 import RunHistory from './components/RunHistory.vue'
@@ -168,13 +168,18 @@ const runSummary = computed(() => {
       <div class="answer-head">
         <h2>Answer</h2>
         <span v-if="verifiedLabel" :class="['badge', verifiedLabel.cls]">{{ verifiedLabel.text }}</span>
-        <span v-if="answer.n_rejected" class="badge warn">{{ answer.n_rejected }} rejected before this</span>
+        <span v-if="answer.n_rejected" class="badge warn">{{ answer.n_rejected }} held or rejected before this</span>
+        <span v-if="reliabilityMeta(answer.reliability)" :class="['badge', 'reliability-badge', reliabilityMeta(answer.reliability).cls]">
+          {{ reliabilityMeta(answer.reliability).text }}
+        </span>
       </div>
       <p class="answer-text">{{ answer.text || '(no final answer produced)' }}</p>
       <p v-if="sourceText(answer.provenance)" class="note source-line">{{ sourceText(answer.provenance) }}</p>
       <p v-if="declarationText(answer.declaration)" :class="['note', 'declaration-line', `declaration-${answer.declaration.status}`]">
         {{ declarationText(answer.declaration) }}
       </p>
+      <p v-if="reliabilityText(answer.reliability)" class="note reliability-line">{{ reliabilityText(answer.reliability) }}</p>
+      <p v-if="candidateReviewText(answer.candidate_review)" class="note reviewer-line">{{ candidateReviewText(answer.candidate_review) }}</p>
       <p v-if="result.unresolved_questions?.length" class="note">
         Open questions noted during the run: {{ result.unresolved_questions.join('; ') }}
       </p>

@@ -284,3 +284,33 @@ describe('StepCard shows only what the backend provided', () => {
     expect(open(step).text()).toContain('Not run for this step')
   })
 })
+
+// Round 4: a check the system ran at the pre-answer review, and an answer held once for that review.
+describe('round 4 steps', () => {
+  const systemCheck = {
+    step_id: 'step-4', step_index: 4, step_type: 'tool_action', title: 'verification', status: 'completed',
+    tool_name: 'verification',
+    selection: { selected_tool: 'verification', reason: 'run by the system at the pre-answer review (not chosen by the agent)', initiated_by: 'system', candidates: [] },
+    arguments: { mode: 'sensitivity', step: 2, treatment: 'exclude_outliers', column: 'cnt', initiated_by: 'review' },
+    observation: { status: 'success', summary: 'exclude_outliers(cnt) removes 1 of 12 rows and changes the result of step 2', view: 'step 2 re-run ... CHANGED', artifacts: [] },
+    events: [],
+  }
+  const heldAnswer = {
+    step_id: 'step-3', step_index: 3, step_type: 'final_answer', title: 'Final Answer', status: 'rejected',
+    answer: { text: 'FINAL_ANSWER: 16674.8', accepted: false, origin: 'review', note: 'Held once at the pre-answer review: the facts below were shown to the agent, which then decided.', provenance: {}, declaration: {} },
+    events: [],
+  }
+
+  it('marks a step the system ran and names the verification tool', () => {
+    const wrapper = mount(StepCard, { props: { step: systemCheck, expanded: true } })
+    expect(wrapper.text()).toContain('Run by the system')
+    expect(wrapper.text()).toContain('Verification')
+  })
+
+  it('shows a held answer as held, with its note', () => {
+    const wrapper = mount(StepCard, { props: { step: heldAnswer, expanded: true } })
+    expect(wrapper.text()).toContain('Held for review')
+    expect(wrapper.text()).not.toContain('Answer rejected')
+    expect(wrapper.text()).toContain('pre-answer review')
+  })
+})

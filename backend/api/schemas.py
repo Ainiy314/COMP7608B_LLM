@@ -130,6 +130,9 @@ class SelectionOut(BaseModel):
     next_objective: str = ""
     candidate_tools: list[str] = Field(default_factory=list)
     candidates: list[CandidateOut] = Field(default_factory=list)
+    initiated_by: str = "agent"
+    """``agent`` (the model chose this step) or ``system`` (round 4: run at the
+    pre-answer review)."""
 
 
 class StepObservationOut(BaseModel):
@@ -258,6 +261,11 @@ class FinalAnswerOut(BaseModel):
     verified: bool | None = None
     verification_reason: str = ""
     origin: str | None = None
+    reliability: dict[str, Any] | None = None
+    """Round 4: the answer's reliability flag (``agent/coverage.py``):
+    flag, for_review, and the facts it rests on."""
+    review_note: str = ""
+    candidate_review: dict[str, Any] | None = None
     n_attempts: int = 0
     n_rejected: int = 0
 

@@ -1,8 +1,10 @@
 # Adaptive Data Analysis Agent
 
-Research prototype studying whether dynamic tool selection, explicit
-verification, and adaptive revision improve LLM-based data-analysis
-agents. Full research spec: [`CLAUDE.md`](CLAUDE.md).
+Research prototype studying whether dynamic tool selection, agent-chosen
+verification, and a pre-answer review improve LLM-based data-analysis
+agents. Current design (round 4): [`docs/design/ARCHITECTURE.md`](docs/design/ARCHITECTURE.md)
+and [`docs/design/RELIABILITY.md`](docs/design/RELIABILITY.md); team documents
+start at [`docs/README.md`](docs/README.md).
 
 ```
 Vue Frontend (frontend/)
@@ -12,8 +14,9 @@ FastAPI Backend (backend/)
 Agent Core (agent/)
   AnalysisState, ToolSelector, ToolExecutor, Verifier, Reviser
       |
-ToolRegistry -> DataInspectionTool, PythonAnalysisTool,
-                StatisticalAnalysisTool, VisualizationTool  (tools/)
+ToolRegistry -> DataInspectionTool, PythonAnalysisTool, SQLAnalysisTool,
+                StatisticalAnalysisTool, VisualizationTool,
+                VerificationTool (systems with verification only)  (tools/)
 ```
 
 The frontend never contains agent reasoning -- it submits tasks, lets you
@@ -137,7 +140,7 @@ cd frontend && npm run build   # production build
   * `events.py` -- `AgentEvent`/`EventType`, the real-time-ready event
     log stored on `AnalysisState.events` (a future WebSocket/SSE endpoint
     can just forward these; no agent redesign needed).
-* `tools/` -- the five semantic tools and `ToolRegistry`/`ToolSpec`. Each
+* `tools/` -- the six tools and `ToolRegistry`/`ToolSpec`. Each
   tool defines `describe_result()`, the compact form of its output that the
   LLM reads (scalars in full, series/dataframes as previews, plots as their
   underlying numbers) -- never a raw DataFrame or image.
@@ -148,11 +151,12 @@ cd frontend && npm run build   # production build
 * `baselines/` -- Baseline 1 (`no_tools.py`); Baselines 2/3 are `Agent`
   configurations.
 * `evaluation/` -- task schema (`tasks.py`), answer scoring, metrics and
-  the experiment runner; `configs/experiment.json` defines the systems
-  (baselines + 2x2 + revision-off ablations) and
-  `python scripts/run_eval.py` runs them.
-* `docs/design/DECISIONS.md` -- experimental-design choices the team still has to make
-  (Baseline 2's tool sequence and the task set block the experiment).
+  the experiment runner. `configs/experiment_v4.json` defines the current
+  (round-4) systems and is what the web UI offers (override with the
+  `EXPERIMENT_CONFIG` environment variable); `configs/experiment.json` is the
+  round-2 (formal-v2) configuration and the runner's default;
+  `python scripts/run_eval.py --config <file> --out <dir>` runs them.
+* `docs/design/ARCHITECTURE.md` section 8 -- the experimental-design decisions (`DECISION[Dn]` in the code).
 * `docs/` -- project documents (team plan, report and slides drafts, design
   notes, course materials); start from `docs/README.md`.
 * `tests/` -- unit + integration tests; none require a real API key.
@@ -161,9 +165,9 @@ cd frontend && npm run build   # production build
 
 ## Tools
 
-`tools/registry.py` registers five semantic tools: the four analysis
-tools plus `sql_analysis`, which gives an independent computation path for
-cross-checking results. Each tool's `name`/`description`/`input_schema`/cost/reliability come
+`tools/registry.py` registers five analysis tools; systems with verification
+(round 4) also get `verification`, a tool the agent chooses to collect evidence
+about an earlier result. Each tool's `name`/`description`/`input_schema`/cost/reliability come
 from `tools/base.py`'s `ToolSpec` and are what the LLM sees when
 `ToolSelector` (`agent/selector.py`) makes a dynamic-selection decision.
 
@@ -171,9 +175,10 @@ from `tools/base.py`'s `ToolSpec` and are what the LLM sees when
 |---|---|---|---|---|---|
 | `data_inspection` | `tools/data_inspection.py` | Schema, dtypes, missing values, duplicates, descriptive stats, data-quality report | *(none)* | `aspect`: `overview` \| `schema` \| `missing` \| `duplicates` \| `describe` \| `quality`; optional `columns` subset | 0.1 / 0.98 |
 | `python_analysis` | `tools/python_analysis.py` | General tabular computation: filter / group / aggregate / transform / clean | `code` | Arbitrary pandas/numpy snippet run against `df`, must assign to `result`; assigning `df` replaces the working dataset for later steps | 0.35 / 0.85 |
-| `sql_analysis` | `tools/sql_analysis.py` | Read-only SQL over the working dataset (table `data`): aggregation, grouping, ranking; an independent check of a python result | `query` | One `SELECT` (or `WITH ... SELECT`); optional `check_of` (step number of a scalar result to cross-check). No statistical functions. | 0.2 / 0.9 |
+| `sql_analysis` | `tools/sql_analysis.py` | Read-only SQL over the working dataset (table `data`): aggregation, grouping, filtering, ranking | `query` | One `SELECT` (or `WITH ... SELECT`). No statistical functions. | 0.2 / 0.9 |
 | `statistical_analysis` | `tools/statistical_analysis.py` | Statistical tests, correlation, confidence intervals | `test`, `columns` | `test`: `ttest_ind` \| `pearsonr` \| `chi2_contingency` \| `describe_ci`; `confidence` (for `describe_ci`) | 0.3 / 0.95 |
 | `visualization` | `tools/visualization.py` | Plots that support reasoning: distributions, group comparisons, trends | `kind`, `x` | `kind`: `histogram` \| `bar` \| `scatter` \| `line` \| `box`; optional `y`, `group_by` | 0.4 / 0.9 |
+| `verification` | `tools/verification.py` | Evidence about an earlier result; never changes the data, never decides which result is right | `mode` | `sensitivity` (re-run a step under `drop_duplicates` / `exclude_outliers` / `drop_missing` / `drop_non_numeric` / `keep_range`), `range_check` (`column`, `low`, `high`), `recompute` (another `tool` + `arguments`, compared with `step`) | 0.2 / 0.95 |
 
 `estimated_cost`/`expected_reliability` are hand-set priors, not learned
 or measured at runtime -- they're decision factors handed to the LLM
@@ -275,6 +280,6 @@ frontend's test fixtures from the real backend code path, and
 
 ## Research scope
 
-Kept intentionally out of scope for this milestone (and generally, per
-CLAUDE.md section 18): MCP, multi-agent orchestration, RAG,
-fine-tuning, long-term memory, packaging/deployment.
+Out of scope: MCP, RAG, fine-tuning, long-term memory across runs,
+packaging/deployment. Multi-agent collaboration exists only as an optional
+second role (an independent reviewer, `agent/reviewer.py`, off by default).

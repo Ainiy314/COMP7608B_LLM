@@ -31,3 +31,18 @@ def sample_df() -> pd.DataFrame:
 @pytest.fixture
 def sample_state(sample_df: pd.DataFrame) -> AnalysisState:
     return AnalysisState(task="test task", dataframe=sample_df)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _web_api_on_the_formal_v2_config():
+    """The API tests were written against the formal-v2 systems
+    (``configs/experiment.json``) and keep testing them; the web UI's own
+    default is the round-4 config (``backend/api/service.py``), tested in
+    ``tests/test_verification_tool.py``."""
+    previous = os.environ.get("EXPERIMENT_CONFIG")
+    os.environ["EXPERIMENT_CONFIG"] = os.path.join(os.path.dirname(__file__), "..", "configs", "experiment.json")
+    yield
+    if previous is None:
+        os.environ.pop("EXPERIMENT_CONFIG", None)
+    else:
+        os.environ["EXPERIMENT_CONFIG"] = previous

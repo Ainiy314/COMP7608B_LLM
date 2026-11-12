@@ -25,6 +25,7 @@ class ToolExecutor:
     def execute(self, state: AnalysisState, tool_name: str, arguments: dict[str, Any]) -> Observation:
         started = time.perf_counter()
         state.last_input_dataframe = state.dataframe
+        state.step_inputs[state.step_count] = state.dataframe
         rows_before, columns_before = len(state.dataframe), [str(c) for c in state.dataframe.columns]
         result = self._run_tool(tool_name, state, arguments)
         latency_ms = (time.perf_counter() - started) * 1000

@@ -56,6 +56,21 @@ def render_state_for_llm(state: "AnalysisState") -> str:
     if rejected:
         why = "failed verification" if rejected[-1].outcome == "failure" else "rests on an unstable result"
         lines.append(f"REJECTED FINAL ANSWER ({why}): {rejected[-1].answer!r}")
+    held = [a for a in state.answer_attempts if a.origin == "review"]
+    if held and state.review_note:
+        lines.append(
+            f"ANSWER HELD ONCE FOR REVIEW: {held[-1].answer!r}. Established from the run record "
+            "(facts, not a judgement of the answer):"
+        )
+        lines.append(state.review_note)
+    review = state.candidate_review
+    if review and review.get("status") == "ok" and not review.get("agrees"):
+        lines.append(
+            f"INDEPENDENT REVIEW of verification step {review['verification_step']} (a reviewer who saw the task, "
+            f"both results and the facts about the differing rows, not your reasoning): it chose the result "
+            f"{'after ' + str(review['treatment']) if review['choice'] == 'alternative' else 'on all rows as computed'}. "
+            f"Reason: {review['reason']}"
+        )
     if state.failures:
         lines.append(f"FAILURES: {state.failures}")
 

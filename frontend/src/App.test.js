@@ -129,7 +129,7 @@ describe('App', () => {
     const wrapper = mount(App)
     await run(wrapper)
     expect(wrapper.text()).toContain('✗ Answer rejected')
-    expect(wrapper.get('.answer-card').text()).toContain('1 rejected before this')
+    expect(wrapper.get('.answer-card').text()).toContain('1 held or rejected before this')
     expect(wrapper.get('.answer-card').text()).toContain('Total sales are 2054.2.')
   })
 

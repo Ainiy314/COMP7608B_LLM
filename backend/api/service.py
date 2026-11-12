@@ -12,6 +12,8 @@ uses. So a system means the same thing in a demo run and in an experiment.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import io
 import os
 
@@ -38,7 +40,8 @@ PLOTS_DIR = REPO_ROOT / "outputs" / "plots"
 
 # The proposed adaptive agent (Baseline 4). Requests without a ``system`` get it,
 # which is also the default ``AgentConfig`` behaviour the API had before systems existed.
-DEFAULT_SYSTEM = "full_system"
+# The system a request without ``system`` runs: the last one the UI lists (the proposed
+# system in every config: full_system in formal-v2, full_system_v4_auto in round 4).
 
 
 def get_health() -> HealthResponse:
@@ -62,19 +65,28 @@ def load_dataset(dataset: DatasetSource) -> pd.DataFrame:
     raise ValueError(f"unknown dataset kind {dataset.kind!r}")
 
 
+def web_config_path() -> Path:
+    """The experiment config the web UI offers systems from: the current
+    design (round 4) unless ``EXPERIMENT_CONFIG`` names another file. The
+    experiment runner's own default stays ``configs/experiment.json`` (formal-v2)."""
+    import os
+
+    return Path(os.environ.get("EXPERIMENT_CONFIG") or (REPO_ROOT / "configs" / "experiment_v4.json"))
+
+
 def list_systems() -> SystemsResponse:
     """The systems the UI offers, in the order the experiment config lists them."""
-    config = load_experiment_config()
+    config = load_experiment_config(web_config_path())
     by_name = {s.name: s for s in config.systems}
     return SystemsResponse(
         systems=[_system_out(by_name[name]) for name in config.ui_systems],
-        default=DEFAULT_SYSTEM,
+        default=config.ui_systems[-1],
     )
 
 
 def resolve_system(name: str, overrides: dict | None = None) -> tuple[ExperimentConfig, SystemSpec]:
     """Look a system up by name in the experiment config and apply request overrides."""
-    config = load_experiment_config()
+    config = load_experiment_config(web_config_path())
     matches = [s for s in config.systems if s.name == name]
     if not matches:
         raise ValueError(f"unknown system {name!r}; available: {[s.name for s in config.systems]}")
@@ -130,7 +142,7 @@ def run_analysis(request: AnalyzeRequest, llm: LLMInterface | None = None) -> An
     if not request.task or not request.task.strip():
         raise ValueError("task must not be empty")
 
-    name = request.system or DEFAULT_SYSTEM
+    name = request.system or load_experiment_config(web_config_path()).ui_systems[-1]
     overrides = request.config.model_dump() if request.config else None
     config, spec = resolve_system(name, overrides)
 

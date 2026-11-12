@@ -153,7 +153,8 @@ def build_system(
                 f"system {spec.name!r} uses fixed tool selection but 'fixed_tool_sequence' is not set "
                 "in the experiment config (experimental-design decision D1, see DECISIONS.md)"
             )
-        settings["fixed_tool_sequence"] = list(config.fixed_tool_sequence)
+        # A system may name its own fixed order (round 4: fixed + verification).
+        settings["fixed_tool_sequence"] = list(spec.agent_config.get("fixed_tool_sequence") or config.fixed_tool_sequence)
     return Agent(llm=llm, tools=tools or ToolRegistry(), config=AgentConfig(**settings))
 
 

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { artifactUrl } from '../api'
 import { copyText } from '../clipboard'
-import { argumentText, declarationText, fmtScore, outcomeMeta, sourceText, statusMeta, stepIcon, stepSummary, toolLabel } from '../format'
+import { argumentText, declarationText, fmtScore, outcomeMeta, sourceText, stepIcon, stepStatusMeta, stepSummary, toolLabel } from '../format'
 
 const props = defineProps({
   step: { type: Object, required: true },
@@ -12,7 +12,7 @@ const emit = defineEmits(['toggle'])
 
 const isUnderstanding = computed(() => props.step.step_type === 'task_understanding')
 const isFinal = computed(() => props.step.step_type === 'final_answer')
-const meta = computed(() => statusMeta(props.step.status))
+const meta = computed(() => stepStatusMeta(props.step))
 const summary = computed(() => stepSummary(props.step))
 const icon = computed(() => stepIcon(props.step))
 const bodyId = computed(() => `body-${props.step.step_id}`)
@@ -50,6 +50,7 @@ async function copyRecord() {
         <span class="step-index">{{ label }}</span>
         <span class="step-icon" aria-hidden="true">{{ icon }}</span>
         <span class="step-title">{{ step.title }}</span>
+        <span v-if="step.selection?.initiated_by === 'system'" class="badge neutral system-step">⚙ Run by the system</span>
         <span v-if="step.revision" class="badge revision">↻ Revision</span>
         <span :class="['badge', meta.cls]">{{ meta.symbol }} {{ meta.label }}</span>
       </button>

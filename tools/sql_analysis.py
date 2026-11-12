@@ -43,11 +43,7 @@ class SQLAnalysisTool(Tool):
     description = (
         "Run one read-only SQL SELECT over the working dataset, which is the table "
         f"'{TABLE_NAME}' (its columns are the dataset's columns). Use it for aggregation, "
-        "grouping, filtering, ranking, or to compute a quantity a second way as an "
-        "independent check of a python_analysis result. To check an earlier result, set "
-        "'check_of' to that result's step number: the numbers of the two results are compared "
-        "automatically (by name where both results name them, e.g. a group label or a column "
-        "name; otherwise by value). SQL is strict about types: text in a numeric column needs an explicit "
+        "grouping, filtering and ranking. SQL is strict about types: text in a numeric column needs an explicit "
         "CAST, and CAST('unknown' AS REAL) silently becomes 0. SQLite has no statistical functions "
         "(no t-test, no p-values, no CDFs): use it for sums, counts, means, grouping and ranking, "
         "and use statistical_analysis for tests."
@@ -71,14 +67,6 @@ class SQLAnalysisTool(Tool):
                 "description": (
                     f"One read-only SQL SELECT over the table '{TABLE_NAME}'. "
                     "Example: \"SELECT region, AVG(delivery_days) AS mean FROM data GROUP BY region\""
-                ),
-            },
-            "check_of": {
-                "type": "integer",
-                "description": (
-                    "Optional. The step number of an earlier result this query should reproduce "
-                    "(one number, or a table with the same group labels or column names). The "
-                    "verifier compares the numbers."
                 ),
             },
         }

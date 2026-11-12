@@ -100,9 +100,8 @@ class PythonAnalysisTool(Tool):
             "keep_duplicates": {
                 "type": "boolean",
                 "description": (
-                    "Optional. Set to true only when the task wants exact duplicate rows counted as "
-                    "they are. Without it, a result that changes once duplicate rows are removed "
-                    "fails verification."
+                    "Optional. Set to true when exact duplicate rows are counted on purpose; "
+                    "the choice is recorded with the step."
                 ),
             },
         }

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from agent.coverage import FindingCoverageCheck
 from agent.answer_checks import (
     AnalysisDeclarationCheck,
     AnalysisSupportCheck,
@@ -564,6 +565,7 @@ class Verifier:
         strategies: list[VerificationStrategy] | None = None,
         answer_checks: list[AnswerCheck] | None = None,
         disabled: set[str] | None = None,
+        finding_coverage: bool = False,
     ) -> None:
         disabled = disabled or set()
         self.strategies = [
@@ -587,6 +589,8 @@ class Verifier:
             if c.name not in disabled
         ]
         self.declaration_check = None if AnalysisDeclarationCheck.name in disabled else AnalysisDeclarationCheck()
+        # A7 is opt-in (added after freeze-v2): off, every check behaves exactly as in the formal experiment.
+        self.coverage_check = FindingCoverageCheck() if finding_coverage and FindingCoverageCheck.name not in disabled else None
 
     def verify(self, state: "AnalysisState", observation: "Observation") -> VerificationResult:
         applied = [s.check(state, observation) for s in self.strategies if s.applies_to(observation)]
@@ -598,6 +602,7 @@ class Verifier:
         answer: str,
         source_steps: list[int] | None = None,
         analysis: dict[str, Any] | None = None,
+        data_handling: list[dict[str, str]] | None = None,
     ) -> VerificationResult:
         """``source_steps``: the steps the model declared as the answer's source.
         ``analysis``: what it declared about how the answer was computed.
@@ -616,6 +621,10 @@ class Verifier:
             declaration, contradiction = self.declaration_check.check(state, analysis, verified_steps)
             if contradiction is not None:
                 applied.append(contradiction)
+        if self.coverage_check is not None:
+            # A7: flagged columns the answer's chain uses need a stated handling.
+            verified_steps = list((record or {}).get("verified_source_steps") or [])
+            applied.append(self.coverage_check.check(state, verified_steps, data_handling))
         combined = _combine(applied, empty_reason="no final-answer checks enabled")
         combined.evidence = {**combined.evidence, "declaration": declaration}
         if record is not None:

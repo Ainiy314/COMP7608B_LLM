@@ -36,6 +36,9 @@ from typing import Literal
 
 import pandas as pd
 
+from agent.coverage import reliability_flag, review_facts, review_text
+from agent.reviewer import CandidateReviewer, analyst_choice
+from tools.verification import VerificationTool
 from agent.declaration import unchecked_declaration
 from agent.events import EventType
 from agent.executor import ToolExecutor
@@ -73,6 +76,35 @@ class AgentConfig:
     task_understanding_enabled: bool = True
     disabled_verification_checks: list[str] = field(default_factory=list)
     """Names of verification checks to switch off (DECISION[D4])."""
+    verification_tool_enabled: bool = False
+    """Round 4: the agent has the ``verification`` tool (``tools/verification.py``)
+    and decides itself whether and how to verify. Off: the tool does not exist
+    for this system (B3 has no verification of any kind)."""
+    answer_review_enabled: bool = False
+    """Round 4: the first final answer is held back once when the code finds
+    that its computation used flagged columns no verification examined, or
+    rests on a step whose result depends on a data-handling choice. The agent
+    sees the facts and decides; the next answer is not held again."""
+    review_auto_sensitivity: bool = False
+    """Round 4, C: when the pre-answer review finds a flagged column the answer
+    used and no verification examined, the system runs the ``verification``
+    sensitivity for it (at most two, as visible steps marked
+    ``initiated_by='review'``). No change: the concern is settled and the
+    answer is not held for it. A change: both candidates are shown (and judged
+    by the independent reviewer when that is on); the analyst decides."""
+    candidate_review_enabled: bool = False
+    """Round 4, B: when a sensitivity run showed that the answer depends on a
+    data-handling choice, an independent reviewer (``agent/reviewer.py``, a
+    separate LLM call with a restricted context) chooses between the two
+    candidate results. Not binding: if it differs from the analyst's choice,
+    the answer is held once and the analyst decides."""
+    answer_checks_blocking: bool = True
+    """Whether a failed or unstable *answer* check holds the answer back
+    (rounds 1-3). Round 4 sets it to False: answer checks are recorded and feed
+    the reliability flag, but do not reject; step guardrails still apply."""
+    finding_coverage_enabled: bool = False
+    """A7 finding coverage (``agent/coverage.py``). Added after freeze-v2 and
+    off by default, so the formal-v2 systems are unchanged."""
 
 
 class Agent:
@@ -95,11 +127,20 @@ class Agent:
         self.config = config or AgentConfig()
         self.selector = selector or self._default_selector()
         self.executor = executor or ToolExecutor(self.tools)
-        self.verifier = verifier or Verifier(disabled=set(self.config.disabled_verification_checks))
+        self.verifier = verifier or Verifier(
+            disabled=set(self.config.disabled_verification_checks),
+            finding_coverage=self.config.finding_coverage_enabled,
+        )
         self.reviser = reviser or Reviser(
             max_revisions=self.config.max_revisions, max_tool_error_retries=self.config.max_tool_error_retries
         )
         self.understander = understander or TaskUnderstander(self.llm)
+        if self.config.verification_tool_enabled and "verification" not in self.tools:
+            # A copy: a registry shared with other systems must not gain the tool.
+            self.tools = ToolRegistry([self.tools.get(n) for n in self.tools.names()] + [VerificationTool()])
+            self.executor = executor or ToolExecutor(self.tools)
+            if selector is None:
+                self.selector = self._default_selector()
 
     def _default_selector(self) -> SelectorProtocol:
         if self.config.tool_selection_mode == "fixed":
@@ -231,6 +272,7 @@ class Agent:
         # How the model says the answer was computed: also a statement. With
         # verification off it is kept and not checked.
         analysis = getattr(decision, "analysis", None)
+        data_handling = getattr(decision, "data_handling", None)
         if not self.config.verification_enabled:
             return self._accept_answer(
                 state,
@@ -240,11 +282,15 @@ class Agent:
                 declaration=unchecked_declaration(analysis),
             )
 
-        verification = self._check_answer(state, answer, declared, analysis)
+        verification = self._check_answer(state, answer, declared, analysis, data_handling)
         provenance = verification.evidence.get("provenance") or _unchecked_provenance(declared)
         declaration = verification.evidence.get("declaration") or unchecked_declaration(analysis)
-        # Only failure and unstable keep an answer back.
-        if not verification.blocks_answer:
+        if self._hold_for_review(state, answer, verification, provenance, declaration, declared):
+            return False
+        if self._hold_for_candidate_review(state, answer, verification, provenance, declaration, declared):
+            return False
+        # Only failure and unstable keep an answer back (and only while answer checks block).
+        if not verification.blocks_answer or not self.config.answer_checks_blocking:
             return self._accept_answer(
                 state,
                 answer,
@@ -288,18 +334,134 @@ class Agent:
             declaration=declaration,
         )
 
+    def _hold_for_review(self, state, answer, verification, provenance, declaration, declared) -> bool:
+        """The one pre-answer review (round 4). Holds the first answer back when
+        the code establishes that it used flagged columns no verification step
+        examined, or that a step it rests on changes under another data
+        treatment, or that a recomputation disagreed. It only shows facts; it
+        does not say which answer is right, and it never holds twice."""
+        if not self.config.answer_review_enabled or state.answer_reviewed:
+            return False
+        answer_step = state.step_count  # C below adds steps; the held answer belongs to this one
+        sources = list((provenance or {}).get("verified_source_steps") or declared or [])
+        facts = review_facts(state, sources)
+        auto = self.config.review_auto_sensitivity
+        if auto and facts["unverified"]:
+            self._review_sensitivity(state, facts)
+            facts = review_facts(state, sources)
+        # Without C, a dependence the agent itself showed is the reviewer's case (when it is on), not a reason to hold.
+        sensitive = facts["sensitive"] if (auto or not self.config.candidate_review_enabled) else []
+        if not (facts["unverified"] or sensitive or facts["disagreements"]):
+            return False
+        if auto and self.config.candidate_review_enabled and facts["sensitive"] and state.candidate_review is None:
+            self._run_candidate_review(state, answer, sources, facts)
+        state.answer_reviewed = True
+        state.review_note = review_text(facts)
+        held = state.record_answer_attempt(
+            answer,
+            verified=None,
+            verification_reason="held once for review: " + state.review_note.replace("\n", " "),
+            accepted=False,
+            origin="review",
+            outcome=verification.outcome,
+            provenance=provenance,
+            declaration=declaration,
+        )
+        held.step = answer_step
+        state.add_event(EventType.STATE_UPDATED, action="final_answer", metadata={"review": facts})
+        return True
+
+    _REVIEW_TREATMENT = {
+        "outliers": "exclude_outliers",
+        "non_numeric_text": "drop_non_numeric",
+        "missing_values": "drop_missing",
+        "negative_values": "keep_range",
+    }
+    _REVIEW_ORDER = ("outliers", "non_numeric_text", "negative_values", "missing_values")
+    _REVIEW_MAX_CHECKS = 2
+
+    def _review_sensitivity(self, state: AnalysisState, facts: dict) -> None:
+        """C: the system runs the sensitivity the review needs, as visible
+        ``verification`` steps marked ``initiated_by='review'``. One per flagged
+        (column, kind), most consequential kinds first, on the latest replayable
+        step that used the column; never past ``max_steps``."""
+        replayable = {o.step for o in state.observations if o.tool_name in ("python_analysis", "sql_analysis", "statistical_analysis")}
+        items = sorted(facts["unverified"], key=lambda i: self._REVIEW_ORDER.index(i["kind"]) if i["kind"] in self._REVIEW_ORDER else 9)
+        done = 0
+        for item in items:
+            if done >= self._REVIEW_MAX_CHECKS or state.step_count + 1 >= self.config.max_steps:
+                break
+            steps = [s for s in item["used_in_steps"] if s in replayable]
+            if not steps:
+                continue
+            arguments = {
+                "mode": "sensitivity",
+                "step": max(steps),
+                "treatment": self._REVIEW_TREATMENT[item["kind"]],
+                "column": item["column"],
+                "initiated_by": "review",
+            }
+            if item["kind"] == "negative_values":
+                arguments.update(low=0, high=1e300)  # finite: the run record must stay strict JSON
+            state.next_step()
+            state.add_event(EventType.TOOL_STARTED, tool="verification", metadata={"initiated_by": "review"})
+            observation = self.executor.execute(state, "verification", arguments)
+            state.add_event(
+                EventType.TOOL_COMPLETED,
+                tool="verification",
+                observation={"status": observation.status.value, "summary": observation.summary},
+                metadata={"initiated_by": "review"},
+            )
+            done += 1
+
+    def _run_candidate_review(self, state: AnalysisState, answer: str, sources: list[int], facts: dict) -> dict:
+        step = facts["sensitive"][0]["verification_step"]
+        observation = next(o for o in state.observations if o.step == step)
+        review = CandidateReviewer(self.llm).review(state, observation)
+        review["analyst_choice"] = analyst_choice(answer, sources, observation)
+        review["agrees"] = review.get("choice") is not None and review.get("choice") == review["analyst_choice"]
+        state.candidate_review = review
+        state.add_event(EventType.STATE_UPDATED, action="final_answer", metadata={"candidate_review": review})
+        return review
+
+    def _hold_for_candidate_review(self, state, answer, verification, provenance, declaration, declared) -> bool:
+        """Round 4, B. One independent review per run, on the first sensitivity
+        result in the answer's chain that changed. Holds the answer once when
+        the reviewer's choice differs from the analyst's."""
+        if not self.config.candidate_review_enabled or state.candidate_review is not None:
+            return False
+        sources = list((provenance or {}).get("verified_source_steps") or declared or [])
+        facts = review_facts(state, sources)
+        if not facts["sensitive"]:
+            return False
+        review = self._run_candidate_review(state, answer, sources, facts)
+        if review.get("status") != "ok" or review["agrees"]:
+            return False
+        state.record_answer_attempt(
+            answer,
+            verified=None,
+            verification_reason=f"held once: the independent reviewer chose the {review['choice']} result ({review['reason']})",
+            accepted=False,
+            origin="candidate_review",
+            outcome=verification.outcome,
+            provenance=provenance,
+            declaration=declaration,
+        )
+        return True
+
     def _check_answer(
         self,
         state: AnalysisState,
         answer: str,
         declared_sources: list[int] | None = None,
         analysis: dict | None = None,
+        data_handling: list | None = None,
     ):
         """Run the answer checks and record their combined result."""
         state.add_event(
             EventType.VERIFICATION_STARTED, action="final_answer", metadata={"declared_source_steps": declared_sources}
         )
-        verification = self.verifier.verify_final(state, answer, declared_sources, analysis)
+        verification = self.verifier.verify_final(state, answer, declared_sources, analysis, data_handling)
         state.record_verification(
             passed=verification.passed,
             reason=verification.reason,
@@ -347,6 +509,14 @@ class Agent:
             declaration=declaration,
         )
         state.final_answer = answer
+        record = provenance or {}
+        sources = list(record.get("verified_source_steps") or record.get("declared_source_steps") or [])
+        state.reliability = reliability_flag(state, sources)
+        review = state.candidate_review
+        if review and review.get("status") == "ok":
+            examined = next((o for o in state.observations if o.step == review["verification_step"]), None)
+            if examined is not None:
+                review["final_analyst_choice"] = analyst_choice(answer, sources, examined)
         state.add_event(
             EventType.FINAL_RESULT,
             reason=answer,

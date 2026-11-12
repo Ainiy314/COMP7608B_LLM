@@ -158,3 +158,39 @@ describe('analysis declaration (a status of its own, apart from the check outcom
     expect(declarationBadge({ status: 'contradicted' })).toBe('declaration: contradicted')
   })
 })
+
+// ---- round 4: held answers, system-initiated steps, reliability flag, reviewer
+import { candidateReviewText, reliabilityMeta, reliabilityText, stepStatusMeta, toolLabel as label4 } from './format'
+
+describe('round 4 display helpers', () => {
+  it('labels the verification tool', () => {
+    expect(label4('verification')).toBe('Verification')
+  })
+
+  it('shows a held answer as held, not as rejected', () => {
+    const held = { step_type: 'final_answer', status: 'rejected', answer: { accepted: false, origin: 'review' } }
+    expect(stepStatusMeta(held).label).toBe('Held for review')
+    const rejected = { step_type: 'final_answer', status: 'rejected', answer: { accepted: false, origin: 'selector' } }
+    expect(stepStatusMeta(rejected).label).toBe('Answer rejected')
+  })
+
+  it('describes the reliability flag and its facts without claiming correctness', () => {
+    const reliability = {
+      flag: 'unverified_choice',
+      for_review: true,
+      facts: { unverified: [{ column: 'cnt', kind: 'outliers' }], sensitive: [], disagreements: [] },
+    }
+    expect(reliabilityMeta(reliability).cls).toBe('warn')
+    expect(reliabilityText(reliability)).toBe('Worth a human check: cnt: outliers not examined')
+    expect(reliabilityMeta(null)).toBeNull()
+    expect(reliabilityText({ flag: 'no_findings', facts: { unverified: [], sensitive: [], disagreements: [] } })).toBe('')
+  })
+
+  it("reports the reviewer's choice and whether the agent followed it", () => {
+    const review = { status: 'ok', choice: 'alternative', treatment: 'exclude_outliers(cnt)', reason: '99999 is impossible', final_analyst_choice: 'original' }
+    expect(candidateReviewText(review)).toBe(
+      'Independent reviewer chose the result after exclude_outliers(cnt): 99999 is impossible The agent kept the other result.',
+    )
+    expect(candidateReviewText({ status: 'error' })).toBe('')
+  })
+})

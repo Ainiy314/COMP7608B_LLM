@@ -126,7 +126,12 @@ def build_trajectory(state: AnalysisState, artifact_url: ArtifactUrl | None = No
     if fallback is not None:  # its FINAL_RESULT event is stamped with the last decision's step number
         _detach_last_final_event(events_by_step, fallback.step)
 
-    for selection in sorted(state.tool_selections, key=lambda s: s.step):
+    selections = list(state.tool_selections)
+    chosen = {s.step for s in selections}
+    for obs in state.observations:  # steps the system ran itself (round 4, C: initiated_by=review)
+        if obs.step not in chosen:
+            selections.append(_system_selection(obs))
+    for selection in sorted(selections, key=lambda s: s.step):
         if selection.selected_tool == "(none)":
             steps.append(_final_answer_step(state, selection, events_by_step.get(selection.step, [])))
         else:
@@ -184,12 +189,31 @@ def final_answer_summary(state: AnalysisState) -> dict[str, Any]:
         "declaration": dict(accepted.declaration) if accepted else {},
         "verification_reason": accepted.verification_reason if accepted else "",
         "origin": accepted.origin if accepted else None,
+        "reliability": state.reliability,
+        "review_note": state.review_note,
+        "candidate_review": state.candidate_review,
         "n_attempts": len(state.answer_attempts),
         "n_rejected": sum(1 for a in state.answer_attempts if not a.accepted),
     }
 
 
 # ---- step builders --------------------------------------------------------------------------------
+
+
+_SYSTEM_REASON = "run by the system at the pre-answer review (not chosen by the agent)"
+
+
+def _system_selection(obs: Observation) -> ToolSelectionRecord:
+    """A stand-in selection for a step the agent did not choose, so the step
+    is shown in order with its observation. Marked by its reason and by
+    ``initiated_by`` in the arguments."""
+    return ToolSelectionRecord(
+        step=obs.step,
+        selected_tool=obs.tool_name,
+        reason=_SYSTEM_REASON,
+        arguments=dict(obs.tool_input),
+        timestamp=obs.timestamp,
+    )
 
 
 def _understanding_step(state: AnalysisState, events: list[AgentEvent]) -> TrajectoryStep | None:
@@ -256,7 +280,10 @@ def _tool_step(
 
 def _final_answer_step(state: AnalysisState, selection: ToolSelectionRecord, events: list[AgentEvent]) -> TrajectoryStep:
     n = selection.step
-    attempt = next((a for a in state.answer_attempts if a.step == n and a.origin == "selector"), None)
+    attempt = next(
+        (a for a in reversed(state.answer_attempts) if a.step == n and a.origin in ("selector", "review", "candidate_review")),
+        None,
+    )
     verification = next((v for v in reversed(state.verifications) if v.step == n and v.scope == "final"), None)
     revision = next((r for r in reversed(state.revisions) if r.step == n), None)
 
@@ -322,6 +349,7 @@ def _selection_dict(selection: ToolSelectionRecord) -> dict[str, Any]:
         "expected_reliability": selection.expected_reliability,
         "estimated_cost": selection.estimated_cost,
         "next_objective": selection.next_objective,
+        "initiated_by": "system" if selection.reason == _SYSTEM_REASON else "agent",
         "candidate_tools": list(selection.candidate_tools),
         "candidates": [dict(c) for c in selection.candidates],
     }
@@ -376,6 +404,10 @@ def _answer_dict(attempt: AnswerAttempt) -> dict[str, Any]:
     note = ""
     if attempt.origin == "max_steps":
         note = "The step budget ran out; this is a best-effort answer and was not verified."
+    elif attempt.origin == "review":
+        note = "Held once at the pre-answer review: the facts below were shown to the agent, which then decided."
+    elif attempt.origin == "candidate_review":
+        note = "Held once: the independent reviewer chose the other candidate result; the agent then decided."
     return {
         "text": attempt.answer,
         "outcome": attempt.outcome,

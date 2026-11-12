@@ -2,6 +2,19 @@
 
 读者：项目成员。最后核对：2026-10-11。
 
+> **第四轮变更（2026-11-12）。** 本表登记的是第一到三轮（formal-v2）的检查。第四轮的变化见 `docs/design/RELIABILITY.md` 开头的说明框和 `docs/evaluation/REQUIREMENT_AUDIT.md` 第 3、7 节。简表：
+>
+> | ID | 第四轮状态 |
+> |---|---|
+> | S1、S2、S4、S6 | 保留，作为护栏（S6 由 `verification` 的 `recompute` 触发，不再用 `check_of`） |
+> | S3 | 保留 |
+> | S5 | 第四轮配置里关闭，由 `verification` 的 `sensitivity` 代替（Q17 解决） |
+> | S7 | 不变，只记录 |
+> | A1–A4 | 照常运行和记录，第四轮不驳回答案 |
+> | A5、A6 | 以 `verification` 工具的 `sensitivity` 模式实现，由 agent 选择 |
+> | A7 | `agent/coverage.py`：第三轮试跑（驳回式）无效；第四轮改为提交前自查的事实和风险标记 |
+> | R1 | 未实现 |
+
 ## 0. 用途和分工
 
 | 文档 | 负责什么 |

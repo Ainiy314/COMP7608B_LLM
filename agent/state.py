@@ -363,6 +363,22 @@ class AnalysisState:
     """The working dataset the most recent tool ran on, before it ran. Set by
     the executor, read by verification (e.g. the duplicate-sensitivity check).
     Not part of the log."""
+    step_inputs: dict[int, pd.DataFrame] = field(default_factory=dict, repr=False)
+    """The working dataset each step ran on, before it ran (step -> frame).
+    Set by the executor; read by the ``verification`` tool to replay a step
+    on an alternative treatment of exactly the data it saw. Not part of the log."""
+    reliability: dict[str, Any] | None = None
+    """The accepted answer's reliability flag (``agent/coverage.py``):
+    which data-quality findings its computation used and whether a
+    verification step examined them. Recorded for every system."""
+    candidate_review: dict[str, Any] | None = None
+    """The independent reviewer's decision (``agent/reviewer.py``), with the
+    analyst's choice at that moment. ``None`` when no review ran."""
+    review_note: str = ""
+    """The facts the pre-answer review showed (empty when there was none)."""
+    answer_reviewed: bool = False
+    """Whether the one pre-answer review (``AgentConfig.answer_review_enabled``)
+    has already held an answer back."""
 
     def __post_init__(self) -> None:
         if self.initial_dataframe is None:
@@ -737,6 +753,10 @@ class AnalysisState:
             "check_revisions": self.check_revisions,
             "final_answer": self.final_answer,
             "working_frame_changes": [dict(c) for c in self.working_frame_changes],
+            "reliability": self.reliability,
+            "answer_reviewed": self.answer_reviewed,
+            "review_note": self.review_note,
+            "candidate_review": self.candidate_review,
         }
 
 

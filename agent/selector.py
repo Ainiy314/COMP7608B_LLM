@@ -37,6 +37,7 @@ from typing import Any, Literal, Protocol
 from agent.llm import LLMInterface
 from agent.declaration import normalize_declaration
 from agent.provenance import normalize_declared_steps
+from agent.coverage import data_handling_from_text, normalize_data_handling
 from agent.state import AnalysisState
 from tools.registry import ToolRegistry
 
@@ -61,10 +62,7 @@ How to decide:
   exactly as they appear in the results, and list in "source_steps" the step numbers whose results
   the answer states. Only what a step returned counts as a source: not the code you wrote, not the task text.
   End the final_answer text with one line "FINAL_ANSWER: <value>" holding only what the task asks for.
-  Also describe in "analysis" how the answer was computed in those steps; it is checked against the run record.
-- To check an important result independently, compute the same quantity again with a
-  different tool (for example sql_analysis) and pass "check_of": <the step number of that result>.
-  The numbers are compared automatically; a disagreement means one computation is wrong.
+  Also describe in "analysis" how the answer was computed in those steps.
 
 Respond with ONLY a JSON object, no prose. To take an action:
 {"interpretation": "<what the latest result tells you; empty on the first step>",
@@ -124,6 +122,10 @@ class SelectorDecision:
     """With a final answer: how the model says the answer was computed
     (``agent/declaration.py``). ``None`` when it declared nothing usable.
     Also a statement to be checked, not a fact."""
+    data_handling: list[dict[str, str]] | None = None
+    """With a final answer: how the model says flagged columns were handled
+    (``agent/coverage.py``, A7). Not asked for in the system prompt; the A7
+    check asks for it when it rejects an answer. A statement, not a fact."""
 
 
 class SelectorProtocol(Protocol):
@@ -211,6 +213,9 @@ class ToolSelector:
                 final_answer=final_answer,
                 source_steps=normalize_declared_steps(raw.get("source_steps")),  # lenient: never an error
                 analysis=normalize_declaration(raw.get("analysis")),  # lenient as well
+                data_handling=(
+                    normalize_data_handling(raw.get("data_handling")) or data_handling_from_text(final_answer)
+                ),  # lenient as well; a statement put into the answer text also counts
                 **common,
             )
 

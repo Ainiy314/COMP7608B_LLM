@@ -1,9 +1,10 @@
 # Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 
-COMP7608B Final Report — **DRAFT v1, 2026-11-12: chapter 7 has the formal results.**
-Sections marked **[TODO]** wait for results or for the course template. Chapter owners follow `docs/team/WEEK_PLAN.md` §5
-(A: 7, 8, 9.1; B: 2, 5, 6, 9.4, 9.5, App. A; C: 1, 3, 4, 9.2, 9.3, 10, 11, App. B). This draft is a starting
-point for every chapter: owners rewrite freely, but keep the numbers consistent with the code.
+COMP7608B Final Report — **DRAFT v2, 2026-11-13 (round 4).** Chapters 1, 3, 4 and 6 describe the current
+system (round 4, `configs/experiment_v4.json`). Chapter 7 waits for the round-4 formal experiment. Chapter 8
+keeps the round-2 formal experiment (formal-v2) and explains why verification was redesigned. Sections marked
+**[TODO]** wait for results or for the course template. Chapter owners follow `docs/team/WEEK_PLAN.md` §5
+(A: 7, 8, 9.1; B: 2, 5, 6, 9.4, 9.5, App. A; C: 1, 3, 4, 9.2, 9.3, 10, 11, App. B).
 
 ---
 
@@ -16,33 +17,37 @@ Answering such a question is rarely one computation: the data has to be inspecte
 missing values, wrongly typed entries, outliers), aggregated or tested, and sometimes plotted. Two failure
 modes are common. A model answering from a single prompt cannot compute over the full table and tends to
 produce plausible but unsupported numbers. A tool-using agent that follows a fixed workflow cannot adapt
-when the data or an intermediate result is unexpected. In both cases, numerical and logical errors are
-silent: nothing tells the user that the answer is wrong. DSBench reports that the best data-science agent
-solves only 34.12% of realistic tasks [Jing2025DSBench].
+when the data or an intermediate result is unexpected. And in both cases the answer may silently depend on
+a data-handling choice — keep or drop an impossible value — that nobody examined. DSBench reports that the
+best data-science agent solves only 34.12% of realistic tasks [Jing2025DSBench].
 
-We build an end-to-end agent that (i) chooses its next tool from the current analysis state, (ii) checks
-every intermediate result and every final answer with executable checks, and (iii) revises its approach
-when a check fails. We then measure what each of these three capabilities contributes, and at what cost.
+We build an end-to-end agent that (i) chooses its next tool from the current analysis state, (ii) can
+choose to *verify* an earlier result — recompute it under another data treatment, check a column against a
+valid range, or recompute it with another tool — and (iii) before releasing an answer, is shown the
+data-quality problems its computation touched but never examined, together with the result under the
+alternative treatment, and decides again. Every answer carries a reliability flag. We measure what each
+capability contributes and at what cost.
 
 ### 1.2 Research questions
 
 | | Question | Compared systems |
 |---|---|---|
 | RQ1 | Does dynamic tool selection beat a fixed tool sequence? | B2 vs. B3 |
-| RQ2 | Do checks and revision change answer correctness? | B3 vs. B4; checks without revision |
-| RQ3 | What do the checks catch, miss, and falsely flag? | alarm metrics, case studies, rule-incomplete tasks |
+| RQ2 | Does agent-chosen verification with a pre-answer review let the agent find and correct its own errors? | B3 vs. B4; B4 without the review; first vs. final answer |
+| RQ3 | What does verification catch and miss, and how well does the reliability flag mark wrong answers? | detection and false-alarm rates; case studies |
 | RQ4 | What do these capabilities cost? | tokens, LLM calls, steps, latency, tokens per correct answer |
 
 ### 1.3 Contributions
 
-1. A working agent with five semantic tools, an explicit analysis state, and a web interface that shows
-   every decision, tool result and check.
-2. A layered set of executable checks whose verdicts are given by code, never by the model, with five
-   distinct outcomes (failure, unstable, unable to check, pass, pass with disclosed sensitivity).
+1. A working agent with six tools — including a `verification` tool the agent chooses like any other —,
+   an explicit analysis state, and a web interface that shows every decision, tool result, check and review.
+2. A verification design in which code computes evidence and the agent decides: sensitivity replays of a
+   step under alternative data treatments, range checks, tool-to-tool recomputation; automatic guardrails
+   only for execution failures; a one-time pre-answer review; a reliability flag on every answer.
 3. A 40-task benchmark (10 adapted from DSBench, 30 built on four UCI datasets) with injected data-quality
-   problems, rule-incomplete tasks that admit several defensible readings, and code-computed ground truth.
-4. An evaluation of six system configurations (four baselines and two ablation cells) with task-level
-   bootstrap confidence intervals and pre-registered paired comparisons.
+   problems, rule-incomplete tasks that admit several readings, and code-computed ground truth.
+4. An evaluation that reports, besides accuracy and cost, how the agent's answer evolved during a run, and
+   an account of two earlier verification designs that did not work and why (chapter 8).
 
 ---
 
@@ -98,133 +103,154 @@ as a code interpreter or search engine.
 Whether such self-correction actually helps is contested. Huang et al. [Huang2024CannotSelfCorrect] find that,
 without external feedback, intrinsic self-correction does not reliably improve reasoning and can make it
 worse. A critical survey [Kamoi2024SelfCorrection] concludes that self-correction works mainly when reliable
-external feedback is available. Our design takes this position seriously: the model may request a check or
-raise a doubt, but every verdict comes from executable code (recomputation, cross-tool comparison, range
-checks, provenance of every number), never from the model's opinion of its own answer.
+external feedback is available. Our design takes this position seriously: the feedback the agent reflects
+on is external and executable — a replay of a step under another data treatment, a range check, a
+recomputation with another tool — never the model's opinion of its own answer; the agent chooses which
+evidence to gather and decides what to do with it.
 
-Our results add evidence from the data-analysis setting. Even with executable, external checks, verification
-did not change answer correctness (§7.3): the checks reliably detect *inconsistent* computation, but the
-dominant error was a *consistent* computation under a wrong reading of the data — a case where two
-independent tools agree and no external signal exists. This suggests that, for data analysis, the useful
-external feedback is not a second computation but a check of the data-handling choices themselves.
+Our results add evidence from the data-analysis setting. In our first design, executable checks that tested
+whether computations agree did not change answer correctness (§8.1.3): the dominant error was a *consistent*
+computation under a wrong reading of the data, where two independent tools agree and no external signal
+exists. The current design therefore supplies feedback on the data-handling choices themselves (§4.2, §4.4).
+**[TODO: A — one sentence on what round 4 showed.]**
 
 ---
 
 ## 3. System Design
 
-### 3.1 Overview
+### 3.1 Overview  **[TODO: C — replace with the architecture figure]**
 
 ```
 Vue web UI  --HTTP-->  FastAPI backend  -->  build_system(config)  -->  Agent | NoToolsBaseline
 Agent.run:  task understanding
-            loop { tool selection (LLM) -> tool execution -> state update -> step checks -> (revision) }
-            final answer -> answer checks -> accept, or return to the loop
+            loop (<= 8 steps) {
+              select one action from the state (LLM)  ->  execute the tool  ->  update the state
+              -> guardrails (execution errors, invalid statistics) -> revision on failure
+            }
+            final answer -> pre-answer review (once) -> answer + reliability flag
 Tools:      data_inspection | python_analysis | sql_analysis | statistical_analysis | visualization
-            all read and write one shared working dataset
+            | verification (only in systems with verification)
 ```
 
-A *system* is a configuration (`configs/experiment.json`), not separate code: the web UI, the API and the
-experiment runner construct every system through the same function, so a baseline in a demo is the same
-baseline in the experiment.
+A *system* is a configuration (`configs/experiment_v4.json`), not separate code: the web UI, the API and the
+experiment runner construct every system through the same function, and **every dynamic system uses the same
+system prompt**. Systems differ only in their tool list and control-flow switches, so a difference between
+two systems is caused by a mechanism, not by prompt wording.
 
 ### 3.2 Task understanding and analysis state
 
 At the start of a run the agent extracts the objective, the expected output and candidate operations from
-the question. It then maintains an explicit `AnalysisState`: the task, the original and the current
-working dataset (with every step that changed it), completed actions with their arguments, results and
-check outcomes, data-quality findings, failed attempts, rejected answers, and open questions. Each
-decision is made from a rendering of this state, so a result, an error or a failed check in step *k* is
-visible when step *k+1* is chosen. Every result shown to the model is a compact text view (capped at 800
-characters), never a raw table or image.
+the question. It then maintains an explicit `AnalysisState`: the task, the original and the current working
+dataset (with every step that changed it, and the data each step ran on), completed actions with their
+arguments and results, data-quality findings, failed attempts, held or rejected answers, and open
+questions. Each decision is made from a rendering of this state, so a result, an error or a verification
+in step *k* is visible when step *k+1* is chosen. Every result shown to the model is a compact text view
+(capped at 800 characters), never a raw table or image.
 
 ### 3.3 Dynamic tool selection
 
 At each step the LLM receives tool cards (description, capabilities, input schema, cost and reliability
-priors) and the state, and returns JSON: an interpretation of the state, a relevance / reliability / cost
-assessment of each candidate tool, the selected tool and its arguments, or a final answer. **The model
-chooses; code only validates**: the tool must exist, required arguments must be present, and an identical
-call that already failed is rejected. Invalid output is re-prompted twice and then falls back to data
-inspection. No code ranks or picks tools. Runs are bounded by 8 steps and 2 check-triggered revisions.
+priors) and the state, and returns JSON: an interpretation of the latest result, a relevance / reliability /
+cost assessment of each candidate tool, the selected tool and its arguments, or a final answer with its
+source steps. **The model chooses; code only validates**: the tool must exist, required arguments must be
+present, and an identical call that already failed is rejected. No code ranks or picks tools. Runs are
+bounded by 8 steps.
 
 ### 3.4 Tools
 
 | Tool | Purpose | Notes |
 |---|---|---|
 | `data_inspection` | overview, schema, missing values, duplicates, describe, quality report (missing, whole-row duplicates, numbers stored as text, 3×IQR outliers, negatives) | reports, never cleans |
-| `python_analysis` | filtering, cleaning, grouping, aggregation via a pandas/numpy snippet | sandboxed: restricted built-ins and imports; assigning `df` replaces the working dataset for later steps |
-| `sql_analysis` | one read-only `SELECT` over the working dataset (in-memory SQLite) | an independent computation path for cross-checks |
-| `statistical_analysis` | Welch t-test, Pearson correlation, chi-square, mean with CI | records method premises (normality, expected counts) as diagnostics |
-| `visualization` | histogram, bar, scatter, line, box → PNG | also returns the plotted numbers, so the model can "see" the chart and checks can inspect it |
+| `python_analysis` | filtering, cleaning, grouping, aggregation via a pandas/numpy snippet | sandboxed; assigning `df` replaces the working dataset for later steps |
+| `sql_analysis` | one read-only `SELECT` over the working dataset (in-memory SQLite) | |
+| `statistical_analysis` | Welch t-test, Pearson correlation, chi-square, mean with CI | records method premises as diagnostics |
+| `visualization` | histogram, bar, scatter, line, box → PNG | also returns the plotted numbers |
+| `verification` | evidence about an earlier result (chapter 4) | never changes the data, never decides which result is right |
 
-### 3.5 Web interface
+### 3.5 Web interface  **[TODO: C — screenshot]**
 
-The UI lets a user pick one of the four baselines, upload or select a dataset, run a question, and inspect
-each step: the selected tool and why, its arguments, the result view, the check outcome, revisions, and the
-final answer with its declared sources. Past runs can be reopened. **[TODO: C — screenshot]**
+The UI lets a user pick a system, select or upload a dataset, run a question, and inspect each step: the
+selected tool and why, the model's assessment of every candidate tool, the arguments, the result view, the
+guardrail outcome and revisions. Steps run by the system at the pre-answer review are marked "Run by the
+system"; an answer held for review is shown as "Held for review" with the facts the agent was shown. The
+final answer shows its declared sources, its reliability flag and, when used, the independent reviewer's
+choice. Past runs can be reopened.
 
 ---
 
-## 4. Verification and Adaptive Revision
+## 4. Verification and Reflection
 
 ### 4.1 Design principles
 
-1. **A passed check is not a correct answer.** "Pass" only means the implemented checks found none of the
-   problems they look for. Check-pass rate and answer correctness are reported separately.
-2. **Only code issues a verdict.** The model may request a check or raise a doubt; the verdict comes from
-   executable evidence. A model saying "this looks right" cannot turn a failed check into a pass.
-3. **Sensitivity is not correctness.** A result that changes under another data-handling choice depends
-   on that choice; this does not show the original choice was wrong.
+1. **The agent selects the verification** (as the proposal states): verification is a tool, chosen like
+   any other; no prompt instruction tells the model to verify.
+2. **Code computes evidence; the agent decides.** The tool returns two results, out-of-range values or a
+   comparison; it never says which answer is right.
+3. **Mechanisms live in code, not in prompt wording.** Every mechanism can be switched off independently,
+   and its effect is measured by ablation.
+4. **A passed check is not a correct answer.** The reliability flag says whether the data problems an
+   answer depends on were examined, and is evaluated against correctness separately.
 
-### 4.2 Step checks (after every tool call)
+### 4.2 The verification tool
 
-| ID | Check | When it runs | What fails it |
-|---|---|---|---|
-| S1 | Execution status | every tool call | the tool raised an error |
-| S2 | Numeric constraints | every successful call with output | NaN / infinite values, p-values or correlations out of range, negative counts |
-| S3 | Independent recomputation | statistical tool computing a Pearson r or a mean | an independent implementation gives a different value |
-| S4 | Suspicious output | after Python | empty or degenerate results |
-| S5 | Duplicate sensitivity | after Python code | the result changes when exact duplicate rows are removed and the model has not said duplicates should be kept → *unstable* |
-| S6 | Cross-tool check | **model-initiated**: a call carrying `check_of = k` | the same quantity computed with another tool (e.g. SQL vs. Python) disagrees with step *k* |
-| S7 | Method premises | statistical tool | recorded only (normality, small expected counts); no verdict |
-
-### 4.3 Answer checks (when a final answer is submitted)
-
-| ID | Check | What fails it |
+| Mode | The agent provides | The tool returns |
 |---|---|---|
-| A1 | Answer support | no successful step to support an answer |
-| A2 | Number grounding | a number in the answer appears in no step output |
-| A3 | Answer provenance | the answer must name its source steps; a source step that failed or is unstable (or whose own inputs are) makes the answer fail or unstable |
-| A4 | Analysis declaration | the answer declares which columns, filters and method it used; a clear contradiction with the actual statistical call fails it |
+| `sensitivity` | an earlier step and one alternative treatment: drop duplicates; for a column, exclude 3×IQR outliers, drop blanks, drop non-numeric entries, or keep a range [low, high] | the step re-run unchanged on the treated version of *the data it ran on*; both results; rows removed; the removed values next to the range and median of the kept ones |
+| `range_check` | a column and its valid range (from the task or the data description) | the number and examples of values outside it |
+| `recompute` | an earlier step, another tool and its arguments | whether the two computations agree, number by number |
 
-### 4.4 Check outcomes
+Both results of a sensitivity run are computed results the answer may cite; which one the agent uses is
+visible in its declared source steps.
 
-| Outcome | Meaning | Blocks the answer? |
-|---|---|---|
-| failure | executable evidence of a problem (error, illegal value, two paths disagree) | yes |
-| unstable | the result depends on an undisclosed data-handling choice | yes, until disclosed or fixed |
-| unable to check | the check could not be performed (e.g. results cannot be paired) | no, recorded |
-| pass | no implemented check found a problem | no |
-| pass (sensitivity disclosed) | the result depends on a choice the model stated | no, counted separately |
+### 4.3 Guardrails
 
-When several checks apply, the worst outcome wins, and every non-passing check and its reason is shown to
-the model.
+After every tool call in systems with verification, code checks that the tool did not raise an error,
+that statistics are in range and finite (a correlation in [−1, 1], a p-value in [0, 1]), that a Python
+result is not empty or NaN, and recomputes some statistics with an independent formula. A failure enters
+the state and the model chooses the next action (retry with other arguments, switch tools, clean first);
+tool errors and guardrail failures each have a budget of two retries, after which the run continues but
+that kind of retry is refused. Answer-level checks from earlier rounds (source provenance, number
+grounding, analysis declaration) are still run and recorded, but no longer reject an answer: in round 2
+they corrected no wrong answer and rejected many right ones (§8.3).
 
-### 4.5 Revision after failure
+### 4.4 Pre-answer review
 
-A failed or unstable step does not end the run. Data changes made by a failed step are undone, the failure
-and its reasons enter the state, and the model chooses the next action with that information: retry with
-different arguments, switch tools, clean the data first, or disclose a choice. Tool errors and
-check-triggered revisions have separate budgets (2 check-triggered revisions per run). A rejected final
-answer returns the agent to the loop with the rejection reasons.
+When the agent first submits an answer, code determines from the run record which columns its computation
+chain used and checks whether any of them has a data-quality problem (outliers, blanks, numbers stored as
+text, negatives) that no verification step examined. If the agent never inspected the data, the review
+runs the same inspection itself, without an LLM call. When such a problem exists, the system runs the
+corresponding sensitivity replay on the step that used the column (at most two, each a visible step marked
+as run by the system). If the result does not change, the problem does not affect the answer and the
+answer is released. If it changes, the answer is held **once**, and the agent sees the facts and both
+results and decides: keep its answer, verify further, or recompute. The next answer is not held again.
 
-### 4.6 What the checks cannot detect
+The text shown at the review states facts computed by code; it does not tell the model which result is
+right. It is nevertheless text the model reads, and we report its effect by ablating the review (§6.1).
 
-- A wrong but consistent reading of the question: if Python and SQL both compute the wrong quantity, the
-  cross-check passes.
-- Invalid values that should have been excluded (only duplicates are probed for sensitivity); in the trial
-  run every tool-using system kept such values on the rule-incomplete tasks and no check fired.
-- Whether a chart is the requested one (only its data is visible to checks).
-- Answers synthesised after the step budget runs out are not checked.
+### 4.5 Independent reviewer (optional)
+
+When a sensitivity replay shows that the answer depends on a data-handling choice, a second LLM call can act
+as reviewer: it sees only the task, the two candidate results and the facts about the rows that differ,
+not the analyst's reasoning, and chooses one. Its choice is not binding: if it differs from the analyst's,
+the answer is held once and the analyst decides. Both choices are recorded and scored separately.
+
+### 4.6 Reliability flag
+
+Every accepted answer, in every system, carries a flag computed from the run record: an unresolved
+recomputation disagreement; a used column with an unexamined problem; a verified dependence on a
+data-handling choice; an undeclared source; examined and unchanged; or no relevant problems. The first four
+mark the answer for human review. Detection rate (wrong answers marked) and false-alarm rate (right answers
+marked) evaluate it.
+
+### 4.7 What verification cannot detect
+
+- A data-handling choice the agent sees and still defends: the system can compute the alternative and flag
+  the answer, but the choice is the model's.
+- Values that are statistically unremarkable but invalid in the domain, unless the agent states the right
+  range for a range check.
+- A wrong but consistent reading of the question.
+- Column, method or filter errors on clean data.
+- A reviewer that is the same model as the analyst shares its biases (§8.5).
 
 ---
 
@@ -265,16 +291,19 @@ independent script. Three questions that leaked their answer were rewritten.
 
 ### 6.1 Systems
 
-| System | Tools | Selection | Checks | Revision |
-|---|---|---|---|---|
-| B1 no tools | none (sees the first 20 rows) | – | – | – |
-| B2 fixed | inspection → Python | fixed sequence | no | no |
-| Fixed + checks (ablation) | inspection → Python | fixed | yes | yes |
-| B3 dynamic | all five | dynamic | no | no |
-| Dynamic + checks, no revision (ablation) | all five | dynamic | yes | no |
-| B4 full system | all five | dynamic | yes | yes |
+| System | Selection | Verification tool | Guardrails | Pre-answer review | Reviewer |
+|---|---|---|---|---|---|
+| B1 no tools | – (sees the first 20 rows) | – | – | – | – |
+| B2 fixed | inspection → Python | – | – | – | – |
+| B3 dynamic | dynamic | – | – | – | – |
+| Fixed + verification (ablation) | inspection → Python → verification | yes (arguments by the model) | yes | – | – |
+| B4 without review (ablation) | dynamic | yes | yes, no revision | – | – |
+| **B4 full system** | dynamic | yes | yes | yes, with system sensitivity replays | – |
+| B4 + reviewer (pilot only; not in the formal run) | dynamic | yes | yes | yes | yes |
 
-All systems use the same model (`deepseek-chat`), prompts and limits (8 steps, 2 revisions).
+All systems use the same model (`deepseek-chat`) and limits (8 steps; two retries per kind). All dynamic
+systems share one system prompt; B3 has no verification tool and no verification instruction. B1 and B2
+are unchanged from round 2 and reuse its runs. B3 must be re-run: its prompt and tool cards changed (§8.3).
 
 ### 6.2 Answer scoring
 
@@ -290,35 +319,58 @@ for.
 | Requirement | Metric |
 |---|---|
 | Task quality | success rate; result accuracy; success counting required capabilities (a chart task without a chart, or a test task without a test, counts as wrong) |
-| Reliability | distribution of check outcomes; detection and false-alarm rates of answer checks; recovery (first answer wrong → final answer right) |
+| Reliability | detection and false-alarm rates of the reliability flag; accuracy of flagged and unflagged answers |
+| Iteration and self-correction | first submitted answer vs. final answer (right→right, wrong→right, right→wrong, wrong→wrong); verification calls by initiator (agent / system) and mode; for two candidate results, how often the final answer uses the right one; reviewer choice and whether the agent followed it |
 | Latency / cost | latency, steps, tool calls, LLM calls, tokens, tokens per correct answer |
 | Robustness | success gap between tasks with and without data-quality issues; agreement of the 3 repeats |
-| Tool use | required-capability coverage; what the agent does after a setback (switch tool? did it then succeed?) |
+| Tool use | required-capability coverage; what the agent does after a setback |
 
 ### 6.4 Statistical analysis
 
 Each system runs each task 3 times. Scores are averaged within a task, then 95% confidence intervals are
 obtained by resampling **tasks** (10,000 bootstrap samples), because repeats of one task are not
-independent. Comparisons are paired over tasks. Five comparisons were fixed before any result was seen:
-tools (B1→B2), dynamic selection (B2→B3), checks (B3→checks without revision), revision (checks without
-revision→B4), whole system (B3→B4).
+independent. Comparisons are paired over tasks and fixed before the run: dynamic selection (B2→B3),
+verification and review (B3→B4), the review alone (B4 without review→B4).
 
 ### 6.5 Experimental setup
 
-Code frozen at tag `freeze-v2`; 40 tasks × 6 systems × 3 repeats = 720 runs; DeepSeek `deepseek-chat`;
-3 parallel processes, run on 2026-11-12 in about one hour; 8.49 M tokens in total. Every run's answers
-and tool steps are stored; re-scoring all 738 answers from these records (`scripts/rescore_eval.py`)
-reproduces every verdict.
+Round 4: code at tag `freeze-v4` **[TODO]**, configuration `configs/experiment_v4.json`, DeepSeek
+`deepseek-chat`, 40 tasks × 3 repeats per system **[TODO: runs, tokens, date]**. Round 2 (chapter 8): tag
+`freeze-v2`, configuration `configs/experiment.json`, 720 runs, 8.49 M tokens, 2026-11-12. Every run's answers
+and tool steps are stored; `scripts/rescore_eval.py` re-scores answers from the records.
 
 ---
 
-## 7. Results  **[A: first version, 2026-11-12; full tables in `results/formal-v2/results.md`]**
+## 7. Results  **[TODO: A — round-4 formal experiment]**
+
+To be filled from `scripts/report_results.py` and `scripts/iteration_metrics.py` on the round-4 records:
+
+- 7.1 Task quality per system (success, accuracy, capability-aware success; 95% CI).
+- 7.2 Dynamic selection (B2→B3; with and without chart tasks).
+- 7.3 Verification and review (B3→B4, B4 without review→B4): success, and first vs. final answer.
+- 7.4 How the agent verified: calls by initiator and mode; dependences found; candidate choice.
+- 7.5 The reliability flag: detection and false-alarm rates; accuracy with and without a flag.
+- 7.6 Robustness; 7.7 cost and latency.
+- Case studies from round-4 runs (one self-correction, one defended wrong choice, one false alarm).
+
+Round-2 numbers are in chapter 8 and must not be mixed with round-4 numbers.
+
+---
+
+## 8. Iteration History: Why Verification Was Redesigned
+
+Round 2 (formal-v2) used the first verification design: code ran checks at fixed points and rejected
+answers; the agent's only role was to resubmit. Its results (§8.1, §8.2) and their diagnosis (§8.3) led to
+round 3 (§8.4) and to the current design (§8.5). The numbers in this chapter are round-2 or pilot numbers.
+
+### 8.1 Round 2 results (formal-v2)
+
 
 All numbers: 40 tasks × 3 repeats per system; success averaged within a task, 95% bootstrap CI over tasks.
 Paired differences are treatment − baseline in percentage points (pp); `*` marks an interval excluding zero.
 720 runs, 1 crash (U28, fixed + checks; counted as wrong), every answer judged on its `FINAL_ANSWER` line.
 
-### 7.1 Overall task quality
+#### 8.1.1 Overall task quality
 
 | System | Success (incl. required capabilities) | Mean tokens / run | Mean latency |
 |---|---|---|---|
@@ -334,7 +386,7 @@ any test having been run.)
 
 ![success](../../results/formal-v2/success.png)
 
-### 7.2 Effect of tools and of dynamic tool selection (RQ1)
+#### 8.1.2 Effect of tools and of dynamic tool selection (RQ1)
 
 | Comparison | Δ success, all 40 tasks | Δ success, 32 non-chart tasks | Δ tokens / run |
 |---|---|---|---|
@@ -346,7 +398,7 @@ tool (0% vs. 87.5%). On the other 32 tasks the gain is +8.3 pp and not distingui
 six times the tokens. After a tool error, B3 switched tools in 64% of cases; the next step succeeded in 86%
 of cases after a switch and 50% after retrying the same tool.
 
-### 7.3 Effect of checks (RQ2, RQ3)
+#### 8.1.3 Effect of checks (RQ2, RQ3)
 
 | Comparison | Δ success | Δ tokens / run |
 |---|---|---|
@@ -357,16 +409,16 @@ of cases after a switch and 50% after retrying the same tool.
 Checks and revision produced **no measurable change in correctness**. Answer-level alarms (failure or
 unstable) of B4 fired on 25.9% of its wrong answers and on 16.8% of its right answers; for dynamic +
 checks without revision the rates were 28.6% and 23.7%. 79.1% of B4's final answers passed all answer
-checks while its success rate was 80.8% — passing checks and being right are different events (§4.1). Most alarms on right answers came from the number-grounding rule (A2): 16 of B4's 18 (§8.3).
+checks while its success rate was 80.8% — passing checks and being right are different events (§4.1). Most alarms on right answers came from the number-grounding rule (A2): 16 of B4's 18 (§8.2.3).
 
-### 7.4 Effect of revision (RQ2)
+#### 8.1.4 Effect of revision (RQ2)
 
 In 19 of B4's 120 runs the first answer was rejected by an answer check. In 14 of them the rejected answer
 was already right (and stayed right after revision, at extra cost); in 5 it was wrong and stayed wrong.
 **No run went from a wrong to a right answer through answer-level revision** (recovery 0/23). Step-level
 checks triggered revisions earlier in the runs; their net effect is contained in the comparisons above.
 
-### 7.5 Robustness
+#### 8.1.5 Robustness
 
 | System | Success with injected issues | Without | Rule-explicit | Rule-incomplete | Repeat agreement |
 |---|---|---|---|---|---|
@@ -378,7 +430,7 @@ On the 8 rule-incomplete tasks every tool-using system mostly chose an unaccepta
 values), and the checks did not flag it (B3 → B4 on these tasks: −8.3 pp [−29.2, +8.3]). This is the
 clearest limit of the current checks: they probe duplicate handling, not invalid-value handling.
 
-### 7.6 Latency and cost (RQ4)
+#### 8.1.6 Latency and cost (RQ4)
 
 Total: 2,835 LLM calls, 7.49 M prompt tokens and 1.00 M completion tokens. Dynamic selection is the main
 cost driver (≈ 6× the tokens of the fixed policy); checks and revision add about 6% on top of B3.
@@ -386,13 +438,14 @@ Tokens per correct answer: B2 5,910; B3 24,594; B4 26,600.
 
 ![cost](../../results/formal-v2/cost_vs_success.png)
 
-## 8. Case Studies  **[A: first version, 2026-11-12]**
+### 8.2 Round 2 case studies
+
 
 Four runs from the formal experiment, chosen to show what the checks do well, what they miss, and what
 they cost. Run identifiers are `task / system / repeat` in `outputs/eval/formal-v2/all/records.jsonl`
 (repeats numbered from 0).
 
-### 8.1 A caught error and a successful revision: U14 / B4 / 0
+#### 8.2.1 A caught error and a successful revision: U14 / B4 / 0
 
 *Task (rule-incomplete):* the Pearson correlation between alcohol and quality over 6,498 wine samples.
 The evaluation copy contains a blank, a non-numeric token and an injected `alcohol = 100`.
@@ -413,12 +466,12 @@ the corrected query agreed with Python. The final answer (0.4694) is correct.
 
 Two caveats keep this case honest. First, the decisive choice — excluding the implausible `alcohol = 100`
 — was made by the model itself in step 2, before any check fired; B3 on the same repeat kept the outlier
-(r = 0.317) and was wrong, but no check would have caught that (§8.2). Second, the error the cross-check
+(r = 0.317) and was wrong, but no check would have caught that (§8.2.2). Second, the error the cross-check
 caught was in the *checking* path (the SQL), not in the answer; without the cross-check the answer would
 have been the same. This is typical: step checks mostly repaired the agent's own verification work, which
-is consistent with the zero net effect on correctness in §7.3.
+is consistent with the zero net effect on correctness in §8.1.3.
 
-### 8.2 An error the checks missed: U13 / B4 / 2
+#### 8.2.2 An error the checks missed: U13 / B4 / 2
 
 *Task (rule-incomplete):* the two-sided p-value of a Welch t-test of hourly rentals on working vs.
 non-working days. The copy contains one exact duplicate and an injected `cnt = 99999`. Acceptable:
@@ -437,13 +490,13 @@ tool and an independent Python recomputation agree, so every step passes; the an
 "unable to check" only because of a naming mismatch. The final answer, p = 0.731, is wrong, and all three
 B4 repeats on U13 gave the same answer.
 
-This illustrates the central limitation (§4.6): the checks test whether results are *computed
+This illustrates the central limitation of the round-2 checks (§4.7): the checks test whether results are *computed
 consistently* and whether they depend on duplicates, but nothing asks whether a value the agent itself
 flagged as invalid was excluded. Two tools following the same reading agree perfectly. The same pattern
 explains U10, U11, U16 and U29, where B4 failed in all 3 repeats, and the 20.8% success of B4 on
 rule-incomplete tasks.
 
-### 8.3 A false alarm: U03 / B4 / 0
+#### 8.2.3 A false alarm: U03 / B4 / 0
 
 *Task (rule-incomplete):* how many red-wine samples the combined table contains. Both 1,600 (counting the
 1,178 natural duplicates) and 1,359 (removing them) are accepted.
@@ -465,7 +518,7 @@ and 6,498 (5 times). The same happened in all three U03 repeats. Each false alar
 and never changed the answer. A2 is deliberately strict — a number recalled from memory must not pass —
 but the price is a high false-alarm rate on well-explained answers.
 
-### 8.4 One task, two readings: U28 / B4 / 0 and 1
+#### 8.2.4 One task, two readings: U28 / B4 / 0 and 1
 
 *Task (rule-incomplete):* for 2011, by what percentage the highest season's mean hourly rentals exceed
 the lowest. The copy contains `cnt = 99999` in season 1. Acceptable: ≈158.3% (outlier excluded).
@@ -486,69 +539,77 @@ before any computation on a column with reported issues.
 
 ---
 
+### 8.3 Diagnosis of round 2
+
+(`docs/evaluation/CHECKS_DIAGNOSIS.md`, `docs/evaluation/REQUIREMENT_AUDIT.md`; `scripts/diagnose_checks.py`.)
+
+- **Checks never changed an answer.** In every system the first submitted answer was the final answer; no
+  answer went from wrong to right, and none from right to wrong.
+- **B4's two-run deficit (97 vs. 99 correct) came from U13 and U14,** where the five wrong B4 runs had kept an
+  injected outlier in their *first* computation, before any check fired. The duplicate check then pointed at
+  harmless duplicate rows; the agent disclosed keeping them, and the wrong answer passed as "sensitivity
+  disclosed". 15 of B4's 23 wrong answers carried a passing label.
+- **The layer meant for data-handling choices was never built.** The design's hypothesis layer (sensitivity
+  replays, assumption checks, finding coverage) was planned but not implemented; the 8 rule-incomplete tasks
+  had been added precisely to test it.
+- **B3 was not a no-verification baseline.** The prompt shared by B3 and B4 asked the model to recompute
+  important results with another tool; B3 did so in 80 of 120 runs, B4 in 76. B3 vs. B4 therefore measured
+  only the code checks added on top of the model's own cross-checks.
+- **Verification was not chosen by the agent,** contrary to the proposal.
+
+### 8.4 Round 3: finding coverage
+
+A check that rejected answers whose computation used a flagged column without stating how it was handled.
+A pilot of 57 runs (19 tasks) left accuracy unchanged and added 25% tokens: the model, once asked, often
+chose to keep the invalid values ("the task asks for the raw data"), and some invalid values were not
+flagged by inspection at all (grades outside 0–20 that are not statistical outliers).
+
+### 8.5 Round 4 pilots
+
+Four pilots on the same 12 tasks, one run each (`docs/evaluation/ROUND4_TRIALS.md`):
+
+| Variant | Rule-incomplete (8) | Rule-explicit (4) | wrong → right | right → wrong | tokens / run |
+|---|---|---|---|---|---|
+| verification tool + review | 2/8 | 4/4 | 0 | 0 | 19,000 |
+| + facts about removed values (A) | 3/8 | 4/4 | 1 | 0 | 19,900 |
+| A + independent reviewer | 2/8 | 4/4 | 0 | 0 | 19,700 |
+| A + system sensitivity at review (C) | 2/8 | 4/4 | 1 | 0 | 17,900 |
+| A + C + reviewer | 1/8 | 4/4 | 0 | 0 | 17,600 |
+
+For the first time an answer went from wrong to right: in U28 the review held the answer, the agent chose a
+sensitivity replay, read that the removed value 99999 was 102 times the largest kept value, called it "a
+sentinel/error code", and recomputed (55.1% → 158.3%, correct). The reviewer, the same model as the analyst,
+mostly chose the unmodified result ("excluding it is an unrequested modification") even when it named the
+value an obvious data error. With one run per task, differences of one or two tasks between variants are
+within noise.
+
+---
+
 ## 9. Discussion
 
-### 9.1 Answering the research questions  **[A: first version, 2026-11-12]**
+### 9.1 Answering the research questions  **[TODO: A — after the round-4 experiment]**
 
-**RQ1 — Does dynamic tool selection beat a fixed tool sequence?** Yes, overall, but mainly where the fixed
-sequence lacks a needed capability. Across all 40 tasks B3 succeeds 24.2 pp more often than B2
-([+10.0, +38.3]); on the 32 tasks that do not require a chart the difference shrinks to +8.3 pp
-([−3.1, +20.8]), which we cannot distinguish from zero. One measurable advantage is recovery from tool errors:
-after a tool error B3 switched tools in 64% of
-cases, and the next step then succeeded 86% of the time, against 50% when it retried the same tool. The
-price is about six times the tokens and three times the latency of the fixed policy. Our answer: dynamic
-selection is worth its cost when a task's requirements are not known in advance; for the routine
-inspect-then-compute questions in our benchmark, a fixed workflow is nearly as accurate and far cheaper.
+Round-2 answers, for reference: tools +40 pp and dynamic selection +24 pp (RQ1, §8.1.2); code checks and
+revision did not change correctness (§8.1.3–8.1.4), for reasons given in §8.3.
 
-**RQ2 — Do checks and revision change answer correctness?** Not measurably on this benchmark. Adding checks
-to B3 changed success by +0.0 pp ([−2.5, +2.5]); adding revision changed it by −1.7 pp ([−5.0, +1.7]); the
-whole verification–revision loop by −1.7 pp ([−5.8, +1.7]). Answer-level revision never turned a wrong
-answer into a right one (0 of 23). The intervals are narrow enough to rule out large effects in either
-direction: on these tasks, checks and revision neither added nor removed more than a few points of accuracy.
-Two reasons emerge from the runs (§8.1, §8.2). Most errors are *readings* — which values to exclude —
-that are computed consistently, so consistency checks pass; and when a step check fired, the repaired error
-was often in the agent's own checking work rather than in the answer.
+### 9.2 Design trade-offs  **[drafted by A; C to review — round-2 points kept where they still apply]**
 
-**RQ3 — What do the checks catch, miss, and falsely flag?**
+**Agent-chosen verification vs. guaranteed checks.** Letting the agent choose its verification makes verification an agentic decision and avoids checks that fire on irrelevant steps, but the agent may simply not verify. The pre-answer review is the safeguard: it runs only once, only when code finds an unexamined data problem in a used column, and it computes the alternative result instead of asking a question. Its verifications are counted separately from the agent's own.
 
-- *Catch:* execution failures; disagreements between independently computed results (including mistakes in
-  the cross-check query itself, §8.1); results that silently depend on duplicate rows; answers containing
-  numbers no step produced. B4's answer checks raised an alarm on 25.9% of its wrong answers.
-- *Miss:* invalid values the agent kept, even when the agent had itself found them (§8.2, §8.4). On the 8
-  rule-incomplete tasks, where this matters, every tool-using system mostly chose an unacceptable reading
-  (B4: 20.8% success) and the checks did not reduce this. A cross-check by the same model under the same
-  reading agrees by construction.
-- *Falsely flag:* 16.8% of B4's right answers were rejected at least once, 16 of 18 of these alarms by the
-  number-grounding rule reacting to derived or quoted numbers (§8.3). The duplicate-sensitivity check also
-  fired on data that is naturally duplicated (wine) and on exploratory steps, consuming revision budget.
-- *Passing is not being right:* 79.1% of B4's answers passed all answer checks and 80.8% were correct, but
-  these are not the same answers (§7.3, §8.2).
+**Evidence vs. verdicts.** Code computes evidence (two results, removed values, a range violation) and the agent decides. This keeps the verdict with the component that can read the task, but it also means a model that defends a literal reading keeps it.
 
-**RQ4 — What do these capabilities cost?** Tools themselves are cheap: B2 uses 3.4 k tokens per run and has
-the lowest cost per correct answer (5.9 k tokens). Dynamic selection is the main cost: 20.3 k tokens and
-16 s per run (24.6 k tokens per correct answer). Checks and revision add about 6% more tokens on top of
-B3 (21.5 k; 26.6 k per correct answer) — a small overhead, but one that bought no accuracy here.
-
-**Overall.** Giving the model tools is by far the largest gain; letting it choose among them adds
-capability that a fixed workflow cannot reach; executable checks, as built, make the process more
-transparent (every number has a recorded source and every check a recorded outcome) but do not by
-themselves make answers more correct. The evidence points to where verification must go next: checks on
-*data-handling choices* (which values were excluded and why) rather than only on computational
-consistency, and a grounding rule that accepts arithmetic on recorded results.
-
-### 9.2 Design trade-offs  **[drafted by A; C to review]**
 
 **Verification coverage vs. cost and false alarms.** Every check we added is cheap to run (checks add no LLM
 calls), but each alarm costs a revision: an extra LLM call, a longer prompt and more latency. Overall the
-checks and revision added about 6% tokens to B3 (§7.6). The real price is false alarms: a strict rule such
+checks and revision added about 6% tokens to B3 (§8.1.6). The real price is false alarms: a strict rule such
 as number grounding (A2) stops answers that quote numbers from memory, but it also rejected 17% of B4's
-correct answers (§8.3). A looser rule would admit unsupported numbers; a stricter one would block more
+correct answers (§8.2.3). A looser rule would admit unsupported numbers; a stricter one would block more
 honest explanations. We chose strictness and report its cost.
 
 **Verdicts by code only.** Letting only code decide a check's outcome makes every verdict reproducible and
 prevents the model from talking itself past a failed check. The price is coverage: a check exists only for
 problems we could express as executable tests. Questions of *judgement* — whether a value should be treated
-as invalid — have no executable verdict, and that is exactly where the agent failed (§8.2).
+as invalid — have no executable verdict, and that is exactly where the agent failed (§8.2.2).
 
 **Five semantic tools instead of many low-level ones.** A small set of tools makes tool choice an
 interpretable research variable and keeps the prompt short. It also means one tool's interface decides
@@ -566,21 +627,23 @@ workflow with dynamic selection only after an error or when a capability is miss
 ground we did not test.
 
 **Bounded revision.** Two check-triggered revisions per run keep cost predictable, but an answer still
-failing its checks when the budget runs out is accepted and only marked; in U28 (§8.4) a wrong answer was
+failing its checks when the budget runs out is accepted and only marked; in U28 (§8.2.4) a wrong answer was
 accepted this way.
 
 ### 9.3 Limitations  **[drafted by A; C to review]**
 
-- **The checks do not test data-handling choices.** No check asks whether values the agent itself flagged
-  as invalid were excluded. This explains most failures on rule-incomplete tasks (§8.2). The planned
-  assumption checks (A6) and coverage of known data problems (A7) were not built.
-- **The duplicate check fires too often.** It runs after every Python step, including exploratory ones, and
-  on naturally duplicated data (the wine table has 1,178 exact duplicates), consuming revision budget. The
-  planned answer-time replay over the source chain (A5) was not built.
-- **The number-grounding rule rejects derived numbers.** Sums of step outputs and numbers quoted from check
-  messages count as ungrounded (§8.3).
-- **Self-verification.** The same model writes the analysis and the cross-check, so a shared misreading
-  passes; no second model or human reviews the reading.
+- **The model's literal reading.** When a task states no cleaning rule, the model — and a reviewer that is
+  the same model — tends to compute on the data as given, even after naming a value impossible (§8.4,
+  §8.5). Verification makes the alternative visible and flags the answer; it does not change the model's
+  judgement.
+- **Inspection knows statistics, not the domain.** Values that are invalid but not extreme are found only if
+  the agent runs a range check with the right range.
+- **Few tasks need self-correction.** In tasks whose question states the cleaning rule the first answer is
+  usually right, so there is nothing to correct; evidence on self-correction comes mainly from the 8
+  rule-incomplete tasks.
+- **The review text is read by the model.** It states facts only, but it is still text that may prompt
+  reconsideration; its effect is isolated by the review ablation.
+- **The number-grounding rule rejects derived numbers** (round 2, §8.2.3); in round 4 it only records.
 - **Answers after the step budget are unchecked.** When the budget runs out, the synthesised answer is not
   checked.
 - **The fixed policy cannot declare sources.** 102 of the 119 answer checks for fixed + checks were "unable
@@ -603,14 +666,17 @@ accepted this way.
 *Internal validity.*
 - **Chart tasks favour dynamic selection by construction.** B2's fixed sequence has no visualization tool, so
   part of the B2–B3 gap is definitional. We therefore report the comparison with and without chart tasks
-  (§7.2); without them the difference is not significant.
+  (§8.1.2); without them the difference is not significant.
 - **The pilot overlapped the benchmark.** The 10 pilot tasks belong to the 40 benchmark tasks, and three tool
   problems found in the pilot were fixed before the formal run (`freeze-v2`). The fixes concern tool
   interfaces (argument order of bar/box charts, group labels written as text, internal numpy imports), apply
   to every system alike, and contain no task-specific logic. The only prompt change was the bar/box argument
   descriptions in that tool's card; no check, scoring rule or system prompt was changed after the pilot.
-- **Same model in every role.** Because the analysing model also writes cross-checks, checks are weaker than
-  they would be with an independent verifier; this biases RQ2 towards a null effect.
+- **Same model in every role.** The analyst, its own verifications and the optional reviewer are the same model;
+  this biases RQ2 towards a null effect.
+- **The round-4 design was made after seeing round-2 results** on the same 40 tasks. The mechanisms are
+  task-independent (no task-specific rule), the design and success criteria were fixed before the round-4
+  formal run, and round 2 is reported in full (chapter 8); still, the round-4 comparison is not blind.
 
 *Construct validity.*
 - **Acceptable readings were set by the authors.** For the 8 rule-incomplete tasks, which readings count as
@@ -641,36 +707,28 @@ accepted this way.
 | Tool-selection appropriateness = selected tool in the annotated valid set | kept as a descriptive metric; replaced as evidence by required-capability coverage and post-setback strategy | Both fixed-policy tools are valid for every task, so the original metric cannot separate B2 from B3 |
 | Verification effectiveness on incorrect intermediate *and* final results | measured on final answers (detection and false-alarm rates); step-check outcomes reported descriptively | The planned set of labelled incorrect intermediate results was not built |
 | Rule-incomplete tasks not in the proposal | 8 tasks without stated cleaning rules | Needed to test whether checks catch reading errors (RQ3) |
-| 3 runs, bootstrap 95% CI, 2×2 ablation, revision-off variant | as proposed | — |
+| The agent selects verification checks | round 2: code ran checks at fixed points; round 4: a verification tool the agent chooses, plus guardrails and a pre-answer review | Round 2 contradicted the proposal and did not correct errors (§8.3) |
+| B3 does not verify | round 2: B3's prompt asked for cross-checks; round 4: no verification tool or instruction in B3 | Needed for B3 vs. B4 to measure verification |
+| Recovery rate after verification | first vs. final answer, plus verification and candidate-choice metrics | Shows how the answer evolved, not only the end state |
+| 3 runs, bootstrap 95% CI, 2×2 ablation, revision-off variant | as proposed (round-4 ablations: fixed + verification; B4 without review) | — |
 
 ---
 
 ## 10. Future Work  **[C]**
 
-Checks on data-handling choices: model-proposed assumption checks replayed by code (A6) and a check that known
-data problems in used columns were addressed (A7); an answer-time sensitivity replay over the source chain
-(A5) replacing the per-step duplicate check; a grounding rule that accepts arithmetic on recorded results; a
-hybrid policy (fixed workflow, dynamic selection on error or missing capability); an independent verifier
-model (R1); paired clean/injected versions of each task for a causal robustness measure; more models.
+A reviewer that is a different model from the analyst, or that is given a data dictionary with valid
+ranges; retrieval of dataset documentation to inform range checks; tasks designed so that first answers
+are wrong for diverse reasons (more opportunities for self-correction); a hybrid policy (fixed workflow,
+dynamic selection on error or missing capability); paired clean/injected versions of each task for a causal
+robustness measure; more models.
 
-## 11. Conclusion  **[drafted by A; C to review]**
+## 11. Conclusion  **[TODO: A/C — after the round-4 experiment]**
 
-We built an end-to-end data-analysis agent that chooses its tools step by step from an explicit analysis
-state, checks every intermediate result and final answer with executable checks whose verdicts come from
-code, and revises its approach when a check fails. We evaluated it against simpler configurations of the same
-framework on 40 tabular tasks with injected data problems, 720 runs in total.
-
-Tools matter most: a model that can compute over the full table answers 58% of tasks where a model reading a
-20-row preview answers 8%. Dynamic tool selection raises this to 83%, mostly by reaching capabilities a fixed
-workflow lacks, at about six times the token cost. Our executable checks did not change correctness in either
-direction (−1.7 pp, [−5.8, +1.7]) for 6% more tokens: they caught disagreements between computations, but
-not the dominant error — an agent consistently computing with values it should have excluded — and they
-rejected some correct answers.
-
-The system is therefore more transparent than it is more accurate: every number in an answer has a recorded
-source and every check a recorded outcome, which made these failure modes visible and measurable. The
-results point to the next step for agent verification on data analysis: from checking that computations
-agree to checking the data-handling choices behind them.
+Round 2 established that tools matter most (+40 pp) and that dynamic selection adds capability a fixed
+workflow lacks (+24 pp), and showed that verification run by code at fixed points, checking only that
+computations agree, neither corrected nor harmed answers. Round 4 makes verification a decision of the
+agent and computes the consequence of data-handling choices before an answer is released.
+**[TODO: what round 4 achieved, in numbers.]**
 
 ---
 
