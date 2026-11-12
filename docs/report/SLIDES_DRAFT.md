@@ -1,4 +1,4 @@
-# Presentation draft: slide outline and demo script
+# Presentation draft: slide outline, talk notes and (optional) demo script
 
 **Draft by A, updated 2026-11-13 with the final (round-5) results, for C.** The format and length are not announced yet (TBA);
 this draft assumes **about 10 minutes + Q&A** and 13 slides. Round-2 numbers come from
@@ -6,7 +6,8 @@ this draft assumes **about 10 minutes + Q&A** and 13 slides. Round-2 numbers com
 experiment (report chapter 7). Never mix the two. Slides in English; notes are short so that any of us can present.
 
 Who presents what (suggestion): A — results and iteration story (8–11); B — benchmark and evaluation (6–7);
-C — problem, system and demo (1–5), conclusion (12–13).
+C — problem and system (1–5), conclusion (12–13). **The presentation is a slide talk; no live demo is planned.** Screenshots of
+the web interface (taken from the replay runs below) stand in for a demo on slides 4–5 and 11.
 
 ---
 
@@ -115,7 +116,9 @@ recomputes → **158% (correct)**.
 
 ---
 
-## Part 2. Demo script (about 2 minutes, during slide 4 or 5)
+## Part 2. Demo script (optional — only if the announced format asks for a demo)
+
+Not needed for a slide talk. The replay runs below are what the screenshots for the slides are taken from.
 
 ### Before the presentation (day before)
 
