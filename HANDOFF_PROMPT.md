@@ -32,11 +32,13 @@
 - **结果**：B4 81.7%、B3 82.5%（−0.8pp [−5.0, +3.3]）；动态选择 +24.2pp（重复了第二轮）；所有系统错 → 对、对 → 错都是 0；自查停下 37 次，没有改变任何答案；agent 主动验证 15/120 次；可靠性标记误报 48% → 22%、检出 64%。事先定的三条成功标准都没完全达到。
 - **原因**（`docs/evaluation/ROUND4_RESULTS.md` 第 5 节）：29/37 次 agent 理解了证据仍坚持原样，理由是“as the task specifies”，呼应共用提示词里“handle it the way the task specifies”一句；7/37 次被一个缺陷误导（被停下的答案在状态里显示为“REJECTED（failed verification）”，`agent/state_view.py` 第 58 行附近）。
 - **文档**：报告第 7 章、9.1、9.3、10、11 和幻灯片已写入结果；`ROUND4_RESULTS.md`（结果、诊断、下一步建议）；`HANDOFF_B.md`（第 10 节：结果对 B 的意义）、`HANDOFF_C.md`（第 6 节：结果、回放运行、截图）；WEEK_PLAN 已更新。
+- **第五轮（`freeze-v5` = `69f149c`，已提交，未跑）**：缺陷修复（`AnalysisState.rejected_answers`）；消融开关 `AgentConfig.data_handling_instruction`；`configs/experiment_v5.json`（网页默认读它）；事先登记 `docs/evaluation/ROUND5_PREREG.md`（跑完不改）。
+- **成就汇总**：`docs/team/ACHIEVEMENTS.md`（交接给组员时用）。
 - **B = Jinyan（用 Codex）**；C 未认领。多 agent（审查者）、范围提取留给 B / 未来工作。
 
 ## 接下来做什么
 
-1. 用户决定是否追加实验（`ROUND4_RESULTS.md` 第 7 节）：① 修复“被停下的答案显示为 rejected”的缺陷并重跑 B4（120 次，约 240 万 token）；② 对“按题目要求处理数据问题”这句共用指令做事先定好的消融，B3、B4 同样替换（规则不完整的 8 题 48 次约 90 万，或全部 240 次约 430 万）。做之前写定措辞和判定标准；改了行为就是新版本（`freeze-v5`），结果单独报告。
+1. 第五轮实验（用户已同意做缺陷修复和消融；开跑前和用户确认谁来跑）：按 `ROUND5_PREREG.md` 第 2 节跑 168 次（约 330 万 token），按第 3 节判定，结果写进新的 `docs/evaluation/ROUND5_RESULTS.md`、报告第 7 章；之前的说明（① 修复“被停下的答案显示为 rejected”的缺陷并重跑 B4（120 次，约 240 万 token）；② 对“按题目要求处理数据问题”这句共用指令做事先定好的消融，B3、B4 同样替换（规则不完整的 8 题 48 次约 90 万，或全部 240 次约 430 万）。做之前写定措辞和判定标准；改了行为就是新版本（`freeze-v5`），结果单独报告）。
 2. 用户说推送时推送 `main` 和标签，然后通知 B、C（交接文档已写好）。
 3. 报告 7.9 节案例分析正文（素材：`results/formal-v4/demo_runs/`）。
 4. 处理 Jinyan 的考题复核（判定原则由全组决定，不因模型的答案而改）。
