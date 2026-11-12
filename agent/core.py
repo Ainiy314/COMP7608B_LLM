@@ -98,6 +98,10 @@ class AgentConfig:
     separate LLM call with a restricted context) chooses between the two
     candidate results. Not binding: if it differs from the analyst's choice,
     the answer is held once and the analyst decides."""
+    data_handling_instruction: bool = True
+    """Round-5 ablation only (docs/evaluation/ROUND5_PREREG.md). True (every system so far):
+    the selection prompt says to handle a data-quality finding "the way the task specifies"
+    and the state asks to decide that from the task. False: both are removed, nothing replaces them."""
     answer_checks_blocking: bool = True
     """Whether a failed or unstable *answer* check holds the answer back
     (rounds 1-3). Round 4 sets it to False: answer checks are recorded and feed
@@ -151,7 +155,7 @@ class Agent:
                 )
             fill_llm = self.llm if self.config.fixed_fill_arguments_with_llm else None
             return FixedSequenceSelector(list(self.config.fixed_tool_sequence), llm=fill_llm, registry=self.tools)
-        return ToolSelector(self.llm, self.tools)
+        return ToolSelector(self.llm, self.tools, data_handling_instruction=self.config.data_handling_instruction)
 
     def run(self, task: str, dataframe: pd.DataFrame, dataset_info: dict | None = None) -> AnalysisState:
         usage_before = self.llm.usage.snapshot()
@@ -167,6 +171,7 @@ class Agent:
             dataset_info=dataset_info or _default_dataset_info(dataframe),
         )
         state.answer_checks_blocking = self.config.answer_checks_blocking
+        state.data_handling_instruction = self.config.data_handling_instruction
         state.add_event(EventType.TASK_STARTED, reason=task)
         self._understand_task(state)
 

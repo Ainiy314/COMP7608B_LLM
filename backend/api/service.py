@@ -71,7 +71,7 @@ def web_config_path() -> Path:
     experiment runner's own default stays ``configs/experiment.json`` (formal-v2)."""
     import os
 
-    return Path(os.environ.get("EXPERIMENT_CONFIG") or (REPO_ROOT / "configs" / "experiment_v4.json"))
+    return Path(os.environ.get("EXPERIMENT_CONFIG") or (REPO_ROOT / "configs" / "experiment_v5.json"))
 
 
 def list_systems() -> SystemsResponse:
@@ -151,7 +151,7 @@ def _mark_answer_check_blocking(response: dict) -> None:
 
 
 def _system_blocks_on_answer_checks(system: str) -> bool | None:
-    for name in ("experiment_v4.json", "experiment_v3.json", "experiment.json"):
+    for name in ("experiment_v5.json", "experiment_v4.json", "experiment_v3.json", "experiment.json"):
         try:
             config = load_experiment_config(REPO_ROOT / "configs" / name)
         except Exception:  # noqa: BLE001 - a missing or old config just means "not known"

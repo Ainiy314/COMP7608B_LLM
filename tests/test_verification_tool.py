@@ -443,12 +443,12 @@ def test_the_web_ui_offers_the_round4_systems_and_runs_the_proposed_one_by_defau
     client = TestClient(app)
     systems = client.get("/api/systems").json()
     names = [s["name"] for s in systems["systems"]]
-    assert names[-1] == systems["default"] == "full_system_v4_auto"
+    assert names[-1] == systems["default"] == "full_system_v5"
     assert "dynamic_no_verification" in names and "full_system" not in names
     response = client.post("/api/analyze", json={"task": "What is the mean of sales?", "dataset": {"kind": "sample"}})
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["system"] == "full_system_v4_auto"
+    assert body["system"] == "full_system_v5"
     assert "reliability" in body["answer"]
 
 
@@ -505,3 +505,48 @@ def test_round4_answer_checks_are_marked_recorded_only_for_the_page():
     formal_v2 = {"system": "full_system", "trajectory": [{"verification": {"scope": "final"}}]}
     service._mark_answer_check_blocking(formal_v2)
     assert formal_v2["trajectory"][0]["verification"]["blocking"] is True
+
+
+def test_a_held_answer_is_not_shown_to_the_agent_as_rejected_by_a_check():
+    # formal-v4: the held answer carried a recorded-only answer-check failure and the state said
+    # "REJECTED FINAL ANSWER (failed verification)"; 7 of 37 held runs then fixed citations instead of the data.
+    state = _state()
+    _step(state, "data_inspection", aspect="quality")
+    _step(state, "python_analysis", code=MEAN_CODE)
+    state.review_note = "  - column 'cnt' (outliers) is used by step(s) [2]; no verification step has examined it"
+    state.record_answer_attempt("FINAL_ANSWER: 16674.8", verified=None, accepted=False, origin="review", outcome="failure")
+    view = render_state_for_llm(state)
+    assert "REJECTED FINAL ANSWER" not in view and "rejected final answers" not in view
+    assert "ANSWER HELD ONCE FOR REVIEW" in view
+    # a real rejection (rounds 1-3, answer checks blocking) is still shown
+    state.record_answer_attempt("FINAL_ANSWER: 1", verified=None, accepted=False, origin="selector", outcome="failure")
+    view = render_state_for_llm(state)
+    assert "REJECTED FINAL ANSWER (failed verification): 'FINAL_ANSWER: 1'" in view and "rejected final answers=1" in view
+
+
+# ---- round 5: the data-handling instruction ablation -------------------------
+
+
+def test_the_ablation_removes_exactly_the_data_handling_instruction_and_adds_nothing():
+    from agent.selector import (
+        _SELECTION_SYSTEM_PROMPT,
+        _SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING,
+        DATA_HANDLING_INSTRUCTION,
+        ToolSelector,
+    )
+
+    assert "the way the task specifies" in DATA_HANDLING_INSTRUCTION
+    assert DATA_HANDLING_INSTRUCTION not in _SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING
+    assert _SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING == _SELECTION_SYSTEM_PROMPT.replace(DATA_HANDLING_INSTRUCTION, "")
+    assert ToolSelector(MockLLM(["{}"]), ToolRegistry()).system_prompt == _SELECTION_SYSTEM_PROMPT  # default unchanged
+    off = Agent(llm=MockLLM(["{}"]), tools=ToolRegistry(), config=AgentConfig(data_handling_instruction=False))
+    assert off.selector.system_prompt == _SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING
+
+
+def test_the_ablation_also_removes_the_findings_header_instruction():
+    state = _state()
+    _step(state, "data_inspection", aspect="quality")
+    assert "decide from the task whether each needs handling" in render_state_for_llm(state)
+    state.data_handling_instruction = False
+    view = render_state_for_llm(state)
+    assert "DATA-QUALITY FINDINGS (facts established so far):" in view and "decide from the task" not in view

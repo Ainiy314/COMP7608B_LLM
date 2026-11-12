@@ -84,6 +84,12 @@ When you can answer the task:
  "reason": "<why you can answer now>"}
 """
 
+# Round-5 ablation (docs/evaluation/ROUND5_PREREG.md): this instruction is in every round's prompt;
+# with AgentConfig.data_handling_instruction=False it is removed, and nothing replaces it.
+DATA_HANDLING_INSTRUCTION = '- If a data-quality finding affects the result the task asks for, handle it the way the task specifies.\n'
+assert DATA_HANDLING_INSTRUCTION in _SELECTION_SYSTEM_PROMPT
+_SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING = _SELECTION_SYSTEM_PROMPT.replace(DATA_HANDLING_INSTRUCTION, "")
+
 _ARGUMENTS_SYSTEM_PROMPT = """You fill in the arguments of a tool call for a data-analysis agent.
 The tool has ALREADY been chosen by a fixed policy: do not choose another tool and do not answer the task.
 Given the task, the current state, and the tool's input schema, respond with ONLY a JSON object:
@@ -135,10 +141,15 @@ class SelectorProtocol(Protocol):
 class ToolSelector:
     """LLM-driven dynamic tool selection with deterministic guardrails."""
 
-    def __init__(self, llm: LLMInterface, registry: ToolRegistry, max_attempts: int = 2) -> None:
+    def __init__(
+        self, llm: LLMInterface, registry: ToolRegistry, max_attempts: int = 2, data_handling_instruction: bool = True
+    ) -> None:
         self.llm = llm
         self.registry = registry
         self.max_attempts = max_attempts
+        self.system_prompt = (
+            _SELECTION_SYSTEM_PROMPT if data_handling_instruction else _SELECTION_SYSTEM_PROMPT_WITHOUT_DATA_HANDLING
+        )
 
     def select(self, state: AnalysisState) -> SelectorDecision:
         last_error: str | None = None
@@ -187,7 +198,7 @@ class ToolSelector:
 
     def _ask_llm(self, state: AnalysisState, error_hint: str | None) -> dict:
         try:
-            return self.llm.complete_json(_SELECTION_SYSTEM_PROMPT, self.build_prompt(state, error_hint))
+            return self.llm.complete_json(self.system_prompt, self.build_prompt(state, error_hint))
         except ValueError as exc:
             raise SelectorError(f"response was not valid JSON: {exc}") from exc
 

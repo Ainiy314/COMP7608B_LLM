@@ -374,6 +374,8 @@ class AnalysisState:
     candidate_review: dict[str, Any] | None = None
     """The independent reviewer's decision (``agent/reviewer.py``), with the
     analyst's choice at that moment. ``None`` when no review ran."""
+    data_handling_instruction: bool = True
+    """Round-5 ablation: whether the findings header asks to decide handling from the task."""
     answer_checks_blocking: bool = True
     """Whether a failed answer check could hold the answer back in this run
     (``AgentConfig.answer_checks_blocking``). Recorded so a reader can tell a
@@ -584,6 +586,18 @@ class AnalysisState:
         new decision should not repeat unchanged)."""
         return [a for a in self.completed_actions if a.failed]
 
+    def rejected_answers(self) -> list["AnswerAttempt"]:
+        """Answers a check actually rejected: submitted by the agent, not accepted,
+        with a failing or unstable outcome. An answer held by the pre-answer review
+        or the reviewer (origin ``review`` / ``candidate_review``) is not a
+        rejection: in round 4 its answer-check outcome is only recorded. Showing it
+        as "rejected (failed verification)" misled the agent in 7 of 37 held runs
+        of the round-4 formal experiment (docs/evaluation/ROUND4_RESULTS.md)."""
+        return [
+            a for a in self.answer_attempts
+            if not a.accepted and a.outcome in BLOCKING_OUTCOMES and a.origin not in ("review", "candidate_review")
+        ]
+
     def verification_status(self) -> dict[str, Any]:
         """Where verification stands: how the latest step check went, which
         failed step checks have not been followed by a passing one, and how
@@ -600,7 +614,7 @@ class AnalysisState:
             "n_step_checks": len(step_checks),
             "open_failures": open_failures,
             "unable_to_check": sum(1 for v in step_checks if v.outcome == OUTCOME_UNABLE),
-            "rejected_final_answers": sum(1 for a in self.answer_attempts if a.outcome in BLOCKING_OUTCOMES),
+            "rejected_final_answers": sum(1 for a in self.rejected_answers()),
         }
 
     def record_verification(
@@ -761,6 +775,7 @@ class AnalysisState:
             "answer_reviewed": self.answer_reviewed,
             "review_note": self.review_note,
             "answer_checks_blocking": self.answer_checks_blocking,
+            "data_handling_instruction": self.data_handling_instruction,
             "candidate_review": self.candidate_review,
         }
 

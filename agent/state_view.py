@@ -52,7 +52,7 @@ def render_state_for_llm(state: "AnalysisState") -> str:
         lines.append("UNSTABLE RESULTS (not failures; the same call unchanged gives the same result):")
         for action in unstable:
             lines.append(f"  - step {action.step} {action.tool}({_arguments_text(action.arguments)})")
-    rejected = [a for a in state.answer_attempts if a.outcome in ("failure", "unstable")]
+    rejected = state.rejected_answers()  # an answer held for review is not shown as rejected
     if rejected:
         why = "failed verification" if rejected[-1].outcome == "failure" else "rests on an unstable result"
         lines.append(f"REJECTED FINAL ANSWER ({why}): {rejected[-1].answer!r}")
@@ -126,7 +126,10 @@ def _change_text(change: dict) -> str:
 def _findings_section(state: "AnalysisState") -> list[str]:
     if not state.findings:
         return ["DATA-QUALITY FINDINGS: none established yet"]
-    lines = ["DATA-QUALITY FINDINGS (facts established so far; decide from the task whether each needs handling):"]
+    header = "facts established so far; decide from the task whether each needs handling"
+    if not getattr(state, "data_handling_instruction", True):  # round-5 ablation: no instruction, only the facts
+        header = "facts established so far"
+    lines = [f"DATA-QUALITY FINDINGS ({header}):"]
     for finding in state.findings[:_MAX_FINDINGS_SHOWN]:
         where = f" {finding.column}:" if finding.column else ""
         lines.append(f"  - [{finding.source}, step {finding.step}] {finding.kind}{where} {finding.description}")
