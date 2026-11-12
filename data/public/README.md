@@ -24,4 +24,4 @@ Source archives are in `raw/`; URLs and SHA-256 checksums:
 The 30 UCI-derived task definitions are generated into `tasks.json`. They are
 combined with the 10 adapted DSBench questions in `data/benchmark_tasks.json`.
 There are 28 tasks with explicit data-quality conditions. Eight chart tasks
-use human scoring and are explicitly marked as such.
+are scored automatically from the recorded visualization call (`evaluation/scoring.py`, `score_chart`).

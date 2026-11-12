@@ -77,7 +77,7 @@
 - [ ] 代码冻结在一个标签上，别人照 `README.md` 能装好并跑通一道题（网页和命令行都行）
 - [ ] 正式实验跑完：6 系统 × 40 题 × 3 次，记录已备份
 - [ ] 结果表：每个系统的上面 5 类指标，带 95% 区间；第 4 节的 5 项成对比较
-- [ ] 报告：按 `docs/archive/REPORT_OUTLINE.md` 写完，每个 RQ 有数字和至少一个具体案例；局限和与 proposal 的出入单独成节
+- [ ] 报告：按 `docs/report/REPORT_DRAFT.md` 的章节写完，每个 RQ 有数字和至少一个具体案例；局限和与 proposal 的出入单独成节
 - [ ] 展示：幻灯片、现场演示一道题，并备好已保存的运行（网络出问题时回看）
 - [ ] 文档与代码一致：`docs/design/ARCHITECTURE.md`、`docs/team/INTRODUCTION.md`、`docs/design/WORKFLOW_DESCRIPTION.md`、`docs/design/VERIFICATION_REGISTRY.md` 没有过时的描述
 
@@ -127,9 +127,9 @@
 
 **交付：** `outputs/eval/<正式实验>/summary.json`、结果表和图、报告 7、8、9.1。
 
-### B：基准、评测方法和相关工作（负责人：____）
+### B：基准、评测方法和相关工作（负责人：Jinyan）
 
-素材：`docs/evaluation/EVALUATION_WEAKNESSES.md`（第 1–6、8、9 节）、`docs/course/proposal.markdown`（参考文献）、`data/benchmark_tasks.json`、`docs/course/project_requirement.markdown`。
+**交接说明：`docs/team/HANDOFF_B.md`（先读这份）。** 素材：`docs/evaluation/EVALUATION_WEAKNESSES.md`（第 1–6、8、9 节）、`docs/course/proposal.markdown`（参考文献）、`data/benchmark_tasks.json`、`docs/course/project_requirement.markdown`。
 
 - [ ] **复核任务**（正式实验已经跑完，复核只影响评分，不用重跑；改动由 A 在生成脚本里做并离线重新评分，**不要手改 JSON**）：
   - 8 道规则不完整的题的可接受答案（`docs/evaluation/EVALUATION_WEAKNESSES.md` 第 3 节 W3 的表），“什么算合理的理解”站不站得住

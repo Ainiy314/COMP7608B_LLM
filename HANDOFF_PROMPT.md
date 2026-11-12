@@ -27,7 +27,7 @@
 
 - **已推送（2026-11-12）：** `main` 到 `2af52f9`，以及标签 `freeze-v1`、`freeze-v2`，远端是 `github.com/Ainiy314/COMP7608B_LLM`。本地和远端一致。
 - **文档（2026-11-12 整理）：** 所有文档都在 `docs/` 下（team、report、design、evaluation、course、archive），索引是 `docs/README.md`。根目录只留 `README.md`、`HANDOFF_PROMPT.md`、`workrule.txt`。两张结果图原来被 `.gitignore` 的 `*.png` 挡住了，现在已放行 `results/**/*.png`。
-- **分工：** `docs/team/WEEK_PLAN.md`。组员从第 0 节读起。A（用户本人）的部分已基本完成；B、C 等用户通知后开始。
+- **分工：** `docs/team/WEEK_PLAN.md`。B 是 Jinyan（用 Codex），交接说明 `docs/team/HANDOFF_B.md`。组员从第 0 节读起。A（用户本人）的部分已基本完成；B、C 等用户通知后开始。
 - **代码：** 冻结在标签 `freeze-v2`（提交 `22d01d3`）。后端 534 条测试通过。之后的提交只加了脚本和文档，没有改 agent 行为。
 - **正式实验：** 40 题 × 6 系统 × 3 次 = 720 次，8.49M token，1 次崩溃。原始记录在 `outputs/eval/formal-v2/all/`（不进 git，备份在 `D:/COMP7608B_LLM/backup/`），汇总、结果表和图在 `results/formal-v2/`。
 - **主要结论：** 工具 +50pp；动态选工具 +24pp（去掉画图题 +8.3pp，不显著），token 约 6 倍；检查和修订对正确率没有可测量的影响（B3→B4 −1.7pp [−5.8, +1.7]），多 6% token；答案级修订 0 次把错改对；规则不完整的题所有系统都差。
