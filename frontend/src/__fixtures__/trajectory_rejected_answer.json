@@ -30,7 +30,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-11-12T17:17:35.714597+00:00"
+      "timestamp": "2026-11-12T18:20:04.384908+00:00"
     },
     {
       "step": 2,
@@ -48,7 +48,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-11-12T17:17:35.720317+00:00"
+      "timestamp": "2026-11-12T18:20:04.390295+00:00"
     },
     {
       "step": 3,
@@ -68,7 +68,7 @@
       "expected_reliability": 0.9,
       "estimated_cost": 0.3,
       "confidence": 0.85,
-      "timestamp": "2026-11-12T17:17:35.720807+00:00"
+      "timestamp": "2026-11-12T18:20:04.390758+00:00"
     },
     {
       "step": 4,
@@ -86,7 +86,7 @@
       "expected_reliability": null,
       "estimated_cost": null,
       "confidence": null,
-      "timestamp": "2026-11-12T17:17:35.721709+00:00"
+      "timestamp": "2026-11-12T18:20:04.391555+00:00"
     }
   ],
   "observations": [
@@ -153,8 +153,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 5.45830000191927,
-      "timestamp": "2026-11-12T17:17:35.720096+00:00"
+      "latency_ms": 5.171199794858694,
+      "timestamp": "2026-11-12T18:20:04.390112+00:00"
     },
     {
       "step": 3,
@@ -171,8 +171,8 @@
       },
       "artifacts": [],
       "error": null,
-      "latency_ms": 0.3829000052064657,
-      "timestamp": "2026-11-12T17:17:35.721204+00:00"
+      "latency_ms": 0.33139996230602264,
+      "timestamp": "2026-11-12T18:20:04.391101+00:00"
     }
   ],
   "verifications": [
@@ -186,7 +186,7 @@
       "method": "execution_status+numeric_constraint",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-11-12T17:17:35.720160+00:00"
+      "timestamp": "2026-11-12T18:20:04.390169+00:00"
     },
     {
       "step": 2,
@@ -320,7 +320,7 @@
         }
       },
       "confidence": 0.0,
-      "timestamp": "2026-11-12T17:17:35.720630+00:00"
+      "timestamp": "2026-11-12T18:20:04.390594+00:00"
     },
     {
       "step": 3,
@@ -332,7 +332,7 @@
       "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity",
       "evidence": {},
       "confidence": null,
-      "timestamp": "2026-11-12T17:17:35.721544+00:00"
+      "timestamp": "2026-11-12T18:20:04.391414+00:00"
     },
     {
       "step": 4,
@@ -433,7 +433,7 @@
         }
       },
       "confidence": 1.0,
-      "timestamp": "2026-11-12T17:17:35.722052+00:00"
+      "timestamp": "2026-11-12T18:20:04.391874+00:00"
     }
   ],
   "revisions": [
@@ -443,7 +443,7 @@
       "action": "recompute_unsupported_values",
       "should_retry": true,
       "details": "[answer_grounding: failure] answer states numbers that no step returned: ['9,999'] (a number in code, in a query or recalled from memory is not a computed result); [answer_provenance: unable to check] no step returned ['9,999']; a number in code or in the task text is not a computed result; nothing the answer states could be tied to the output of the declared step(s) [1]",
-      "timestamp": "2026-11-12T17:17:35.720649+00:00",
+      "timestamp": "2026-11-12T18:20:04.390612+00:00",
       "trigger": "check_failure",
       "budget": "check"
     }
@@ -458,7 +458,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.714390+00:00"
+      "timestamp": "2026-11-12T18:20:04.384705+00:00"
     },
     {
       "event_type": "TASK_UNDERSTOOD",
@@ -479,7 +479,7 @@
         "fallback": false,
         "fallback_reason": ""
       },
-      "timestamp": "2026-11-12T17:17:35.714427+00:00"
+      "timestamp": "2026-11-12T18:20:04.384739+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -560,7 +560,7 @@
           }
         ]
       },
-      "timestamp": "2026-11-12T17:17:35.714589+00:00"
+      "timestamp": "2026-11-12T18:20:04.384901+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -571,7 +571,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.714601+00:00"
+      "timestamp": "2026-11-12T18:20:04.384911+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -585,7 +585,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.720115+00:00"
+      "timestamp": "2026-11-12T18:20:04.390127+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -603,7 +603,7 @@
         ],
         "subtask": "look at the data"
       },
-      "timestamp": "2026-11-12T17:17:35.720127+00:00"
+      "timestamp": "2026-11-12T18:20:04.390138+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -614,7 +614,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.720130+00:00"
+      "timestamp": "2026-11-12T18:20:04.390142+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -630,7 +630,7 @@
         "method": "execution_status+numeric_constraint"
       },
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.720164+00:00"
+      "timestamp": "2026-11-12T18:20:04.390173+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -649,7 +649,7 @@
         "interpretation": "the overview does not include a sales total",
         "candidates": []
       },
-      "timestamp": "2026-11-12T17:17:35.720310+00:00"
+      "timestamp": "2026-11-12T18:20:04.390290+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -664,7 +664,7 @@
           1
         ]
       },
-      "timestamp": "2026-11-12T17:17:35.720321+00:00"
+      "timestamp": "2026-11-12T18:20:04.390299+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -691,7 +691,7 @@
         },
         "declaration_status": "missing"
       },
-      "timestamp": "2026-11-12T17:17:35.720636+00:00"
+      "timestamp": "2026-11-12T18:20:04.390600+00:00"
     },
     {
       "event_type": "REVISION_STARTED",
@@ -706,7 +706,7 @@
         "trigger": "check_failure",
         "budget": "check"
       },
-      "timestamp": "2026-11-12T17:17:35.720653+00:00"
+      "timestamp": "2026-11-12T18:20:04.390615+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -787,7 +787,7 @@
           }
         ]
       },
-      "timestamp": "2026-11-12T17:17:35.720802+00:00"
+      "timestamp": "2026-11-12T18:20:04.390754+00:00"
     },
     {
       "event_type": "TOOL_STARTED",
@@ -798,7 +798,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.720810+00:00"
+      "timestamp": "2026-11-12T18:20:04.390761+00:00"
     },
     {
       "event_type": "TOOL_COMPLETED",
@@ -812,7 +812,7 @@
       },
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.721217+00:00"
+      "timestamp": "2026-11-12T18:20:04.391114+00:00"
     },
     {
       "event_type": "STATE_UPDATED",
@@ -827,7 +827,7 @@
         "new_findings": [],
         "subtask": "compute the total from the data"
       },
-      "timestamp": "2026-11-12T17:17:35.721220+00:00"
+      "timestamp": "2026-11-12T18:20:04.391118+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -838,7 +838,7 @@
       "observation": null,
       "verification": null,
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.721223+00:00"
+      "timestamp": "2026-11-12T18:20:04.391120+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -854,7 +854,7 @@
         "method": "execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity"
       },
       "metadata": {},
-      "timestamp": "2026-11-12T17:17:35.721550+00:00"
+      "timestamp": "2026-11-12T18:20:04.391419+00:00"
     },
     {
       "event_type": "TOOL_SELECTED",
@@ -873,7 +873,7 @@
         "interpretation": "the computation returned 2054.2",
         "candidates": []
       },
-      "timestamp": "2026-11-12T17:17:35.721702+00:00"
+      "timestamp": "2026-11-12T18:20:04.391549+00:00"
     },
     {
       "event_type": "VERIFICATION_STARTED",
@@ -888,7 +888,7 @@
           3
         ]
       },
-      "timestamp": "2026-11-12T17:17:35.721713+00:00"
+      "timestamp": "2026-11-12T18:20:04.391559+00:00"
     },
     {
       "event_type": "VERIFICATION_COMPLETED",
@@ -919,7 +919,7 @@
         },
         "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-11-12T17:17:35.722058+00:00"
+      "timestamp": "2026-11-12T18:20:04.391880+00:00"
     },
     {
       "event_type": "FINAL_RESULT",
@@ -946,7 +946,7 @@
         },
         "declaration_status": "unverifiable"
       },
-      "timestamp": "2026-11-12T17:17:35.722136+00:00"
+      "timestamp": "2026-11-12T18:20:04.391953+00:00"
     }
   ],
   "artifacts": [],
@@ -1114,20 +1114,20 @@
         "fallback_reason": ""
       },
       "error": null,
-      "timestamp": "2026-11-12T17:17:35.714427+00:00",
+      "timestamp": "2026-11-12T18:20:04.384739+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "task_understanding",
           "source_event": "TASK_STARTED",
           "label": "task received",
-          "timestamp": "2026-11-12T17:17:35.714390+00:00"
+          "timestamp": "2026-11-12T18:20:04.384705+00:00"
         },
         {
           "kind": "task_understanding",
           "source_event": "TASK_UNDERSTOOD",
           "label": "task understood",
-          "timestamp": "2026-11-12T17:17:35.714427+00:00"
+          "timestamp": "2026-11-12T18:20:04.384739+00:00"
         }
       ]
     },
@@ -1230,8 +1230,8 @@
         "error": null,
         "interpretation": "the overview does not include a sales total",
         "artifacts": [],
-        "latency_ms": 5.45830000191927,
-        "timestamp": "2026-11-12T17:17:35.720096+00:00"
+        "latency_ms": 5.171199794858694,
+        "timestamp": "2026-11-12T18:20:04.390112+00:00"
       },
       "state_update": {
         "new_findings": [
@@ -1270,50 +1270,51 @@
         "reason": "passed all applicable checks: execution_status, numeric_constraint",
         "confidence": null,
         "scope": "step",
-        "evidence": {}
+        "evidence": {},
+        "blocking": null
       },
       "revision": null,
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-11-12T17:17:35.714597+00:00",
-      "latency_ms": 5.45830000191927,
+      "timestamp": "2026-11-12T18:20:04.384908+00:00",
+      "latency_ms": 5.171199794858694,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected data_inspection",
-          "timestamp": "2026-11-12T17:17:35.714589+00:00"
+          "timestamp": "2026-11-12T18:20:04.384901+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "data_inspection started",
-          "timestamp": "2026-11-12T17:17:35.714601+00:00"
+          "timestamp": "2026-11-12T18:20:04.384911+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "data_inspection success",
-          "timestamp": "2026-11-12T17:17:35.720115+00:00"
+          "timestamp": "2026-11-12T18:20:04.390127+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 2 new finding(s)",
-          "timestamp": "2026-11-12T17:17:35.720127+00:00"
+          "timestamp": "2026-11-12T18:20:04.390138+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-11-12T17:17:35.720130+00:00"
+          "timestamp": "2026-11-12T18:20:04.390142+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint)",
-          "timestamp": "2026-11-12T17:17:35.720164+00:00"
+          "timestamp": "2026-11-12T18:20:04.390173+00:00"
         }
       ]
     },
@@ -1484,7 +1485,8 @@
               "nothing the answer states could be tied to the output of the declared step(s) [1]"
             ]
           }
-        }
+        },
+        "blocking": true
       },
       "revision": {
         "step": 2,
@@ -1569,32 +1571,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-11-12T17:17:35.720317+00:00",
+      "timestamp": "2026-11-12T18:20:04.390295+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-11-12T17:17:35.720310+00:00"
+          "timestamp": "2026-11-12T18:20:04.390290+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-11-12T17:17:35.720321+00:00"
+          "timestamp": "2026-11-12T18:20:04.390299+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification FAIL (answer_grounding)",
-          "timestamp": "2026-11-12T17:17:35.720636+00:00"
+          "timestamp": "2026-11-12T18:20:04.390600+00:00"
         },
         {
           "kind": "revision",
           "source_event": "REVISION_STARTED",
           "label": "revision: recompute_unsupported_values",
-          "timestamp": "2026-11-12T17:17:35.720653+00:00"
+          "timestamp": "2026-11-12T18:20:04.390615+00:00"
         }
       ]
     },
@@ -1697,8 +1699,8 @@
         "error": null,
         "interpretation": "the computation returned 2054.2",
         "artifacts": [],
-        "latency_ms": 0.3829000052064657,
-        "timestamp": "2026-11-12T17:17:35.721204+00:00"
+        "latency_ms": 0.33139996230602264,
+        "timestamp": "2026-11-12T18:20:04.391101+00:00"
       },
       "state_update": {
         "new_findings": [],
@@ -1720,50 +1722,51 @@
         "reason": "passed all applicable checks: execution_status, numeric_constraint, suspicious_output, duplicate_sensitivity",
         "confidence": null,
         "scope": "step",
-        "evidence": {}
+        "evidence": {},
+        "blocking": null
       },
       "revision": null,
       "answer": null,
       "understanding": null,
       "error": null,
-      "timestamp": "2026-11-12T17:17:35.720807+00:00",
-      "latency_ms": 0.3829000052064657,
+      "timestamp": "2026-11-12T18:20:04.390758+00:00",
+      "latency_ms": 0.33139996230602264,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "selected python_analysis",
-          "timestamp": "2026-11-12T17:17:35.720802+00:00"
+          "timestamp": "2026-11-12T18:20:04.390754+00:00"
         },
         {
           "kind": "tool_execution",
           "source_event": "TOOL_STARTED",
           "label": "python_analysis started",
-          "timestamp": "2026-11-12T17:17:35.720810+00:00"
+          "timestamp": "2026-11-12T18:20:04.390761+00:00"
         },
         {
           "kind": "observation",
           "source_event": "TOOL_COMPLETED",
           "label": "python_analysis success",
-          "timestamp": "2026-11-12T17:17:35.721217+00:00"
+          "timestamp": "2026-11-12T18:20:04.391114+00:00"
         },
         {
           "kind": "state_update",
           "source_event": "STATE_UPDATED",
           "label": "analysis state updated: 0 new finding(s)",
-          "timestamp": "2026-11-12T17:17:35.721220+00:00"
+          "timestamp": "2026-11-12T18:20:04.391118+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-11-12T17:17:35.721223+00:00"
+          "timestamp": "2026-11-12T18:20:04.391120+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (execution_status+numeric_constraint+suspicious_output+duplicate_sensitivity)",
-          "timestamp": "2026-11-12T17:17:35.721550+00:00"
+          "timestamp": "2026-11-12T18:20:04.391419+00:00"
         }
       ]
     },
@@ -1901,7 +1904,8 @@
             "status": "verified",
             "reasons": []
           }
-        }
+        },
+        "blocking": true
       },
       "revision": null,
       "answer": {
@@ -2003,32 +2007,32 @@
       },
       "understanding": null,
       "error": null,
-      "timestamp": "2026-11-12T17:17:35.721709+00:00",
+      "timestamp": "2026-11-12T18:20:04.391555+00:00",
       "latency_ms": null,
       "events": [
         {
           "kind": "tool_selection",
           "source_event": "TOOL_SELECTED",
           "label": "proposed a final answer",
-          "timestamp": "2026-11-12T17:17:35.721702+00:00"
+          "timestamp": "2026-11-12T18:20:04.391549+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_STARTED",
           "label": "verification started",
-          "timestamp": "2026-11-12T17:17:35.721713+00:00"
+          "timestamp": "2026-11-12T18:20:04.391559+00:00"
         },
         {
           "kind": "verification",
           "source_event": "VERIFICATION_COMPLETED",
           "label": "verification PASS (answer_support+answer_provenance+answer_grounding)",
-          "timestamp": "2026-11-12T17:17:35.722058+00:00"
+          "timestamp": "2026-11-12T18:20:04.391880+00:00"
         },
         {
           "kind": "final_answer",
           "source_event": "FINAL_RESULT",
           "label": "final answer recorded",
-          "timestamp": "2026-11-12T17:17:35.722136+00:00"
+          "timestamp": "2026-11-12T18:20:04.391953+00:00"
         }
       ]
     }
@@ -2093,7 +2097,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint",
         "interpretation": "the overview does not include a sales total",
-        "timestamp": "2026-11-12T17:17:35.720108+00:00",
+        "timestamp": "2026-11-12T18:20:04.390120+00:00",
         "failed": false
       },
       {
@@ -2108,7 +2112,7 @@
         "verification": "PASS",
         "verification_reason": "passed all applicable checks: execution_status, numeric_constraint, suspicious_output, duplicate_sensitivity",
         "interpretation": "the computation returned 2054.2",
-        "timestamp": "2026-11-12T17:17:35.721210+00:00",
+        "timestamp": "2026-11-12T18:20:04.391108+00:00",
         "failed": false
       }
     ],
@@ -2155,7 +2159,7 @@
     "revisions": 1,
     "tool_error_retries": 0,
     "check_revisions": 1,
-    "tool_latency_ms": 5.841200007125735,
+    "tool_latency_ms": 5.502599757164717,
     "llm": {
       "calls": 5,
       "prompt_tokens": 0,
@@ -2165,6 +2169,6 @@
   },
   "system": "full_system",
   "system_label": "B4 · Proposed adaptive agent",
-  "run_id": "20261112-171735-adhoc-full_system-cecb2c",
+  "run_id": "20261112-182004-adhoc-full_system-07290f",
   "working_frame_changes": []
 }

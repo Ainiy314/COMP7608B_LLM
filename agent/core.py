@@ -166,6 +166,7 @@ class Agent:
             initial_dataframe=dataframe.copy(),
             dataset_info=dataset_info or _default_dataset_info(dataframe),
         )
+        state.answer_checks_blocking = self.config.answer_checks_blocking
         state.add_event(EventType.TASK_STARTED, reason=task)
         self._understand_task(state)
 

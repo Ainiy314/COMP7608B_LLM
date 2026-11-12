@@ -307,7 +307,9 @@ def _final_answer_step(state: AnalysisState, selection: ToolSelectionRecord, eve
         objective=state.current_objective,
         selection=_selection_dict(selection),
         answer=_answer_dict(attempt) if attempt else None,
-        verification=_verification_dict(verification) if verification else None,
+        verification=(
+            {**_verification_dict(verification), "blocking": state.answer_checks_blocking} if verification else None
+        ),
         revision=asdict(revision) if revision else None,
         state_update=_state_update_dict(state, n, None, None),
         timestamp=selection.timestamp,

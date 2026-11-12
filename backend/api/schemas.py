@@ -175,6 +175,9 @@ class StepVerificationOut(BaseModel):
     confidence: float | None = None
     scope: str = "step"
     evidence: dict[str, Any] = Field(default_factory=dict)
+    blocking: bool | None = None
+    """Final-answer checks only: whether a failure could hold the answer back. ``False`` in
+    round 4, where answer checks are recorded but never reject. ``None`` = not known."""
 
 
 class StepRevisionOut(BaseModel):

@@ -135,7 +135,31 @@ def get_run(run_id: str) -> dict:
     run = run_store.load_run(run_id)
     if run is None:
         raise ValueError(f"no saved run {run_id!r}")
+    _mark_answer_check_blocking(run.get("response") or {})
     return run
+
+
+def _mark_answer_check_blocking(response: dict) -> None:
+    """Runs saved before ``blocking`` was recorded: look the system up in the
+    configs to say whether its answer checks could reject. Unknown systems stay ``None``."""
+    steps = [s for s in response.get("trajectory") or [] if (s.get("verification") or {}).get("scope") == "final"]
+    if not steps or all("blocking" in s["verification"] for s in steps):
+        return
+    blocking = _system_blocks_on_answer_checks(response.get("system", ""))
+    for step in steps:
+        step["verification"].setdefault("blocking", blocking)
+
+
+def _system_blocks_on_answer_checks(system: str) -> bool | None:
+    for name in ("experiment_v4.json", "experiment_v3.json", "experiment.json"):
+        try:
+            config = load_experiment_config(REPO_ROOT / "configs" / name)
+        except Exception:  # noqa: BLE001 - a missing or old config just means "not known"
+            continue
+        for spec in config.systems:
+            if spec.name == system:
+                return bool(spec.agent_config.get("answer_checks_blocking", True))
+    return None
 
 
 def run_analysis(request: AnalyzeRequest, llm: LLMInterface | None = None) -> AnalyzeResponse:

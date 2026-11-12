@@ -483,3 +483,25 @@ def test_a_system_step_has_its_own_title_and_objective():
     step = next(s for s in build_trajectory(state) if s.tool_name == "verification")
     assert step.title == "Verification"
     assert step.subtask == "Pre-answer review: re-run step 2 with exclude_outliers(cnt) to see whether the answer depends on it"
+
+
+def test_round4_answer_checks_are_marked_recorded_only_for_the_page():
+    from agent.trajectory import build_trajectory
+    from backend.api import service
+
+    with_outlier = float(_rentals().loc[lambda d: d["workingday"] == 1, "cnt"].mean())
+    state = _round4_c([
+        _call("data_inspection", aspect="quality"),
+        _call("python_analysis", code=MEAN_CODE),
+        _answer(f"FINAL_ANSWER: {with_outlier}", [2]),
+        _answer("FINAL_ANSWER: 10.0", [4]),
+    ], reviewer=False)
+    finals = [s for s in build_trajectory(state) if s.step_type == "final_answer" and s.verification]
+    assert finals and all(s.verification["blocking"] is False for s in finals)
+    # a run saved before the field existed gets it from its system's config when it is opened
+    old = {"system": "full_system_v4_auto", "trajectory": [{"verification": {"scope": "final"}}, {"verification": {"scope": "step"}}]}
+    service._mark_answer_check_blocking(old)
+    assert old["trajectory"][0]["verification"]["blocking"] is False and "blocking" not in old["trajectory"][1]["verification"]
+    formal_v2 = {"system": "full_system", "trajectory": [{"verification": {"scope": "final"}}]}
+    service._mark_answer_check_blocking(formal_v2)
+    assert formal_v2["trajectory"][0]["verification"]["blocking"] is True

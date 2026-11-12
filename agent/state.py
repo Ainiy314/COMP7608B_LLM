@@ -374,6 +374,10 @@ class AnalysisState:
     candidate_review: dict[str, Any] | None = None
     """The independent reviewer's decision (``agent/reviewer.py``), with the
     analyst's choice at that moment. ``None`` when no review ran."""
+    answer_checks_blocking: bool = True
+    """Whether a failed answer check could hold the answer back in this run
+    (``AgentConfig.answer_checks_blocking``). Recorded so a reader can tell a
+    rejecting check from a recorded-only one; the agent never reads it."""
     review_note: str = ""
     """The facts the pre-answer review showed (empty when there was none)."""
     answer_reviewed: bool = False
@@ -756,6 +760,7 @@ class AnalysisState:
             "reliability": self.reliability,
             "answer_reviewed": self.answer_reviewed,
             "review_note": self.review_note,
+            "answer_checks_blocking": self.answer_checks_blocking,
             "candidate_review": self.candidate_review,
         }
 

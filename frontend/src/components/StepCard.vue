@@ -26,6 +26,8 @@ const stateUpdate = computed(() => props.step.state_update)
 const newFindings = computed(() => stateUpdate.value?.new_findings ?? [])
 const understanding = computed(() => props.step.understanding)
 const answer = computed(() => props.step.answer)
+// Round 4: answer checks are recorded but never reject, so their failures are not shown as a red rejection.
+const recordedOnly = computed(() => props.step.verification?.scope === 'final' && props.step.verification?.blocking === false)
 // For an answer held once (round 4): the facts or the reviewer's choice it was shown, from the backend's reason text.
 const heldFacts = computed(() => {
   const a = answer.value
@@ -235,9 +237,10 @@ async function copyRecord() {
       <!-- Verification and revision (tool actions and final answers) -->
       <section
         v-if="step.verification"
-        :class="['verification', outcomeMeta(step.verification.outcome, step.verification.passed).section]"
+        :class="['verification', recordedOnly ? 'neutral' : outcomeMeta(step.verification.outcome, step.verification.passed).section]"
       >
-        <h4>Verification ({{ step.verification.scope === 'final' ? 'final answer' : 'this step' }})</h4>
+        <h4>Verification ({{ step.verification.scope === 'final' ? 'final answer' : 'this step' }}{{ recordedOnly ? ', recorded only' : '' }})</h4>
+        <p v-if="recordedOnly" class="note recorded-only">In this system answer checks are recorded for evaluation and never reject the answer; the result below did not stop it.</p>
         <p>
           <b>{{ step.verification.status }}</b> · {{ step.verification.method }} — {{ step.verification.reason }}
           <span v-if="step.verification.confidence !== null && step.verification.confidence !== undefined">

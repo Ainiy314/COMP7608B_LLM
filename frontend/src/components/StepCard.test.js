@@ -333,3 +333,21 @@ describe('round 4 steps, details', () => {
     expect(mount(StepCard, { props: { step: system, expanded: true } }).text()).toContain('itself a check run by the system')
   })
 })
+
+describe('round 4 answer checks', () => {
+  it('shows a recorded-only answer check as neutral, not as a red rejection', () => {
+    const step = {
+      step_id: 'step-5', step_index: 5, step_type: 'final_answer', title: 'Final Answer', status: 'accepted_with_warning',
+      answer: { text: 'FINAL_ANSWER: 55', accepted: true, origin: 'selector', provenance: {}, declaration: {} },
+      verification: { status: 'FAIL', outcome: 'failure', passed: false, method: 'answer_grounding', reason: 'r', scope: 'final', blocking: false },
+      events: [],
+    }
+    const card = mount(StepCard, { props: { step, expanded: true } })
+    const section = card.get('section.verification')
+    expect(section.classes()).toContain('neutral')
+    expect(section.classes()).not.toContain('fail')
+    expect(card.text()).toContain('recorded only')
+    const rejecting = mount(StepCard, { props: { step: { ...step, verification: { ...step.verification, blocking: true } }, expanded: true } })
+    expect(rejecting.get('section.verification').classes()).toContain('fail')
+  })
+})
