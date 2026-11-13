@@ -52,7 +52,7 @@ capability contributes and at what cost.
 
 ---
 
-## 2. Related Work  **[drafted by A; B to check every citation against the source and complete the three proposal references]**
+## 2. Related Work
 
 ### 2.1 Data-science agents and benchmarks
 
@@ -80,12 +80,12 @@ that we can ask not only whether an answer is right but whether the agent notice
 ReAct [Yao2023ReAct] interleaves reasoning steps with actions in an environment, the loop our agent also
 follows. Toolformer [Schick2023Toolformer] trains a model to decide when and how to call tools; ToolLLM
 [Qin2024ToolLLM] scales tool use to thousands of real APIs. AgentBench [Liu2024AgentBench] evaluates models as
-agents across several interactive environments. These works establish that the choice of the next tool is
-itself a decision the model can make; they do not isolate how much that decision is worth against a fixed
-workflow on the same tasks, which is our RQ1.
+agents across several interactive environments. These works motivate treating tool choice as a model
+decision. Our RQ1 examines its value through a controlled comparison with a fixed workflow on the same
+tasks; we do not claim that prior work has never evaluated fixed workflows.
 
 Final-answer accuracy alone hides whether tools were selected, parameterised and ordered correctly
-[he2026trajectbench]. Agent evaluation should also account for cost, reliability and robustness
+[he2026trajectbench]. Agent evaluation should extend beyond task completion to cost efficiency and safety
 [kehkashan2026benchmarks]. Kapoor et al. [Kapoor2024Agents] argue that agents should be compared on accuracy
 and cost jointly, because more elaborate agents are often not better than simple baselines once cost is
 taken into account. We follow these recommendations: every system is a configuration of the same framework,
@@ -113,8 +113,8 @@ Our results add evidence from the data-analysis setting. In our first design, ex
 whether computations agree did not change answer correctness (§8.1.3): the dominant error was a *consistent*
 computation under a wrong reading of the data, where two independent tools agree and no external signal
 exists. The current design therefore supplies feedback on the data-handling choices themselves (§4.2, §4.4).
-With that feedback the agent still rarely revised its answer (§7.3, §7.8, §7.10): external evidence was necessary
-but not sufficient.
+With that feedback the agent still rarely revised its answer (§7.3, §7.8, §7.10): providing this external
+evidence was not sufficient for reliable correction in our setting.
 
 ---
 
@@ -256,7 +256,7 @@ marked) evaluate it.
 
 ---
 
-## 5. Benchmark  **[B: refine]**
+## 5. Benchmark
 
 ### 5.1 Data sources
 
@@ -276,8 +276,9 @@ invalid tokens, and outliers (e.g. `cnt = 99999`, `alcohol = 100`).
 
 ### 5.4 Rule-explicit and rule-incomplete tasks
 
-In 32 tasks the question states the cleaning rule. In 8 rule-incomplete tasks (U03, U10, U11, U13, U14,
-U16, U28, U29) it does not; each task lists acceptable and unacceptable readings with their values.
+Eight tasks are designated rule-incomplete (U03, U10, U11, U13, U14,
+U16, U28, U29); each lists acceptable and unacceptable readings with their values. The other 32 tasks
+are not designated rule-incomplete; this does not mean that all 32 explicitly require cleaning.
 Principle: exact duplicates may be kept or removed (both accepted); values outside a valid range must be
 excluded. In U13 and U16, keeping invalid values reverses the statistical conclusion.
 
@@ -289,7 +290,7 @@ independent script. Three questions that leaked their answer were rewritten.
 
 ---
 
-## 6. Evaluation Method  **[B: refine]**
+## 6. Evaluation Method
 
 ### 6.1 Systems
 
@@ -307,7 +308,8 @@ independent script. Three questions that leaked their answer were rewritten.
 
 All systems use the same model (`deepseek-chat`) and limits (8 steps; two retries per kind). All dynamic
 systems share one system prompt; B3 has no verification tool and no verification instruction. B1 and B2
-are unchanged from round 2 and reuse its runs. B3 must be re-run: its prompt and tool cards changed (§8.3).
+are unchanged from round 2 and reuse its runs. B3 was re-run in round 4 because its prompt and tool cards
+changed (§8.3); the unmodified B3 runs are then reused for the round-5 comparison.
 
 **Why B3 has no guardrails.** The proposal defines B3 as an agent that "does not explicitly verify intermediate
 or final results", and its own list of verification methods includes detecting execution failures and
@@ -324,12 +326,18 @@ B3 changed success by +0.0 pp [−2.5, +2.5] (§8.1.3), and in the round-4 pilot
 
 ### 6.2 Answer scoring
 
-Every system must end its answer with a line `FINAL_ANSWER: <value>`; only that line is judged. Numbers use
+Every system is instructed to end its answer with a line `FINAL_ANSWER: <value>`; the last nonempty such
+line is judged. If none is present, the implementation falls back to the whole answer and records that
+weaker scoring basis. Chart structure is judged from the run record rather than the final-answer text. Numbers use
 per-task tolerances, with acceptable alternatives for rule-incomplete tasks and an `accept_below`
 threshold for extremely small p-values. Categorical answers use whole-word label matching. Chart tasks are
 scored from the run's visualization calls: chart kind, columns, the plotted data (point and group counts,
-maximum value — which reveals whether the stated cleaning happened), and any conclusion the question asks
-for.
+maximum value — partial evidence about whether the stated cleaning happened), and any conclusion the question asks
+for. These are partial checks: group counts alone do not establish correct group values or cleaning,
+and the current subscription-rate chart check does not verify rates or denominators. Matching point
+counts or a maximum likewise does not validate every plotted value. Column names are matched by
+substring, which can also accept an unintended column. Independent synthetic-record checks confirmed
+these gaps; their effect on the recorded runs has not yet been quantified (`docs/evaluation/TASK_REVIEW_B.md`).
 
 ### 6.3 Metrics
 
@@ -863,7 +871,7 @@ accepted this way.
 - **One crash** (U28, fixed + checks) from an unhandled DataFrame truth-value error, counted as a wrong answer
   and not fixed, so that the frozen version stayed unchanged.
 
-### 9.4 Threats to validity  **[drafted by A; B to review]**
+### 9.4 Threats to validity
 
 *Internal validity.*
 - **Chart tasks favour dynamic selection by construction.** B2's fixed sequence has no visualization tool, so
@@ -886,7 +894,10 @@ accepted this way.
   would change those tasks' scores; all readings and their values are listed in the task metadata.
 - **Answer format.** Only the `FINAL_ANSWER` line is scored, which every run produced; scores therefore do not
   reward numbers mentioned in passing, but a right analysis with a badly formatted final line scores as wrong.
-- **Chart scoring** checks arguments and plotted data, not the visual quality of the chart.
+- **Chart scoring** checks selected arguments and data summaries, not visual quality or all plotted values.
+  Several tasks check only group counts; U26 does not check the subscription-rate values or denominators.
+  Column-name substring matching can accept an unintended column. Synthetic counterexamples pass these
+  checks, but the frequency of such errors in the actual runs remains unmeasured.
 
 *External validity.*
 - The tasks are short, single-table analyses on public data with injected issues; results may not transfer to
@@ -898,7 +909,7 @@ accepted this way.
 - Repeats of a task are not independent, so intervals are computed by resampling tasks, not runs; with 40
   tasks, small effects may go undetected. All comparisons were fixed before results were seen.
 
-### 9.5 Differences from the proposal  **[drafted by A; B to review]**
+### 9.5 Differences from the proposal
 
 | Proposal | What we did | Why |
 |---|---|---|
@@ -912,7 +923,9 @@ accepted this way.
 | The agent selects verification checks | round 2: code ran checks at fixed points; round 4: a verification tool the agent chooses, plus guardrails and a pre-answer review | Round 2 contradicted the proposal and did not correct errors (§8.3) |
 | B3 does not verify | round 2: B3's prompt asked for cross-checks; round 4: no verification tool or instruction in B3 | Needed for B3 vs. B4 to measure verification |
 | Recovery rate after verification | first vs. final answer, plus verification and candidate-choice metrics | Shows how the answer evolved, not only the end state |
-| 3 runs, bootstrap 95% CI, 2×2 ablation, revision-off variant | as proposed (round-4 ablations: fixed + verification; B4 without review) | — |
+| 3 runs, bootstrap 95% CI | Retained | Repeats are averaged within tasks before task-level bootstrap |
+| 2×2 fixed/dynamic × verification/no verification ablation | Retained as configuration comparisons in round 4 | Verification bundles differ: fixed + verification has no pre-answer review, whereas full B4 does |
+| Full system with adaptive revision disabled | Included in round 2; round 4 instead includes B4 without the pre-answer review | Removing review isolates that component, but is not equivalent to disabling adaptive revision; guardrail-triggered revision remains enabled |
 
 ---
 
@@ -944,8 +957,9 @@ not, with this model, make the agent change its mind. The next step is a differe
 
 ## References
 
-**[B: check every entry against the original paper; replace the three marked entries with the full entries
-from the proposal's `references.bib`; convert to BibTeX for the LaTeX template.]**
+The corresponding BibTeX records are in `references.bib`. Where that file cites an arXiv preprint,
+its year is the first submission year; citation keys retain the draft's conference-year identifiers.
+Claim-level source checks and their scope are recorded in `../evaluation/TASK_REVIEW_B.md`.
 
 - [Chen2023PoT] W. Chen, X. Ma, X. Wang, W. W. Cohen. Program of Thoughts Prompting: Disentangling Computation
   from Reasoning for Numerical Reasoning Tasks. *TMLR*, 2023.
@@ -954,7 +968,7 @@ from the proposal's `references.bib`; convert to BibTeX for the LaTeX template.]
 - [Gao2023PAL] L. Gao et al. PAL: Program-aided Language Models. *ICML*, 2023.
 - [Gou2024CRITIC] Z. Gou et al. CRITIC: Large Language Models Can Self-Correct with Tool-Interactive
   Critiquing. *ICLR*, 2024.
-- [he2026trajectbench] He et al. TRAJECT-Bench. 2026. **[B: full entry from the proposal bibliography]**
+- [he2026trajectbench] P. He et al. TRAJECT-Bench: A Trajectory-Aware Benchmark for Evaluating Agentic Tool Use. *ICLR*, 2026. https://arxiv.org/abs/2510.04550.
 - [Hong2024DataInterpreter] S. Hong et al. Data Interpreter: An LLM Agent for Data Science. arXiv, 2024.
 - [Hu2024DABench] X. Hu et al. InfiAgent-DABench: Evaluating Agents on Data Analysis Tasks. *ICML*, 2024.
 - [Huang2024CannotSelfCorrect] J. Huang et al. Large Language Models Cannot Self-Correct Reasoning Yet.
@@ -967,12 +981,11 @@ from the proposal's `references.bib`; convert to BibTeX for the LaTeX template.]
   Survey of Self-Correction of LLMs. *TACL*, 2024.
 - [Kapoor2024Agents] S. Kapoor, B. Stroebl, Z. S. Siegel, N. Nadgir, A. Narayanan. AI Agents That Matter.
   arXiv, 2024.
-- [kehkashan2026benchmarks] Kehkashan et al. Survey of agent benchmarks. 2026. **[B: full entry from the
-  proposal bibliography]**
+- [kehkashan2026benchmarks] T. Kehkashan et al. From benchmarks to deployment: a comprehensive review of agentic AI evaluation. *Artificial Intelligence Review*, 59, article 167, 2026. https://doi.org/10.1007/s10462-026-11571-0.
 - [Lai2023DS1000] Y. Lai et al. DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation.
   *ICML*, 2023.
 - [Liu2024AgentBench] X. Liu et al. AgentBench: Evaluating LLMs as Agents. *ICLR*, 2024.
-- [llmbook2026agents] **[B: full entry from the proposal bibliography]**
+- [llmbook2026agents] A. Apartsin and Y. Aperstein. Research & Data Analysis Agents. In *Building Language AI: From Tokens to Agents*, second edition, §29.3, online textbook, 2026. https://llmbook.icsgen-ai.org/part-6-agentic-ai/module-29-specialized-agents/section-29.3.html. Accessed 2026-11-13.
 - [Madaan2023SelfRefine] A. Madaan et al. Self-Refine: Iterative Refinement with Self-Feedback. *NeurIPS*,
   2023.
 - [Qin2024ToolLLM] Y. Qin et al. ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs.
