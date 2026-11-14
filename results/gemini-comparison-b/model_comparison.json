@@ -1,0 +1,112 @@
+{
+  "complete": true,
+  "by_system": {
+    "full_system_v5": {
+      "n": 40,
+      "correct": 35,
+      "ordinary": {
+        "mean": 0.875,
+        "low": 0.775,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "primary": {
+        "mean": 0.875,
+        "low": 0.775,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "errors": [],
+      "chart_n": 8,
+      "chart_pass": 8,
+      "wrong_to_right": 1,
+      "right_to_wrong": 1,
+      "review_triggered": 0,
+      "abstained": 0,
+      "review_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      }
+    },
+    "full_system_v7_qwen_consistent": {
+      "n": 40,
+      "correct": 33,
+      "ordinary": {
+        "mean": 0.825,
+        "low": 0.7,
+        "high": 0.925,
+        "n_tasks": 40
+      },
+      "primary": {
+        "mean": 0.825,
+        "low": 0.7,
+        "high": 0.925,
+        "n_tasks": 40
+      },
+      "errors": [],
+      "chart_n": 8,
+      "chart_pass": 7,
+      "wrong_to_right": 1,
+      "right_to_wrong": 0,
+      "review_triggered": 18,
+      "abstained": 10,
+      "review_usage": {
+        "calls": 34,
+        "prompt_tokens": 19406,
+        "completion_tokens": 5133
+      }
+    },
+    "full_system_v9_gemini_consistent": {
+      "n": 40,
+      "correct": 36,
+      "ordinary": {
+        "mean": 0.9,
+        "low": 0.8,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "primary": {
+        "mean": 0.9,
+        "low": 0.8,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "errors": [],
+      "chart_n": 8,
+      "chart_pass": 8,
+      "wrong_to_right": 1,
+      "right_to_wrong": 0,
+      "review_triggered": 16,
+      "abstained": 7,
+      "review_usage": {
+        "calls": 27,
+        "prompt_tokens": 17106,
+        "completion_tokens": 70179
+      }
+    }
+  },
+  "paired_differences": {
+    "full_system_v7_qwen_consistent": {
+      "mean": -0.05,
+      "low": -0.15,
+      "high": 0.05,
+      "n_tasks": 40,
+      "excludes_zero": false
+    },
+    "full_system_v9_gemini_consistent": {
+      "mean": 0.025,
+      "low": 0.0,
+      "high": 0.075,
+      "n_tasks": 40,
+      "excludes_zero": false
+    },
+    "gemini_minus_qwen": {
+      "mean": 0.075,
+      "low": 0.0,
+      "high": 0.175,
+      "n_tasks": 40,
+      "excludes_zero": false
+    }
+  }
+}

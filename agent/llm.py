@@ -155,6 +155,114 @@ class OpenAICompatibleLLM(LLMInterface):
         return response.choices[0].message.content or ""
 
 
+class GeminiReviewerLLM(OpenAICompatibleLLM):
+    """Independent reviewer via a Gemini OpenAI-compatible endpoint."""
+
+    gemini_options = True
+
+    def __init__(self) -> None:
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise ValueError("Set GEMINI_API_KEY in the local .env to enable the Gemini reviewer")
+        super().__init__(
+            api_key=key,
+            model=os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen"),
+            base_url=os.environ.get("GEMINI_BASE_URL") or "https://generativelanguage.googleapis.com/v1beta/openai/",
+            temperature=1.0,
+        )
+
+    def complete(self, system: str, user: str) -> str:
+        started = time.perf_counter()
+        options = {"reasoning_effort": "low", "response_format": {"type": "json_object"}} if self.gemini_options else {}
+        response = self._client.chat.completions.create(
+            model=self.model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            max_tokens=4096,
+            **options,
+        )
+        usage = getattr(response, "usage", None)
+        self.usage.record(
+            (time.perf_counter() - started) * 1000,
+            getattr(usage, "prompt_tokens", 0) or 0,
+            getattr(usage, "completion_tokens", 0) or 0,
+        )
+        return response.choices[0].message.content or ""
+
+
+class RelayReviewerLLM(GeminiReviewerLLM):
+    """Plain Chat Completions reviewer; no Gemini-specific request options."""
+
+    gemini_options = False
+
+    def __init__(self, prefix: str = "REVIEWER") -> None:
+        legacy = prefix == "REVIEWER"
+        key = os.environ.get(prefix + "_API_KEY") or (os.environ.get("GEMINI_API_KEY") if legacy else None)
+        base = os.environ.get(prefix + "_BASE_URL") or (os.environ.get("GEMINI_BASE_URL") if legacy else None)
+        model = os.environ.get(prefix + "_MODEL") or (os.environ.get("GEMINI_MODEL") if legacy else None)
+        if not key or not base or not model:
+            raise ValueError("Configure REVIEWER_API_KEY, REVIEWER_BASE_URL and REVIEWER_MODEL (legacy GEMINI_* accepted)")
+        OpenAICompatibleLLM.__init__(self, api_key=key, base_url=base, model=model)
+        self.transport = os.environ.get(prefix + "_TRANSPORT", "sdk").strip().lower()
+        if self.transport not in {"sdk", "curl"}:
+            raise ValueError("REVIEWER_TRANSPORT must be sdk or curl")
+        self._relay_key, self._relay_base = key, base.rstrip("/")
+
+    def complete(self, system: str, user: str) -> str:
+        if self.transport == "sdk":
+            return super().complete(system, user)
+        # Some relay TLS frontends reset Python/httpx connections on Windows.
+        # curl uses the platform TLS stack. Credentials and payload go through
+        # stdin, never command-line arguments, shell interpolation or log files.
+        import subprocess
+        from urllib.parse import urlsplit
+
+        parsed = urlsplit(self._relay_base)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+            raise ValueError("curl reviewer requires an HTTPS base URL without embedded credentials")
+        payload = json.dumps({
+            "model": self.model,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "temperature": 0.0, "max_tokens": 4096,
+        }, ensure_ascii=True)
+        config = "\n".join([
+            "url = " + json.dumps(self._relay_base + "/chat/completions"),
+            "header = " + json.dumps("Authorization: Bearer " + self._relay_key),
+            'header = "Content-Type: application/json"',
+            "data = " + json.dumps(payload),
+        ]) + "\n"
+        started = time.perf_counter()
+        result = subprocess.run(
+            ["curl.exe" if os.name == "nt" else "curl", "--http1.1", "--silent", "--show-error",
+             "--connect-timeout", "10", "--max-time", "60", "--proto", "=https",
+             "--write-out", "\n%{http_code}", "--config", "-"],
+            input=config, text=True, encoding="utf-8", capture_output=True, timeout=65,
+        )
+        if result.returncode:
+            raise RuntimeError(f"Reviewer curl transport failed (exit {result.returncode})")
+        body, _, status = result.stdout.rpartition("\n")
+        if status != "200":
+            raise RuntimeError(f"Reviewer endpoint returned HTTP {status}; response body omitted")
+        response = json.loads(body)
+        usage = response.get("usage") or {}
+        self.usage.record((time.perf_counter() - started) * 1000,
+                          usage.get("prompt_tokens", 0) or 0, usage.get("completion_tokens", 0) or 0)
+        return response["choices"][0]["message"].get("content") or ""
+
+
+def build_reviewer_from_env(analyst: LLMInterface, provider: str | None = None) -> LLMInterface:
+    """Called only for systems that explicitly enable candidate review."""
+    provider = (provider or os.environ.get("REVIEWER_PROVIDER", "analyst")).strip().lower()
+    if provider == "analyst":
+        return analyst
+    if provider == "gemini":
+        return GeminiReviewerLLM()
+    if provider == "openai_compatible":
+        return RelayReviewerLLM()
+    if provider == "gemini_relay":
+        return RelayReviewerLLM(prefix="GEMINI_RELAY")
+    raise ValueError("REVIEWER_PROVIDER must be 'analyst', 'gemini' or 'openai_compatible'")
+
+
 class DeepSeekLLM(OpenAICompatibleLLM):
     """DeepSeek chat models via their OpenAI-compatible API.
 

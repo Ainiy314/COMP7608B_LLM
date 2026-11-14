@@ -55,7 +55,7 @@ describe('StepCard copy button', () => {
     expect(writeText).toHaveBeenCalledTimes(1)
     expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(inspection)
     expect(wrapper.emitted('toggle')).toBeUndefined()
-    expect(wrapper.get('button.copy-button').text()).toBe('Copied ✓')
+    expect(wrapper.get('button.copy-button').text()).toBe('Copied')
   })
 
   it('names the step it copies and says so when copying fails', async () => {

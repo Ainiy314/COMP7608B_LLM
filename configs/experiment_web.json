@@ -1,0 +1,112 @@
+{
+  "_note": "Web demo: B1-B4 plus experimental Qwen. B4/reviewer systems enable bounded revision after failed answer checks; differs from frozen nonblocking experiments. full_system remains default.",
+  "seed": 0,
+  "repeats": 3,
+  "tasks_path": "data/benchmark_tasks.json",
+  "max_steps": 8,
+  "max_revisions": 2,
+  "fixed_tool_sequence": [
+    "data_inspection",
+    "python_analysis"
+  ],
+  "fixed_fill_arguments_with_llm": true,
+  "no_tools_max_rows": 20,
+  "ui_systems": [
+    "no_tools",
+    "fixed_no_verification",
+    "dynamic_no_verification",
+    "full_system_v7_qwen_consistent",
+    "full_system_v9_gemini_consistent",
+    "full_system"
+  ],
+  "systems": [
+    {
+      "name": "no_tools",
+      "kind": "no_tools",
+      "label": "B1 \u00b7 LLM without tools",
+      "description": "Baseline 1. The model answers from a preview of the table (first 20 rows) with no code and no tools."
+    },
+    {
+      "name": "fixed_no_verification",
+      "label": "B2 \u00b7 Fixed tool-use agent",
+      "description": "Baseline 2. Tools run in a fixed order (data_inspection, then python_analysis); the LLM fills the arguments and writes the answer. No adaptation, no verification.",
+      "tool_selection_mode": "fixed",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "dynamic_no_verification",
+      "label": "B3 \u00b7 Dynamic, no verification",
+      "description": "Baseline 3. The agent chooses each tool from the current state. It has no verification tool, no verification instruction and no checks.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": false,
+      "revision_enabled": false
+    },
+    {
+      "name": "full_system",
+      "label": "B4 \u00b7 Proposed adaptive agent",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review). Round 5: a held answer is no longer shown to the agent as rejected by a check.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": true,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true
+    },
+    {
+      "name": "full_system_v5",
+      "label": "B4 \u00b7 Proposed adaptive agent (round 5)",
+      "description": "Dynamic selection; the agent chooses when and how to verify (sensitivity, range check, recompute); one pre-answer review shows code-established facts about unexamined data issues; revision after failed guardrails. At the pre-answer review the system runs the sensitivity for unexamined flagged columns (visible steps marked initiated_by=review). Round 5: a held answer is no longer shown to the agent as rejected by a check.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": true,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true
+    },
+    {
+      "name": "full_system_v7_qwen_consistent",
+      "label": "DeepSeek + Qwen \u00b7 Order-consistent review (experimental)",
+      "description": "DeepSeek analyst with independent Qwen review, swapped candidate order and abstention on inconsistent advice. Experimental; improvement not established.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": true,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true,
+      "candidate_review_enabled": true,
+      "candidate_reviewer_provider": "openai_compatible",
+      "candidate_review_consistency_check": true
+    },
+    {
+      "name": "full_system_v9_gemini_consistent",
+      "label": "DeepSeek + Gemini 2.5 Flash (experimental)",
+      "description": "DeepSeek analyst with independent Qwen review, swapped candidate order and abstention on inconsistent advice. Experimental; improvement not established.",
+      "tool_selection_mode": "dynamic",
+      "verification_enabled": true,
+      "revision_enabled": true,
+      "answer_review_enabled": true,
+      "verification_tool_enabled": true,
+      "answer_checks_blocking": true,
+      "disabled_verification_checks": [
+        "duplicate_sensitivity"
+      ],
+      "review_auto_sensitivity": true,
+      "candidate_review_enabled": true,
+      "candidate_reviewer_provider": "gemini_relay",
+      "candidate_review_consistency_check": true
+    }
+  ]
+}

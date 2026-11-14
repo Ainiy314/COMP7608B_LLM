@@ -37,7 +37,7 @@ from typing import Literal
 import pandas as pd
 
 from agent.coverage import reliability_flag, review_facts, review_text
-from agent.reviewer import CandidateReviewer, analyst_choice
+from agent.reviewer import CandidateReviewer, ConsistentCandidateReviewer, analyst_choice
 from tools.verification import VerificationTool
 from agent.declaration import unchecked_declaration
 from agent.events import EventType
@@ -93,6 +93,9 @@ class AgentConfig:
     answer is not held for it. A change: both candidates are shown (and judged
     by the independent reviewer when that is on); the analyst decides."""
     candidate_review_enabled: bool = False
+    candidate_reviewer_provider: str | None = None
+    candidate_review_consistency_check: bool = False
+    candidate_review_contract_required: bool = False
     """Round 4, B: when a sensitivity run showed that the answer depends on a
     data-handling choice, an independent reviewer (``agent/reviewer.py``, a
     separate LLM call with a restricted context) chooses between the two
@@ -125,8 +128,10 @@ class Agent:
         reviser: Reviser | None = None,
         understander: TaskUnderstander | None = None,
         config: AgentConfig | None = None,
+        reviewer_llm: LLMInterface | None = None,
     ) -> None:
         self.llm = llm
+        self.reviewer_llm = reviewer_llm if reviewer_llm is not None else llm
         self.tools = tools or ToolRegistry()
         self.config = config or AgentConfig()
         self.selector = selector or self._default_selector()
@@ -141,7 +146,7 @@ class Agent:
         self.understander = understander or TaskUnderstander(self.llm)
         if self.config.verification_tool_enabled and "verification" not in self.tools:
             # A copy: a registry shared with other systems must not gain the tool.
-            self.tools = ToolRegistry([self.tools.get(n) for n in self.tools.names()] + [VerificationTool()])
+            self.tools = ToolRegistry([self.tools.get(n) for n in self.tools.names()] + [VerificationTool(require_contract=self.config.candidate_review_contract_required)])
             self.executor = executor or ToolExecutor(self.tools)
             if selector is None:
                 self.selector = self._default_selector()
@@ -159,8 +164,13 @@ class Agent:
 
     def run(self, task: str, dataframe: pd.DataFrame, dataset_info: dict | None = None) -> AnalysisState:
         usage_before = self.llm.usage.snapshot()
+        reviewer_before = self.reviewer_llm.usage.snapshot()
         state = self._run(task, dataframe, dataset_info)
         state.llm_usage = self.llm.usage.delta(usage_before).to_dict()
+        if self.reviewer_llm is not self.llm:
+            extra = self.reviewer_llm.usage.delta(reviewer_before).to_dict()
+            for key, value in extra.items():
+                state.llm_usage[key] += value
         return state
 
     def _run(self, task: str, dataframe: pd.DataFrame, dataset_info: dict | None) -> AnalysisState:
@@ -423,7 +433,12 @@ class Agent:
     def _run_candidate_review(self, state: AnalysisState, answer: str, sources: list[int], facts: dict) -> dict:
         step = facts["sensitive"][0]["verification_step"]
         observation = next(o for o in state.observations if o.step == step)
-        review = CandidateReviewer(self.llm).review(state, observation)
+        before = self.reviewer_llm.usage.snapshot()
+        reviewer_type = ConsistentCandidateReviewer if self.config.candidate_review_consistency_check else CandidateReviewer
+        review = reviewer_type(self.reviewer_llm).review(state, observation)
+        review["model"] = getattr(self.reviewer_llm, "model", type(self.reviewer_llm).__name__)
+        review["independent_client"] = self.reviewer_llm is not self.llm
+        review["usage"] = self.reviewer_llm.usage.delta(before).to_dict()
         review["analyst_choice"] = analyst_choice(answer, sources, observation)
         review["agrees"] = review.get("choice") is not None and review.get("choice") == review["analyst_choice"]
         state.candidate_review = review

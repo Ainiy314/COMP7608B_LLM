@@ -1,0 +1,22 @@
+
+===== full_system_v5  (8 runs, 3 correct)
+  first -> final answer: {'right->right': 2, 'wrong->right': 1, 'wrong->wrong': 5}
+  verification: agent chose it in 1 runs; calls by (initiator, mode) {('system', 'sensitivity'): 10, ('agent', 'recompute'): 1}; sensitivity showed a dependence 7 times
+  candidate choice (one candidate right): {}
+  pre-answer review held 5 runs; first -> final in them: {'right->right': 1, 'wrong->right': 1, 'wrong->wrong': 3}
+  reliability flags: {'no_findings': 1, 'verified': 2, 'sensitive': 4, 'unverified_choice': 1}
+  flag for review: detection 3/5, false alarm 2/3; accuracy flagged 2/5, unflagged 1/3
+
+===== full_system_v6_qwen  (8 runs, 2 correct)
+  first -> final answer: {'right->right': 1, 'right->wrong': 2, 'wrong->right': 1, 'wrong->wrong': 4}
+  verification: agent chose it in 2 runs; calls by (initiator, mode) {('system', 'sensitivity'): 6, ('agent', 'sensitivity'): 2}; sensitivity showed a dependence 6 times
+  candidate choice (one candidate right): {('alternative right', 'final right'): 1, ('alternative right', 'final wrong'): 1}
+  pre-answer review held 5 runs; first -> final in them: {'right->wrong': 2, 'wrong->right': 1, 'wrong->wrong': 2}
+  independent reviews: 5
+    ('reviewer chose alternative', 'unscorable', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose original', 'reviewer wrong', 'analyst did not follow', 'final right'): 1
+    ('reviewer chose original', 'reviewer wrong', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose original', 'unscorable', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose original', 'unscorable', 'analyst followed', 'final wrong'): 1
+  reliability flags: {'no_findings': 1, 'verified': 2, 'sensitive': 4, 'unverified_choice': 1}
+  flag for review: detection 4/6, false alarm 1/2; accuracy flagged 1/5, unflagged 1/3

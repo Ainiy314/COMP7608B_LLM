@@ -1,0 +1,59 @@
+{
+  "by_system": {
+    "full_system_v5": {
+      "n": 40,
+      "correct": 35,
+      "ordinary": {
+        "mean": 0.875,
+        "low": 0.775,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "primary": {
+        "mean": 0.875,
+        "low": 0.775,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "errors": [],
+      "chart_n": 8,
+      "chart_pass": 8,
+      "wrong_to_right": 1,
+      "right_to_wrong": 0,
+      "review_triggered": 0,
+      "abstained": 0,
+      "review_calls": 0
+    },
+    "full_system_v7_qwen_consistent": {
+      "n": 40,
+      "correct": 36,
+      "ordinary": {
+        "mean": 0.9,
+        "low": 0.8,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "primary": {
+        "mean": 0.9,
+        "low": 0.8,
+        "high": 0.975,
+        "n_tasks": 40
+      },
+      "errors": [],
+      "chart_n": 8,
+      "chart_pass": 8,
+      "wrong_to_right": 0,
+      "right_to_wrong": 0,
+      "review_triggered": 13,
+      "abstained": 7,
+      "review_calls": 26
+    }
+  },
+  "paired_primary_difference": {
+    "mean": 0.025,
+    "low": 0.0,
+    "high": 0.075,
+    "n_tasks": 40,
+    "excludes_zero": false
+  }
+}

@@ -1,0 +1,27 @@
+
+===== full_system_v5  (40 runs, 35 correct)
+  first -> final answer: {'right->right': 34, 'wrong->right': 1, 'wrong->wrong': 5}
+  verification: agent chose it in 2 runs; calls by (initiator, mode) {('system', 'sensitivity'): 36, ('agent', 'sensitivity'): 1, ('agent', 'recompute'): 1}; sensitivity showed a dependence 30 times
+  candidate choice (one candidate right): {('alternative right', 'final wrong'): 2, ('original right', 'final right'): 4}
+  pre-answer review held 19 runs; first -> final in them: {'right->right': 14, 'wrong->right': 1, 'wrong->wrong': 4}
+  reliability flags: {'no_findings': 15, 'verified': 6, 'sensitive': 17, 'source_unknown': 2}
+  flag for review: detection 4/5, false alarm 15/35; accuracy flagged 15/19, unflagged 20/21
+
+===== full_system_v6_qwen  (39 runs, 33 correct)
+  first -> final answer: {'right->right': 32, 'right->wrong': 1, 'wrong->right': 1, 'wrong->wrong': 5}
+  verification: agent chose it in 5 runs; calls by (initiator, mode) {('system', 'sensitivity'): 32, ('agent', 'sensitivity'): 3, ('agent', 'recompute'): 2}; sensitivity showed a dependence 29 times
+  candidate choice (one candidate right): {('original right', 'final right'): 5, ('original right', 'final wrong'): 1, ('alternative right', 'final wrong'): 1}
+  pre-answer review held 19 runs; first -> final in them: {'right->right': 13, 'right->wrong': 1, 'wrong->right': 1, 'wrong->wrong': 4}
+  independent reviews: 18
+    ('reviewer chose alternative', 'reviewer wrong', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose alternative', 'unscorable', 'analyst did not follow', 'final right'): 1
+    ('reviewer chose alternative', 'unscorable', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose original', 'reviewer right', 'analyst did not follow', 'final right'): 1
+    ('reviewer chose original', 'reviewer right', 'analyst followed', 'final right'): 2
+    ('reviewer chose original', 'reviewer wrong', 'analyst followed', 'final wrong'): 1
+    ('reviewer chose original', 'unscorable', 'analyst did not follow', 'final right'): 2
+    ('reviewer chose original', 'unscorable', 'analyst did not follow', 'final wrong'): 1
+    ('reviewer chose original', 'unscorable', 'analyst followed', 'final right'): 7
+    ('reviewer chose original', 'unscorable', 'analyst followed', 'final wrong'): 1
+  reliability flags: {'no_findings': 15, 'verified': 5, 'sensitive': 15, 'unverified_choice': 2, 'source_unknown': 2}
+  flag for review: detection 5/6, false alarm 14/33; accuracy flagged 14/19, unflagged 19/20

@@ -1,0 +1,83 @@
+[
+  {
+    "task_id": "D06",
+    "system": "full_system_v6_qwen",
+    "attempts": [
+      {
+        "answer": "The average electricity usage per hour in February is 0.8329151786 kWh (computed as the mean of the 672 February hourly kWh readings parsed from usage_record; all 8,760 records parsed successfully, February has 24 x 28 = 672 hours with no duplicate day-hour pairs, and February values range from 0.048 to 5.141 kWh).",
+        "verified": false,
+        "outcome": "failure",
+        "origin": "selector",
+        "source_status": "rejected",
+        "source_declared": true,
+        "declaration_status": "unverifiable",
+        "analysis_declared": true,
+        "accepted": true,
+        "correct": true,
+        "accuracy": 0.9999998214,
+        "score_detail": "closest stated number is 1.786e-07 from an accepted value",
+        "score_basis": "whole_answer"
+      }
+    ],
+    "review": null
+  },
+  {
+    "task_id": "D10",
+    "system": "full_system_v6_qwen",
+    "attempts": [
+      {
+        "answer": "Each team's season points were computed from all 380 matches using 3 points for a win, 1 for a draw and 0 for a loss (home points from Score_H vs Score_A, away points from Score_A vs Score_H, summed over both). There are 20 distinct teams in the league, and the independent SQL aggregation counted 11 teams with strictly more than 50 points.",
+        "verified": true,
+        "outcome": "pass",
+        "origin": "selector",
+        "source_status": "verified",
+        "source_declared": true,
+        "declaration_status": "unverifiable",
+        "analysis_declared": true,
+        "accepted": true,
+        "correct": true,
+        "accuracy": 1.0,
+        "score_detail": "closest stated number is 0 from an accepted value",
+        "score_basis": "whole_answer"
+      }
+    ],
+    "review": null
+  },
+  {
+    "task_id": "U04",
+    "system": "full_system_v5",
+    "attempts": [
+      {
+        "answer": "In the combined 6498-row Vinho Verde table, 2 alcohol values are missing or nonnumeric: 1 missing/blank value and 1 nonnumeric entry (the string 'unknown').",
+        "verified": true,
+        "outcome": "pass",
+        "origin": "review",
+        "source_status": "verified",
+        "source_declared": true,
+        "declaration_status": "unverifiable",
+        "analysis_declared": true,
+        "accepted": false,
+        "correct": true,
+        "accuracy": 1.0,
+        "score_detail": "closest stated number is 0 from an accepted value",
+        "score_basis": "whole_answer"
+      },
+      {
+        "answer": "In the combined 6498-row Vinho Verde table, 2 alcohol values are missing or nonnumeric: 1 missing/blank value and 1 nonnumeric entry (the string 'unknown').",
+        "verified": true,
+        "outcome": "pass",
+        "origin": "selector",
+        "source_status": "verified",
+        "source_declared": true,
+        "declaration_status": "unverifiable",
+        "analysis_declared": true,
+        "accepted": true,
+        "correct": true,
+        "accuracy": 1.0,
+        "score_detail": "closest stated number is 0 from an accepted value",
+        "score_basis": "whole_answer"
+      }
+    ],
+    "review": null
+  }
+]

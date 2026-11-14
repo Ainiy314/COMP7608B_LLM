@@ -1,0 +1,338 @@
+[
+  {
+    "task_id": "U20",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 2,
+        "args": {
+          "kind": "line",
+          "x": "hr",
+          "y": "cnt"
+        },
+        "issues": [
+          "n: expected 24, observed 17378",
+          "y_first: expected 53.89807162534435, observed 123.0",
+          "y_last: expected 87.83104395604396, observed 111.0",
+          "y_min: expected 6.352941176470588, observed 1.0",
+          "y_max: expected 461.45205479452056, observed 977.0"
+        ],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\line_ce7cafe9.png"
+        ]
+      },
+      {
+        "step": 4,
+        "args": {
+          "kind": "line",
+          "x": "hr",
+          "y": "mean_cnt"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\line_4bc9859e.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U20",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 6,
+        "args": {
+          "kind": "line",
+          "x": "hr",
+          "y": "mean_cnt"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\line_9b860b6f.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U21",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 1,
+        "args": {
+          "kind": "box",
+          "x": "season",
+          "y": "cnt"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_9240c56c.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U21",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 1,
+        "args": {
+          "kind": "box",
+          "x": "season",
+          "y": "cnt"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_1740e382.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U22",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 3,
+        "args": {
+          "kind": "scatter",
+          "x": "alcohol",
+          "y": "quality"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_a7a0e5de.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U22",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 4,
+        "args": {
+          "kind": "scatter",
+          "x": "alcohol",
+          "y": "quality"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_ce13b969.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U23",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 2,
+        "args": {
+          "kind": "box",
+          "x": "wine_type",
+          "y": "alcohol"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_13b9de1a.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U23",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 3,
+        "args": {
+          "kind": "box",
+          "x": "wine_type",
+          "y": "alcohol"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_f671c9b1.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U24",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 4,
+        "args": {
+          "kind": "box",
+          "x": "studytime",
+          "y": "G3"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_3104ce1e.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U24",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 3,
+        "args": {
+          "kind": "box",
+          "x": "studytime",
+          "y": "G3"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\box_103157f8.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U25",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 2,
+        "args": {
+          "kind": "scatter",
+          "x": "absences",
+          "y": "G3"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_fa664873.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U25",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 2,
+        "args": {
+          "kind": "scatter",
+          "x": "absences",
+          "y": "G3"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_38b3b256.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U26",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 8,
+        "args": {
+          "kind": "bar",
+          "x": "job",
+          "y": "subscribed_pct"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\bar_2e5df850.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U26",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 4,
+        "args": {
+          "kind": "bar",
+          "x": "job",
+          "y": "rate_pct"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\bar_76b2916f.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U27",
+    "system": "full_system_v5",
+    "checks": [
+      {
+        "step": 2,
+        "args": {
+          "kind": "histogram",
+          "x": "age"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\histogram_7b368529.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  },
+  {
+    "task_id": "U27",
+    "system": "full_system_v7_qwen_consistent",
+    "checks": [
+      {
+        "step": 3,
+        "args": {
+          "kind": "histogram",
+          "x": "age"
+        },
+        "issues": [],
+        "artifacts": [
+          "D:\\COMP7608B_LLM\\outputs\\plots\\histogram_948dbdd8.png"
+        ]
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Summary agreement is partial evidence, not proof of every point or image quality; up to0.011 numeric rounding allowed."
+  }
+]

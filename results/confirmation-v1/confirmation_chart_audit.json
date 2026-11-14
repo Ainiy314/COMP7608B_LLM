@@ -1,0 +1,470 @@
+[
+  {
+    "task_id": "C17",
+    "system": "full_system_v5",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v5",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v5",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v6_qwen",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v6_qwen",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v6_qwen",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C17",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 2,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v5",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v5",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 2,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v5",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v6_qwen",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 2,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v6_qwen",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v6_qwen",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C18",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v5",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v5",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v5",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 2,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v6_qwen",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v6_qwen",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v6_qwen",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C19",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v5",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v5",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v5",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v6_qwen",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v6_qwen",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v6_qwen",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 2,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 0,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 1,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  },
+  {
+    "task_id": "C20",
+    "system": "full_system_v7_qwen_consistent",
+    "repeat": 2,
+    "checks": [
+      {
+        "step": 1,
+        "issues": []
+      }
+    ],
+    "summary_matches": true,
+    "limitation": "Point count/correlation only; not every point or visual quality"
+  }
+]

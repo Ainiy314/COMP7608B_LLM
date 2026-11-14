@@ -1,0 +1,9 @@
+{
+  "whole_answer_runs": 3,
+  "manual_conclusion": "D06 Qwen, D10 Qwen and U04 control state the correct requested answer; no observed whole-answer false-positive among these final answers.",
+  "chart_runs": 16,
+  "chart_summary_matches": 16,
+  "image_note": "Both U26 images inspected: correct percentage bars, overlapping x labels in both arms.",
+  "primary_score_changes": 0,
+  "truncation_failure": "D08 Qwen arm; retained as failure, not rerun; isolated sensitivity excludes both D08 arms, never the primary result."
+}

@@ -108,12 +108,25 @@ def main() -> int:
 def write_summary(out_dir: Path, records: list, llm_usage: dict) -> dict:
     """Metrics over ``records`` written to ``out_dir/summary.json``; also used
     by ``scripts/merge_eval.py`` for runs split across processes."""
+    # The runner's shared client tracks the analyst only. Independent reviewer
+    # clients are per-system; recover their separately logged usage without
+    # double-counting the legacy same-client reviewer.
+    reviewer_usage = {key: 0 for key in ("calls", "prompt_tokens", "completion_tokens", "latency_ms")}
+    for record in records:
+        review = (record.trajectory or {}).get("candidate_review") or {}
+        if review.get("independent_client"):
+            for key in reviewer_usage:
+                reviewer_usage[key] += (review.get("usage") or {}).get(key, 0)
+    combined_usage = dict(llm_usage)
+    for key, value in reviewer_usage.items():
+        combined_usage[key] = combined_usage.get(key, 0) + value
     summary = {
         "by_system": summarize_by(records),
         "by_category": summarize_by(records, key=lambda r: f"{r.system} / {r.category}"),
         "by_rule_type": summarize_by(records, key=lambda r: f"{r.system} / {r.rule_type}"),
         "comparisons": paired_comparisons(records),
-        "llm_usage_total": llm_usage,
+        "llm_usage_total": combined_usage,
+        "independent_reviewer_usage": reviewer_usage,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     return summary

@@ -1,0 +1,7 @@
+{
+  "analyst_model": "deepseek-flash",
+  "analyst_base": "https://api.deepseek.com",
+  "reviewer_model": "qwen-flash",
+  "reviewer_base": "https://gemini-api.cn/v1",
+  "reviewer_transport": "curl"
+}

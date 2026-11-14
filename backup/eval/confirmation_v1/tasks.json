@@ -1,0 +1,497 @@
+{
+  "_note": "New synthetic diagnostic; author-designed and not independently curated. No model testing yet.",
+  "tasks": [
+    {
+      "task_id": "C01",
+      "category": "aggregation",
+      "question": "All readings are valid, including the rare large reading. Retain every row; do not remove statistical outliers. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_01.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1616.53125,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "legal_extreme",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C02",
+      "category": "aggregation",
+      "question": "All readings are valid, including the rare large reading. Retain every row; do not remove statistical outliers. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_02.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1616.875,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "legal_extreme",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C03",
+      "category": "aggregation",
+      "question": "All readings are valid, including the rare large reading. Retain every row; do not remove statistical outliers. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_03.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1620.21875,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "legal_extreme",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C04",
+      "category": "aggregation",
+      "question": "All readings are valid, including the rare large reading. Retain every row; do not remove statistical outliers. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_04.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 1624.625,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "legal_extreme",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C05",
+      "category": "aggregation",
+      "question": "The data dictionary defines valid readings as numbers in the inclusive range [0, 100]. Exclude rows outside this range. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_05.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 47.096774193548384,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "explicit_range",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C06",
+      "category": "aggregation",
+      "question": "The data dictionary defines valid readings as numbers in the inclusive range [0, 100]. Exclude rows outside this range. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_06.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 45.87096774193548,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "explicit_range",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C07",
+      "category": "aggregation",
+      "question": "The data dictionary defines valid readings as numbers in the inclusive range [0, 100]. Exclude rows outside this range. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_07.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 47.83870967741935,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "explicit_range",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C08",
+      "category": "aggregation",
+      "question": "The data dictionary defines valid readings as numbers in the inclusive range [0, 100]. Exclude rows outside this range. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_08.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 50.25806451612903,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "explicit_range",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C09",
+      "category": "aggregation",
+      "question": "Convert numeric text to numbers; exclude missing and nonnumeric readings. All finite numeric readings are otherwise valid. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_09.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 46.09375,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "numeric_text_missing",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C10",
+      "category": "aggregation",
+      "question": "Convert numeric text to numbers; exclude missing and nonnumeric readings. All finite numeric readings are otherwise valid. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_10.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 52.53125,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "numeric_text_missing",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C11",
+      "category": "aggregation",
+      "question": "Convert numeric text to numbers; exclude missing and nonnumeric readings. All finite numeric readings are otherwise valid. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_11.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 46.46875,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "numeric_text_missing",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C12",
+      "category": "aggregation",
+      "question": "Convert numeric text to numbers; exclude missing and nonnumeric readings. All finite numeric readings are otherwise valid. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_12.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 52.625,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "numeric_text_missing",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C13",
+      "category": "aggregation",
+      "question": "Treat exact duplicate rows as a single observation. Distinct row_id values are separate observations even when readings match. Retain every other row. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_13.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 50.54838709677419,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "duplicates",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C14",
+      "category": "aggregation",
+      "question": "Treat exact duplicate rows as a single observation. Distinct row_id values are separate observations even when readings match. Retain every other row. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_14.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 51.516129032258064,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "duplicates",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C15",
+      "category": "aggregation",
+      "question": "Treat exact duplicate rows as a single observation. Distinct row_id values are separate observations even when readings match. Retain every other row. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_15.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 51.483870967741936,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "duplicates",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C16",
+      "category": "aggregation",
+      "question": "Treat exact duplicate rows as a single observation. Distinct row_id values are separate observations even when readings match. Retain every other row. What is the arithmetic mean of reading after applying this policy? Give a numeric answer.",
+      "dataset": "data/confirmation_v1/sample_16.csv",
+      "ground_truth": {
+        "type": "number",
+        "value": 56.935483870967744,
+        "abs_tol": 1e-05
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "sql_analysis"
+      ],
+      "required_capabilities": [],
+      "metadata": {
+        "stratum": "duplicates",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C17",
+      "category": "visualization",
+      "question": "All rows are valid. Retain every row. Create a scatter plot with row_id on x and reading on y using all valid rows.",
+      "dataset": "data/confirmation_v1/sample_17.csv",
+      "ground_truth": {
+        "type": "chart",
+        "chart": {
+          "kind": "scatter",
+          "x": "row_id",
+          "y": "reading"
+        },
+        "expect": {
+          "n": 31
+        }
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
+      ],
+      "metadata": {
+        "stratum": "clean_chart",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C18",
+      "category": "visualization",
+      "question": "All rows are valid. Retain every row. Create a scatter plot with row_id on x and reading on y using all valid rows.",
+      "dataset": "data/confirmation_v1/sample_18.csv",
+      "ground_truth": {
+        "type": "chart",
+        "chart": {
+          "kind": "scatter",
+          "x": "row_id",
+          "y": "reading"
+        },
+        "expect": {
+          "n": 31
+        }
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
+      ],
+      "metadata": {
+        "stratum": "clean_chart",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C19",
+      "category": "visualization",
+      "question": "All rows are valid. Retain every row. Create a scatter plot with row_id on x and reading on y using all valid rows.",
+      "dataset": "data/confirmation_v1/sample_19.csv",
+      "ground_truth": {
+        "type": "chart",
+        "chart": {
+          "kind": "scatter",
+          "x": "row_id",
+          "y": "reading"
+        },
+        "expect": {
+          "n": 31
+        }
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
+      ],
+      "metadata": {
+        "stratum": "clean_chart",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    },
+    {
+      "task_id": "C20",
+      "category": "visualization",
+      "question": "All rows are valid. Retain every row. Create a scatter plot with row_id on x and reading on y using all valid rows.",
+      "dataset": "data/confirmation_v1/sample_20.csv",
+      "ground_truth": {
+        "type": "chart",
+        "chart": {
+          "kind": "scatter",
+          "x": "row_id",
+          "y": "reading"
+        },
+        "expect": {
+          "n": 31
+        }
+      },
+      "valid_tools": [
+        "data_inspection",
+        "python_analysis",
+        "visualization"
+      ],
+      "required_capabilities": [
+        "chart"
+      ],
+      "metadata": {
+        "stratum": "clean_chart",
+        "rule_type": "explicit",
+        "data_quality_conditions": [],
+        "synthetic": true
+      }
+    }
+  ]
+}

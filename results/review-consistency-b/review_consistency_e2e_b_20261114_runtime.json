@@ -1,0 +1,11 @@
+{
+  "ids": [
+    "U13",
+    "U14",
+    "U28",
+    "D09"
+  ],
+  "repeats": 1,
+  "max_tokens": 8192,
+  "deepseek_ceiling_cny": 1.5
+}

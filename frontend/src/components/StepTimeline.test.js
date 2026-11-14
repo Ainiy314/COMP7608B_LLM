@@ -34,12 +34,12 @@ describe('StepTimeline', () => {
     const wrapper = mount(StepTimeline, { props: { steps: recovery.trajectory } })
     const badges = wrapper.findAll('.step-header .badge:not(.revision)').map((b) => b.text())
     expect(badges).toEqual([
-      '✓ Completed',
-      '✓ Completed',
-      '✗ Tool error',
-      '⚠ Unstable result',
-      '✓ Completed',
-      '✓ Completed',
+      'Completed',
+      'Completed',
+      'Tool error',
+      'Unstable result',
+      'Completed',
+      'Completed',
     ])
   })
 
@@ -103,11 +103,11 @@ describe('StepTimeline', () => {
     const wrapper = mount(StepTimeline, { props: { steps: rejected.trajectory } })
     const rows = wrapper.findAll('.step-card').map((c) => [c.find('.step-title').text(), c.find('.badge:not(.revision)').text()])
     expect(rows).toEqual([
-      ['Task Understanding', '✓ Completed'],
-      ['Data Inspection', '✓ Completed'],
-      ['Final Answer', '✗ Answer rejected'],
-      ['Python Analysis', '✓ Completed'],
-      ['Final Answer', '✓ Completed'],
+      ['Task Understanding', 'Completed'],
+      ['Data Inspection', 'Completed'],
+      ['Final Answer', 'Answer rejected'],
+      ['Python Analysis', 'Completed'],
+      ['Final Answer', 'Completed'],
     ])
   })
 })

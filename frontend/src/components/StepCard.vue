@@ -38,7 +38,7 @@ const heldFacts = computed(() => {
 
 // Copies the step's whole record (what the backend returned for it), not only what is expanded on screen.
 const copyState = ref('idle')
-const copyLabel = computed(() => ({ idle: 'Copy', copied: 'Copied ✓', failed: 'Copy failed' })[copyState.value])
+const copyLabel = computed(() => ({ idle: 'Copy', copied: 'Copied', failed: 'Copy failed' })[copyState.value])
 async function copyRecord() {
   copyState.value = (await copyText(JSON.stringify(props.step, null, 2))) ? 'copied' : 'failed'
   setTimeout(() => (copyState.value = 'idle'), 1500)
@@ -59,7 +59,7 @@ async function copyRecord() {
         <span class="step-index">{{ label }}</span>
         <span class="step-icon" aria-hidden="true">{{ icon }}</span>
         <span class="step-title">{{ step.title }}</span>
-        <span v-if="step.selection?.initiated_by === 'system'" class="badge neutral system-step">⚙ Run by the system</span>
+        <span v-if="step.selection?.initiated_by === 'system'" class="badge neutral system-step">Run by the system</span>
         <span v-if="step.revision" class="badge revision">↻ Revision</span>
         <span :class="['badge', meta.cls]">{{ meta.symbol }} {{ meta.label }}</span>
       </button>

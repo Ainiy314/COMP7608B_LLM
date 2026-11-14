@@ -1,0 +1,8 @@
+{
+  "completed": 80,
+  "planned": 80,
+  "stop_reason": null,
+  "deepseek_conservative_cny": 6.873428000000006,
+  "deepseek_ceiling_cny": 12.0,
+  "qwen_cost": "provider billing; unit not established"
+}

@@ -14,12 +14,12 @@ const TOOL_LABELS = {
 }
 
 const TOOL_ICONS = {
-  data_inspection: '🔍',
-  python_analysis: '🛠',
-  sql_analysis: '🗄',
-  statistical_analysis: '📊',
-  visualization: '📈',
-  verification: '🧪',
+  data_inspection: '',
+  python_analysis: '',
+  sql_analysis: '',
+  statistical_analysis: '',
+  visualization: '',
+  verification: '',
 }
 
 export function toolLabel(name) {
@@ -32,20 +32,20 @@ export function toolLabel(name) {
 }
 
 export function stepIcon(step) {
-  if (step.step_type === 'final_answer') return '✓'
-  if (step.step_type === 'task_understanding') return '📝'
-  return TOOL_ICONS[step.tool_name] || '🛠'
+  if (step.step_type === 'final_answer') return ''
+  if (step.step_type === 'task_understanding') return ''
+  return TOOL_ICONS[step.tool_name] || ''
 }
 
 // status -> label, symbol and CSS class
 const STATUS = {
-  completed: { label: 'Completed', symbol: '✓', cls: 'ok' },
-  failed: { label: 'Tool error', symbol: '✗', cls: 'fail' },
-  verification_failed: { label: 'Verification failed', symbol: '⚠', cls: 'warn' },
-  unstable: { label: 'Unstable result', symbol: '⚠', cls: 'warn' },
+  completed: { label: 'Completed', symbol: '', cls: 'ok' },
+  failed: { label: 'Tool error', symbol: '', cls: 'fail' },
+  verification_failed: { label: 'Verification failed', symbol: '', cls: 'warn' },
+  unstable: { label: 'Unstable result', symbol: '', cls: 'warn' },
   not_checked: { label: 'Not checked', symbol: '•', cls: 'neutral' },
-  rejected: { label: 'Answer rejected', symbol: '✗', cls: 'fail' },
-  accepted_with_warning: { label: 'Accepted with warning', symbol: '⚠', cls: 'warn' },
+  rejected: { label: 'Answer rejected', symbol: '', cls: 'fail' },
+  accepted_with_warning: { label: 'Accepted with warning', symbol: '', cls: 'warn' },
 }
 
 export function statusMeta(status) {
@@ -54,8 +54,8 @@ export function statusMeta(status) {
 
 // A final answer held once (round 4) is not a rejection: the agent was shown facts and decided again.
 const HELD = {
-  review: { label: 'Held for review', symbol: '⏸', cls: 'warn' },
-  candidate_review: { label: 'Held: reviewer chose the other result', symbol: '⏸', cls: 'warn' },
+  review: { label: 'Held for review', symbol: '', cls: 'warn' },
+  candidate_review: { label: 'Held: reviewer chose the other result', symbol: '', cls: 'warn' },
 }
 
 export function stepStatusMeta(step) {
@@ -69,10 +69,10 @@ export function stepStatusMeta(step) {
 const RELIABILITY = {
   verified: { text: 'Data issues examined', cls: 'ok' },
   no_findings: { text: 'No data issues found', cls: 'ok' },
-  sensitive: { text: '⚑ Depends on a data-handling choice', cls: 'warn' },
-  unverified_choice: { text: '⚑ Data issues not examined', cls: 'warn' },
-  disagreement: { text: '⚑ Recomputation disagreed', cls: 'warn' },
-  source_unknown: { text: '⚑ Source of the answer unknown', cls: 'warn' },
+  sensitive: { text: 'Depends on a data-handling choice', cls: 'warn' },
+  unverified_choice: { text: 'Data issues not examined', cls: 'warn' },
+  disagreement: { text: 'Recomputation disagreed', cls: 'warn' },
+  source_unknown: { text: 'Source of the answer unknown', cls: 'warn' },
 }
 
 export function reliabilityMeta(reliability) {
@@ -102,10 +102,10 @@ export function candidateReviewText(review) {
 // The outcome of a check (agent/state.py OUTCOME_*) -> display text and CSS class.
 // "Checks passed" is deliberate: passing the checks is not the same as being correct.
 const OUTCOMES = {
-  pass: { text: '✓ Checks passed', short: 'checks passed', cls: 'ok', section: 'pass' },
-  pass_disclosed: { text: '✓ Checks passed (sensitivity disclosed)', short: 'passed, disclosed', cls: 'ok', section: 'pass' },
-  unstable: { text: '⚠ Unstable result', short: 'unstable', cls: 'warn', section: 'warn' },
-  failure: { text: '⚠ Checks failed', short: 'checks failed', cls: 'warn', section: 'fail' },
+  pass: { text: 'Checks passed', short: 'checks passed', cls: 'ok', section: 'pass' },
+  pass_disclosed: { text: 'Checks passed (sensitivity disclosed)', short: 'passed, disclosed', cls: 'ok', section: 'pass' },
+  unstable: { text: 'Unstable result', short: 'unstable', cls: 'warn', section: 'warn' },
+  failure: { text: 'Checks failed', short: 'checks failed', cls: 'warn', section: 'fail' },
   unable_to_check: { text: 'Not checked', short: 'not checked', cls: 'neutral', section: 'neutral' },
   unchecked: { text: 'Not checked', short: 'not checked', cls: 'neutral', section: 'neutral' },
 }

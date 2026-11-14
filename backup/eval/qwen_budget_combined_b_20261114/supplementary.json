@@ -1,0 +1,16 @@
+{
+  "non_chart": {
+    "mean": -0.0625,
+    "low": -0.1875,
+    "high": 0.0625,
+    "n_tasks": 32,
+    "excludes_zero": false
+  },
+  "exclude_D08_sensitivity_only": {
+    "mean": -0.02564102564102564,
+    "low": -0.10256410256410256,
+    "high": 0.05128205128205128,
+    "n_tasks": 39,
+    "excludes_zero": false
+  }
+}

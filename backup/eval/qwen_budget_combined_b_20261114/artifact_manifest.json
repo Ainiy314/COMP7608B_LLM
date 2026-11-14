@@ -1,0 +1,104 @@
+[
+  {
+    "task_id": "U20",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\line_69bc69a2.png",
+    "saved": "plots\\line_69bc69a2.png"
+  },
+  {
+    "task_id": "U20",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\line_71fcf097.png",
+    "saved": "plots\\line_71fcf097.png"
+  },
+  {
+    "task_id": "U20",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\line_4c30000c.png",
+    "saved": "plots\\line_4c30000c.png"
+  },
+  {
+    "task_id": "U26",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\bar_385496d3.png",
+    "saved": "plots\\bar_385496d3.png"
+  },
+  {
+    "task_id": "U26",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\bar_9db66743.png",
+    "saved": "plots\\bar_9db66743.png"
+  },
+  {
+    "task_id": "U21",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_908b9848.png",
+    "saved": "plots\\box_908b9848.png"
+  },
+  {
+    "task_id": "U21",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_3b99b177.png",
+    "saved": "plots\\box_3b99b177.png"
+  },
+  {
+    "task_id": "U22",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_1fb79b19.png",
+    "saved": "plots\\scatter_1fb79b19.png"
+  },
+  {
+    "task_id": "U22",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_a47305f1.png",
+    "saved": "plots\\scatter_a47305f1.png"
+  },
+  {
+    "task_id": "U23",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_9180e553.png",
+    "saved": "plots\\box_9180e553.png"
+  },
+  {
+    "task_id": "U23",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_fd3b2ea9.png",
+    "saved": "plots\\box_fd3b2ea9.png"
+  },
+  {
+    "task_id": "U24",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_28be8b12.png",
+    "saved": "plots\\box_28be8b12.png"
+  },
+  {
+    "task_id": "U24",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\box_437fce83.png",
+    "saved": "plots\\box_437fce83.png"
+  },
+  {
+    "task_id": "U25",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_542704ed.png",
+    "saved": "plots\\scatter_542704ed.png"
+  },
+  {
+    "task_id": "U25",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\scatter_9cbd6c08.png",
+    "saved": "plots\\scatter_9cbd6c08.png"
+  },
+  {
+    "task_id": "U27",
+    "system": "full_system_v5",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\histogram_fb783c97.png",
+    "saved": "plots\\histogram_fb783c97.png"
+  },
+  {
+    "task_id": "U27",
+    "system": "full_system_v6_qwen",
+    "original": "D:\\COMP7608B_LLM\\outputs\\plots\\histogram_b850bc7e.png",
+    "saved": "plots\\histogram_b850bc7e.png"
+  }
+]

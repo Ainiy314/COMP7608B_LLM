@@ -53,6 +53,13 @@ _MAX_NUMBERS_SHOWN = 6
 
 
 class VerificationTool(Tool):
+    def __init__(self, *, data_contract: dict | None = None, data_sha256: str | None = None, audit_directory=None, require_contract=False):
+        # Host-supplied metadata only: model arguments cannot assert provenance.
+        self.data_contract = data_contract
+        self.data_sha256 = data_sha256
+        self.audit_directory = audit_directory
+        self.require_contract = require_contract
+
     name = "verification"
     description = (
         "Collect evidence about an earlier result instead of computing something new. "
@@ -77,7 +84,7 @@ class VerificationTool(Tool):
     @property
     def input_schema(self) -> dict[str, Any]:
         return {
-            "mode": {"type": "string", "enum": list(MODES)},
+            "mode": {"type": "string", "enum": list(MODES) + (["contract_check"] if self.data_contract is not None else [])},
             "step": {"type": "integer", "description": "sensitivity / recompute: the earlier step to examine."},
             "treatment": {"type": "string", "enum": list(TREATMENTS), "description": "sensitivity only."},
             "column": {"type": "string", "description": "the column the treatment or range applies to."},
@@ -88,6 +95,21 @@ class VerificationTool(Tool):
         }
 
     def run(self, state: "AnalysisState", mode: str = "", **kwargs: Any) -> ToolResult:
+        if mode == "contract_check" and self.data_contract is not None:
+            from tools.data_contract import validate_contract
+
+            if state.initial_dataframe is None:
+                return self._error("original source frame unavailable")
+            report = validate_contract(state.initial_dataframe, self.data_contract, data_sha256=self.data_sha256)
+            if report["status"] == "invalid_contract":
+                return self._error(report["error"])
+            report.update(kind="contract_check", mode="contract_check", frame_scope="initial_dataframe")
+            if self.audit_directory is not None:
+                from tools.data_contract import write_audit
+                report["artifact"] = write_audit(report, self.audit_directory)
+            return ToolResult(tool_name=self.name, status=ToolStatus.SUCCESS,
+                              summary="Source-data contract evidence; no deletion authorized and answer correctness not assessed",
+                              data=report)
         if mode == "sensitivity":
             return self._sensitivity(state, **kwargs)
         if mode == "range_check":
@@ -145,6 +167,22 @@ class VerificationTool(Tool):
             "alternative": _result_value(replay_alternative.data),
         }
         removed_facts = _removed_facts(frame, treated, column)
+        if self.require_contract and self.data_contract is None:
+            data["contract_evidence"] = {"status": "inconclusive", "reason": "no verified data contract supplied"}
+        if self.data_contract is not None:
+            from tools.data_contract import validate_contract, assess_removals, write_audit
+            # Source positions are valid only when the replay input is identical
+            # to the original frame; transformed inputs require explicit lineage.
+            if state.initial_dataframe is None or not frame.equals(state.initial_dataframe):
+                data["contract_evidence"] = {"status": "inconclusive", "reason": "source lineage unavailable"}
+            else:
+                report = validate_contract(frame, self.data_contract, data_sha256=self.data_sha256)
+                positional = _treat(frame.reset_index(drop=True), treatment, column, low, high)
+                removed_positions = [p for p in range(len(frame)) if p not in positional.index]
+                evidence = assess_removals(report, self.data_contract, removed_positions)
+                if self.audit_directory is not None:
+                    evidence["artifact"] = write_audit({**report, "candidate_processing": evidence}, self.audit_directory)
+                data["contract_evidence"] = evidence
         if removed_facts:
             data["removed_values"] = removed_facts
         if original_numbers and alternative_numbers:

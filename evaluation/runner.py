@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from agent.core import Agent, AgentConfig
-from agent.llm import LLMInterface
+from agent.llm import LLMInterface, build_reviewer_from_env
 from baselines.no_tools import NoToolsBaseline
 from evaluation.metrics import RunRecord
 from evaluation.run_store import save_run
@@ -155,7 +155,8 @@ def build_system(
             )
         # A system may name its own fixed order (round 4: fixed + verification).
         settings["fixed_tool_sequence"] = list(spec.agent_config.get("fixed_tool_sequence") or config.fixed_tool_sequence)
-    return Agent(llm=llm, tools=tools or ToolRegistry(), config=AgentConfig(**settings))
+    reviewer = build_reviewer_from_env(llm, settings.get("candidate_reviewer_provider")) if settings.get("candidate_review_enabled") else None
+    return Agent(llm=llm, tools=tools or ToolRegistry(), config=AgentConfig(**settings), reviewer_llm=reviewer)
 
 
 def run_one(

@@ -220,6 +220,16 @@ def _serialize_result(result: Any) -> dict[str, Any]:
 
 
 def _clean(obj: Any) -> Any:
+    # Results may contain tables inside mappings/lists, not just at the root.
+    # Keep the same structured representation as a top-level table.
+    if isinstance(obj, (pd.DataFrame, pd.Series)):
+        return _serialize_result(obj)
+    if obj is pd.NA or obj is pd.NaT:
+        return None
+    if isinstance(obj, np.ndarray):
+        return _clean(obj.tolist())
+    if isinstance(obj, pd.Timestamp):
+        return obj.isoformat()
     if isinstance(obj, dict):
         return {str(k): _clean(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):

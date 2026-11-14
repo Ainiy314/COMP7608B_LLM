@@ -15,11 +15,11 @@ describe('format helpers', () => {
   })
 
   it('picks an icon per tool and per step type', () => {
-    expect(stepIcon({ step_type: 'tool_action', tool_name: 'data_inspection' })).toBe('🔍')
-    expect(stepIcon({ step_type: 'tool_action', tool_name: 'python_analysis' })).toBe('🛠')
-    expect(stepIcon({ step_type: 'tool_action', tool_name: 'statistical_analysis' })).toBe('📊')
-    expect(stepIcon({ step_type: 'tool_action', tool_name: 'visualization' })).toBe('📈')
-    expect(stepIcon({ step_type: 'final_answer' })).toBe('✓')
+    expect(stepIcon({ step_type: 'tool_action', tool_name: 'data_inspection' })).toBe('')
+    expect(stepIcon({ step_type: 'tool_action', tool_name: 'python_analysis' })).toBe('')
+    expect(stepIcon({ step_type: 'tool_action', tool_name: 'statistical_analysis' })).toBe('')
+    expect(stepIcon({ step_type: 'tool_action', tool_name: 'visualization' })).toBe('')
+    expect(stepIcon({ step_type: 'final_answer' })).toBe('')
   })
 
   it('maps every backend status to a label and style, and does not hide unknown ones', () => {

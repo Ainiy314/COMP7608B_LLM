@@ -1,0 +1,22 @@
+{
+  "ids": [
+    "U03",
+    "U06",
+    "D01",
+    "U09",
+    "U11",
+    "U13",
+    "U16",
+    "U17",
+    "U20",
+    "U26",
+    "D03",
+    "U28"
+  ],
+  "repeats": 1,
+  "max_tokens": 8192,
+  "deepseek_cny_ceiling": 3.0,
+  "analyst": "deepseek-flash",
+  "reviewer": "qwen-flash",
+  "transport": "curl"
+}

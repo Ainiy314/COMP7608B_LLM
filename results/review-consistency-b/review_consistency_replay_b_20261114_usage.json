@@ -1,0 +1,6 @@
+{
+  "calls": 8,
+  "prompt_tokens": 3912,
+  "completion_tokens": 1337,
+  "latency_ms": 17628.38520000514
+}

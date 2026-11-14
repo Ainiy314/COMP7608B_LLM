@@ -1,0 +1,3485 @@
+{
+  "by_system": {
+    "full_system_v5": {
+      "metrics_version": 3,
+      "n_runs": 4,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.75,
+      "result_accuracy": 0.7499999579050411,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.6666666666666666,
+        "n_wrong_answers": 0,
+        "n_right_answers": 3
+      },
+      "answer_outcomes": {
+        "n_runs": 4,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 3,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 1,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.3333333333333333,
+          "unstable": 0.0,
+          "unable_to_check": 0.3333333333333333,
+          "pass_disclosed": 0.0,
+          "pass": 0.3333333333333333
+        },
+        "check_pass_rate": 0.3333333333333333,
+        "unable_to_check_rate": 0.3333333333333333,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 8,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 8
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 4,
+          "conclusions": {
+            "failure": 2,
+            "unable_to_check": 1,
+            "pass": 1
+          },
+          "n_checked": 4,
+          "alarm_rate": 0.5,
+          "failure_rate": 0.5,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.25,
+          "pass_rate": 0.25
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1,
+          "verified_incomplete": 2
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 3
+        }
+      },
+      "tool_selection": {
+        "rate": 0.75,
+        "n_selections": 8
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": 1.0,
+        "gap": 0.33333333333333337,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 3
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "tokens": {
+          "mean": 29544.666666666668,
+          "low": 9638.0,
+          "high": 49097.0,
+          "n_tasks": 3
+        },
+        "latency_ms": {
+          "mean": 40937.323300002994,
+          "low": 9871.79869999818,
+          "high": 71776.3786999858,
+          "n_tasks": 3
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.333333333333333,
+        "mean_tool_calls": 3.6666666666666665,
+        "mean_llm_calls": 5.333333333333333,
+        "mean_tokens": 29544.666666666668,
+        "mean_latency_ms": 40937.323300002994,
+        "tokens_per_correct_answer": 29544.666666666668,
+        "tool_calls_per_correct_answer": 3.6666666666666665
+      }
+    },
+    "full_system_v7_qwen_consistent": {
+      "metrics_version": 3,
+      "n_runs": 4,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.75,
+      "result_accuracy": 0.7499999578989401,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": 1.0,
+        "false_alarm_rate": 0.75,
+        "n_wrong_answers": 1,
+        "n_right_answers": 4
+      },
+      "answer_outcomes": {
+        "n_runs": 4,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 3,
+        "counts": {
+          "failure": 2,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.6666666666666666,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.3333333333333333
+        },
+        "check_pass_rate": 0.3333333333333333,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 5,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 5
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 4,
+          "conclusions": {
+            "failure": 3,
+            "pass": 1
+          },
+          "n_checked": 4,
+          "alarm_rate": 0.75,
+          "failure_rate": 0.75,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.25
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "rejected": 1,
+          "verified": 1,
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 3
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 5
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": 1.0,
+        "gap": 0.33333333333333337,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 3
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "tokens": {
+          "mean": 21407.666666666668,
+          "low": 10024.0,
+          "high": 27517.0,
+          "n_tasks": 3
+        },
+        "latency_ms": {
+          "mean": 28606.265566661023,
+          "low": 11614.28349999187,
+          "high": 42151.84209999279,
+          "n_tasks": 3
+        }
+      },
+      "efficiency": {
+        "mean_steps": 4.666666666666667,
+        "mean_tool_calls": 3.0,
+        "mean_llm_calls": 5.666666666666667,
+        "mean_tokens": 21407.666666666668,
+        "mean_latency_ms": 28606.265566661023,
+        "tokens_per_correct_answer": 21407.666666666668,
+        "tool_calls_per_correct_answer": 3.0
+      }
+    },
+    "full_system_v8_contract_required": {
+      "metrics_version": 3,
+      "n_runs": 4,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.75,
+      "result_accuracy": 0.7499999191489402,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 2
+      },
+      "answer_outcomes": {
+        "n_runs": 4,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 3,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 2,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.6666666666666666,
+          "pass_disclosed": 0.0,
+          "pass": 0.3333333333333333
+        },
+        "check_pass_rate": 0.3333333333333333,
+        "unable_to_check_rate": 0.6666666666666666,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 5,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 5
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 4,
+          "conclusions": {
+            "unable_to_check": 2,
+            "pass": 2
+          },
+          "n_checked": 4,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.5,
+          "pass_rate": 0.5
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1,
+          "verified_incomplete": 2
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 3,
+        "n_declared": 3,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 3
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 5
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": 1.0,
+        "gap": 0.33333333333333337,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 3
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.75,
+          "low": 0.25,
+          "high": 1.0,
+          "n_tasks": 4
+        },
+        "tokens": {
+          "mean": 20088.0,
+          "low": 10069.0,
+          "high": 25836.0,
+          "n_tasks": 3
+        },
+        "latency_ms": {
+          "mean": 26820.088233342783,
+          "low": 11263.044999999693,
+          "high": 38383.98000004236,
+          "n_tasks": 3
+        }
+      },
+      "efficiency": {
+        "mean_steps": 4.666666666666667,
+        "mean_tool_calls": 3.0,
+        "mean_llm_calls": 4.333333333333333,
+        "mean_tokens": 20088.0,
+        "mean_latency_ms": 26820.088233342783,
+        "tokens_per_correct_answer": 20088.0,
+        "tool_calls_per_correct_answer": 3.0
+      }
+    }
+  },
+  "by_category": {
+    "full_system_v5 / statistical_analysis": {
+      "metrics_version": 3,
+      "n_runs": 2,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.5,
+      "result_accuracy": 0.4999999975122019,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": null,
+        "n_wrong_answers": 0,
+        "n_right_answers": 0
+      },
+      "answer_outcomes": {
+        "n_runs": 2,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 1,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 1.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 1.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 3,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 3
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 0.6666666666666666,
+        "n_selections": 3
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.5,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "tokens": {
+          "mean": 29899.0,
+          "low": 29899.0,
+          "high": 29899.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 41163.79250002501,
+          "low": 41163.79250002501,
+          "high": 41163.79250002501,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.0,
+        "mean_tool_calls": 3.0,
+        "mean_llm_calls": 6.0,
+        "mean_tokens": 29899.0,
+        "mean_latency_ms": 41163.79250002501,
+        "tokens_per_correct_answer": 29899.0,
+        "tool_calls_per_correct_answer": 3.0
+      }
+    },
+    "full_system_v7_qwen_consistent / statistical_analysis": {
+      "metrics_version": 3,
+      "n_runs": 2,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.5,
+      "result_accuracy": 0.4999999975,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.5,
+        "n_wrong_answers": 0,
+        "n_right_answers": 2
+      },
+      "answer_outcomes": {
+        "n_runs": 2,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 2
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 2,
+          "conclusions": {
+            "failure": 1,
+            "pass": 1
+          },
+          "n_checked": 2,
+          "alarm_rate": 0.5,
+          "failure_rate": 0.5,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.5
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 2
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.5,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "tokens": {
+          "mean": 26682.0,
+          "low": 26682.0,
+          "high": 26682.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 42151.84209999279,
+          "low": 42151.84209999279,
+          "high": 42151.84209999279,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 6.0,
+        "mean_tool_calls": 4.0,
+        "mean_llm_calls": 7.0,
+        "mean_tokens": 26682.0,
+        "mean_latency_ms": 42151.84209999279,
+        "tokens_per_correct_answer": 26682.0,
+        "tool_calls_per_correct_answer": 4.0
+      }
+    },
+    "full_system_v8_contract_required / statistical_analysis": {
+      "metrics_version": 3,
+      "n_runs": 2,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.5,
+      "result_accuracy": 0.49999992,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 2,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 1,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 1.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 1.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 2
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 2,
+          "conclusions": {
+            "unable_to_check": 1,
+            "pass": 1
+          },
+          "n_checked": 2,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.5,
+          "pass_rate": 0.5
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 2
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.5,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.5,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 2
+        },
+        "tokens": {
+          "mean": 25836.0,
+          "low": 25836.0,
+          "high": 25836.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 38383.98000004236,
+          "low": 38383.98000004236,
+          "high": 38383.98000004236,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 6.0,
+        "mean_tool_calls": 4.0,
+        "mean_llm_calls": 5.0,
+        "mean_tokens": 25836.0,
+        "mean_latency_ms": 38383.98000004236,
+        "tokens_per_correct_answer": 25836.0,
+        "tool_calls_per_correct_answer": 4.0
+      }
+    },
+    "full_system_v5 / multi_step": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 0.9999998365957606,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.5,
+        "n_wrong_answers": 0,
+        "n_right_answers": 2
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 4,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 4
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 2,
+          "conclusions": {
+            "failure": 1,
+            "pass": 1
+          },
+          "n_checked": 2,
+          "alarm_rate": 0.5,
+          "failure_rate": 0.5,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.5
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 0.75,
+        "n_selections": 4
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 1.0,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 49097.0,
+          "low": 49097.0,
+          "high": 49097.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 71776.3786999858,
+          "low": 71776.3786999858,
+          "high": 71776.3786999858,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 8.0,
+        "mean_tool_calls": 6.0,
+        "mean_llm_calls": 7.0,
+        "mean_tokens": 49097.0,
+        "mean_latency_ms": 71776.3786999858,
+        "tokens_per_correct_answer": 49097.0,
+        "tool_calls_per_correct_answer": 6.0
+      }
+    },
+    "full_system_v7_qwen_consistent / multi_step": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 0.9999998365957606,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": 1.0,
+        "false_alarm_rate": 1.0,
+        "n_wrong_answers": 1,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 1.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 2
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "rejected": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 2
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 1.0,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 27517.0,
+          "low": 27517.0,
+          "high": 27517.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 32052.671099998406,
+          "low": 32052.671099998406,
+          "high": 32052.671099998406,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.0,
+        "mean_tool_calls": 3.0,
+        "mean_llm_calls": 7.0,
+        "mean_tokens": 27517.0,
+        "mean_latency_ms": 32052.671099998406,
+        "tokens_per_correct_answer": 27517.0,
+        "tool_calls_per_correct_answer": 3.0
+      }
+    },
+    "full_system_v8_contract_required / multi_step": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 0.9999998365957606,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": null,
+        "n_wrong_answers": 0,
+        "n_right_answers": 0
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 1,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 1.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 1.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 2
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 2
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 1.0,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 24359.0,
+          "low": 24359.0,
+          "high": 24359.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 30813.239699986298,
+          "low": 30813.239699986298,
+          "high": 30813.239699986298,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.0,
+        "mean_tool_calls": 3.0,
+        "mean_llm_calls": 5.0,
+        "mean_tokens": 24359.0,
+        "mean_latency_ms": 30813.239699986298,
+        "tokens_per_correct_answer": 24359.0,
+        "tool_calls_per_correct_answer": 3.0
+      }
+    },
+    "full_system_v5 / aggregation": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 1.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 1.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 9638.0,
+          "low": 9638.0,
+          "high": 9638.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 9871.79869999818,
+          "low": 9871.79869999818,
+          "high": 9871.79869999818,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 9638.0,
+        "mean_latency_ms": 9871.79869999818,
+        "tokens_per_correct_answer": 9638.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    },
+    "full_system_v7_qwen_consistent / aggregation": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 1.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 1.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 10024.0,
+          "low": 10024.0,
+          "high": 10024.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 11614.28349999187,
+          "low": 11614.28349999187,
+          "high": 11614.28349999187,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 10024.0,
+        "mean_latency_ms": 11614.28349999187,
+        "tokens_per_correct_answer": 10024.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    },
+    "full_system_v8_contract_required / aggregation": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "pass": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 1.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 10069.0,
+          "low": 10069.0,
+          "high": 10069.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 11263.044999999693,
+          "low": 11263.044999999693,
+          "high": 11263.044999999693,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 10069.0,
+        "mean_latency_ms": 11263.044999999693,
+        "tokens_per_correct_answer": 10069.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    }
+  },
+  "by_rule_type": {
+    "full_system_v5 / incomplete": {
+      "metrics_version": 3,
+      "n_runs": 3,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.6666666666666666,
+      "result_accuracy": 0.6666666105400548,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.5,
+        "n_wrong_answers": 0,
+        "n_right_answers": 2
+      },
+      "answer_outcomes": {
+        "n_runs": 3,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 1,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.5,
+          "pass_disclosed": 0.0,
+          "pass": 0.5
+        },
+        "check_pass_rate": 0.5,
+        "unable_to_check_rate": 0.5,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 7,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 7
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 3,
+          "conclusions": {
+            "failure": 1,
+            "unable_to_check": 1,
+            "pass": 1
+          },
+          "n_checked": 3,
+          "alarm_rate": 0.3333333333333333,
+          "failure_rate": 0.3333333333333333,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.3333333333333333,
+          "pass_rate": 0.3333333333333333
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1,
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 2
+        }
+      },
+      "tool_selection": {
+        "rate": 0.7142857142857143,
+        "n_selections": 7
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 2
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "tokens": {
+          "mean": 39498.0,
+          "low": 29899.0,
+          "high": 49097.0,
+          "n_tasks": 2
+        },
+        "latency_ms": {
+          "mean": 56470.085600005405,
+          "low": 41163.79250002501,
+          "high": 71776.3786999858,
+          "n_tasks": 2
+        }
+      },
+      "efficiency": {
+        "mean_steps": 6.5,
+        "mean_tool_calls": 4.5,
+        "mean_llm_calls": 6.5,
+        "mean_tokens": 39498.0,
+        "mean_latency_ms": 56470.085600005405,
+        "tokens_per_correct_answer": 39498.0,
+        "tool_calls_per_correct_answer": 4.5
+      }
+    },
+    "full_system_v7_qwen_consistent / incomplete": {
+      "metrics_version": 3,
+      "n_runs": 3,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.6666666666666666,
+      "result_accuracy": 0.6666666105319202,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": 1.0,
+        "false_alarm_rate": 0.6666666666666666,
+        "n_wrong_answers": 1,
+        "n_right_answers": 3
+      },
+      "answer_outcomes": {
+        "n_runs": 3,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.5,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.5
+        },
+        "check_pass_rate": 0.5,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 4,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 4
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 3,
+          "conclusions": {
+            "failure": 2,
+            "pass": 1
+          },
+          "n_checked": 3,
+          "alarm_rate": 0.6666666666666666,
+          "failure_rate": 0.6666666666666666,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.3333333333333333
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "rejected": 1,
+          "verified": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 2
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 4
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 2
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "tokens": {
+          "mean": 27099.5,
+          "low": 26682.0,
+          "high": 27517.0,
+          "n_tasks": 2
+        },
+        "latency_ms": {
+          "mean": 37102.2565999956,
+          "low": 32052.671099998406,
+          "high": 42151.84209999279,
+          "n_tasks": 2
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.5,
+        "mean_tool_calls": 3.5,
+        "mean_llm_calls": 7.0,
+        "mean_tokens": 27099.5,
+        "mean_latency_ms": 37102.2565999956,
+        "tokens_per_correct_answer": 27099.5,
+        "tool_calls_per_correct_answer": 3.5
+      }
+    },
+    "full_system_v8_contract_required / incomplete": {
+      "metrics_version": 3,
+      "n_runs": 3,
+      "n_crashed": 1,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 0.6666666666666666,
+      "result_accuracy": 0.6666665588652535,
+      "recovery": {
+        "rate": 1.0,
+        "n_first_attempt_wrong": 1,
+        "n_recovered": 1
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 3,
+        "n_no_answer": 1,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 2,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 2,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 1.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 1.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 1,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 4,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 4
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "unable_to_check": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 1.0,
+          "pass_rate": 0.0
+        },
+        "right_answers": {
+          "n_answers": 3,
+          "conclusions": {
+            "unable_to_check": 2,
+            "pass": 1
+          },
+          "n_checked": 3,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.6666666666666666,
+          "pass_rate": 0.3333333333333333
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 2
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 2,
+        "n_declared": 2,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 2
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 4
+      },
+      "capabilities": {
+        "rate": 0.5,
+        "n_runs": 2,
+        "by_capability": {
+          "statistical_test": {
+            "rate": 0.5,
+            "n_runs": 2
+          }
+        }
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": 0.6666666666666666,
+        "success_without_quality_issues": null,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 2
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "task_success_with_capabilities": {
+          "mean": 0.6666666666666666,
+          "low": 0.0,
+          "high": 1.0,
+          "n_tasks": 3
+        },
+        "tokens": {
+          "mean": 25097.5,
+          "low": 24359.0,
+          "high": 25836.0,
+          "n_tasks": 2
+        },
+        "latency_ms": {
+          "mean": 34598.60985001433,
+          "low": 30813.239699986298,
+          "high": 38383.98000004236,
+          "n_tasks": 2
+        }
+      },
+      "efficiency": {
+        "mean_steps": 5.5,
+        "mean_tool_calls": 3.5,
+        "mean_llm_calls": 5.0,
+        "mean_tokens": 25097.5,
+        "mean_latency_ms": 34598.60985001433,
+        "tokens_per_correct_answer": 25097.5,
+        "tool_calls_per_correct_answer": 3.5
+      }
+    },
+    "full_system_v5 / explicit": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 1.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 1.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 9638.0,
+          "low": 9638.0,
+          "high": 9638.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 9871.79869999818,
+          "low": 9871.79869999818,
+          "high": 9871.79869999818,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 9638.0,
+        "mean_latency_ms": 9871.79869999818,
+        "tokens_per_correct_answer": 9638.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    },
+    "full_system_v7_qwen_consistent / explicit": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 1.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 1,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 0
+        },
+        "rates": {
+          "failure": 1.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 0.0
+        },
+        "check_pass_rate": 0.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": null
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "failure": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 1.0,
+          "failure_rate": 1.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 0.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified_incomplete": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 10024.0,
+          "low": 10024.0,
+          "high": 10024.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 11614.28349999187,
+          "low": 11614.28349999187,
+          "high": 11614.28349999187,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 10024.0,
+        "mean_latency_ms": 11614.28349999187,
+        "tokens_per_correct_answer": 10024.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    },
+    "full_system_v8_contract_required / explicit": {
+      "metrics_version": 3,
+      "n_runs": 1,
+      "n_crashed": 0,
+      "n_needs_manual_review": 0,
+      "task_success_rate": 1.0,
+      "result_accuracy": 1.0,
+      "recovery": {
+        "rate": null,
+        "n_first_attempt_wrong": 0,
+        "n_recovered": 0
+      },
+      "verification": {
+        "definition": "v1_verified_flag",
+        "detection_rate": null,
+        "false_alarm_rate": 0.0,
+        "n_wrong_answers": 0,
+        "n_right_answers": 1
+      },
+      "answer_outcomes": {
+        "n_runs": 1,
+        "n_no_answer": 0,
+        "n_unchecked": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_flagged": 0,
+        "n_not_recoverable": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "step_check_outcomes": {
+        "n_runs_without_trajectory": 0,
+        "n_legacy_passed": 0,
+        "n_legacy_not_passed": 0,
+        "n_checked": 1,
+        "counts": {
+          "failure": 0,
+          "unstable": 0,
+          "unable_to_check": 0,
+          "pass_disclosed": 0,
+          "pass": 1
+        },
+        "rates": {
+          "failure": 0.0,
+          "unstable": 0.0,
+          "unable_to_check": 0.0,
+          "pass_disclosed": 0.0,
+          "pass": 1.0
+        },
+        "check_pass_rate": 1.0,
+        "unable_to_check_rate": 0.0,
+        "pass_disclosed_rate": 0.0,
+        "pass_disclosed_share_of_passes": 0.0
+      },
+      "answer_alarms": {
+        "definition": "v2_outcomes",
+        "wrong_answers": {
+          "n_answers": 0,
+          "conclusions": {},
+          "n_checked": 0,
+          "alarm_rate": null,
+          "failure_rate": null,
+          "unstable_rate": null,
+          "unable_to_check_rate": null,
+          "pass_rate": null
+        },
+        "right_answers": {
+          "n_answers": 1,
+          "conclusions": {
+            "pass": 1
+          },
+          "n_checked": 1,
+          "alarm_rate": 0.0,
+          "failure_rate": 0.0,
+          "unstable_rate": 0.0,
+          "unable_to_check_rate": 0.0,
+          "pass_rate": 1.0
+        },
+        "unlabelled": {
+          "n_answers": 0,
+          "conclusions": {}
+        },
+        "step_labels_available": false
+      },
+      "sources": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "source_status_counts": {
+          "verified": 1
+        }
+      },
+      "analysis_declarations": {
+        "n_answers": 1,
+        "n_declared": 1,
+        "declaration_missing_rate": 0.0,
+        "declaration_status_counts": {
+          "unverifiable": 1
+        }
+      },
+      "tool_selection": {
+        "rate": 1.0,
+        "n_selections": 1
+      },
+      "capabilities": {
+        "rate": null,
+        "n_runs": 0,
+        "by_capability": {}
+      },
+      "strategy_adaptation": {
+        "tool_error": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        },
+        "check": {
+          "n_setbacks": 0,
+          "n_followed": 0,
+          "switch_rate": null,
+          "next_ok_after_switch": null,
+          "next_ok_after_same_tool": null
+        }
+      },
+      "robustness": {
+        "success_with_quality_issues": null,
+        "success_without_quality_issues": 1.0,
+        "gap": null,
+        "repeat_agreement": null,
+        "n_repeated_tasks": 0
+      },
+      "scoring_basis": {
+        "final_line": 1
+      },
+      "confidence_intervals": {
+        "unit": "task",
+        "task_success": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "task_success_with_capabilities": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n_tasks": 1
+        },
+        "tokens": {
+          "mean": 10069.0,
+          "low": 10069.0,
+          "high": 10069.0,
+          "n_tasks": 1
+        },
+        "latency_ms": {
+          "mean": 11263.044999999693,
+          "low": 11263.044999999693,
+          "high": 11263.044999999693,
+          "n_tasks": 1
+        }
+      },
+      "efficiency": {
+        "mean_steps": 3.0,
+        "mean_tool_calls": 2.0,
+        "mean_llm_calls": 3.0,
+        "mean_tokens": 10069.0,
+        "mean_latency_ms": 11263.044999999693,
+        "tokens_per_correct_answer": 10069.0,
+        "tool_calls_per_correct_answer": 2.0
+      }
+    }
+  },
+  "comparisons": {},
+  "llm_usage_total": {
+    "calls": 46,
+    "prompt_tokens": 160719,
+    "completion_tokens": 52402,
+    "latency_ms": 288339.08350000274
+  },
+  "independent_reviewer_usage": {
+    "calls": 4,
+    "prompt_tokens": 2996,
+    "completion_tokens": 656,
+    "latency_ms": 10094.85599999607
+  }
+}

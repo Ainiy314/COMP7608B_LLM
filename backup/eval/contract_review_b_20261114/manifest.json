@@ -1,0 +1,8 @@
+{
+  "agent/core.py": "e75ee64937b3ed87f3673f88b2fa58d813593841df2ce112afe67dfd31c3ee0a",
+  "agent/reviewer.py": "ff10963a6fced742465c6a9fb2025dd3e8e59c50074ff2a2bdae355e93ea4070",
+  "tools/verification.py": "1329a3d17a56f6183b79670cb6e0b13d412ba7546526ebdebbbd14518d905ba6",
+  "tools/data_contract.py": "99968b3bb6bd7e5e2ae1ef221c8bbcf73c4cf64ccd516072ac34b146be3e9fa3",
+  "scripts/run_contract_pilot.py": "783254d0ef7ce31f1ccd175442cc2ce034d6009c75f3690ddc133fdbc826dd21",
+  "data/benchmark_tasks.json": "04a1dafc5e3ea34ba3b52bbcd5dd226c0e5f1126d79eb4f4dd3c5cbbdde1ebea"
+}

@@ -1,0 +1,8 @@
+{
+  "completed": 120,
+  "planned": 120,
+  "stop_reason": null,
+  "deepseek_conservative_cny": 11.34928999999999,
+  "relay_cost": "not estimated",
+  "usage_latency": "not accumulated across resume"
+}

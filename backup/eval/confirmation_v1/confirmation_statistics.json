@@ -1,0 +1,93 @@
+{
+  "complete": true,
+  "completed": 180,
+  "planned": 180,
+  "by_system": {
+    "full_system_v5": {
+      "n_runs": 60,
+      "n_tasks": 20,
+      "final_correct": 60,
+      "ordinary": {
+        "mean": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "primary": {
+        "mean": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "failures": 0,
+      "wrong_to_right": 0,
+      "right_to_wrong": 0,
+      "review_triggered": 0,
+      "review_abstained": 0,
+      "accepted_advice_accuracy": "not assessed; requires candidate evidence audit"
+    },
+    "full_system_v6_qwen": {
+      "n_runs": 60,
+      "n_tasks": 20,
+      "final_correct": 59,
+      "ordinary": {
+        "mean": 0.9833333333333332,
+        "low": 0.95,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "primary": {
+        "mean": 0.9833333333333332,
+        "low": 0.95,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "failures": 1,
+      "wrong_to_right": 0,
+      "right_to_wrong": 0,
+      "review_triggered": 32,
+      "review_abstained": 0,
+      "accepted_advice_accuracy": "not assessed; requires candidate evidence audit"
+    },
+    "full_system_v7_qwen_consistent": {
+      "n_runs": 60,
+      "n_tasks": 20,
+      "final_correct": 60,
+      "ordinary": {
+        "mean": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "primary": {
+        "mean": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "n_tasks": 20
+      },
+      "failures": 0,
+      "wrong_to_right": 0,
+      "right_to_wrong": 0,
+      "review_triggered": 31,
+      "review_abstained": 12,
+      "accepted_advice_accuracy": "not assessed; requires candidate evidence audit"
+    }
+  },
+  "paired_differences": {
+    "full_system_v6_qwen": {
+      "mean": -0.01666666666666667,
+      "low": -0.05,
+      "high": 0.0,
+      "n_tasks": 20,
+      "excludes_zero": false
+    },
+    "full_system_v7_qwen_consistent": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n_tasks": 20,
+      "excludes_zero": false
+    }
+  },
+  "interpretation": "Provisional while incomplete; task-cluster bootstrap, not independent repeat resampling. Author-designed synthetic diagnostics."
+}
