@@ -9,7 +9,7 @@ number?). Pure functions, no LLM.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # Optional thousands separators must be groups of exactly three digits, so
 # "3,4" is two numbers but "1,234" is one. The lookbehind stops matches inside
@@ -28,6 +28,7 @@ class NumberMention:
     """Half a unit in the last written digit: how far the true value may
     be from ``value`` if the writer merely rounded."""
     is_percent: bool = False
+    start: int = field(default=0, compare=False)
 
 
 def extract_numbers(text: str) -> list[NumberMention]:
@@ -51,6 +52,7 @@ def extract_numbers(text: str) -> list[NumberMention]:
                 value=float(mantissa) * scale,
                 tolerance=0.5 * 10 ** (-decimals) * scale,
                 is_percent=is_percent,
+                start=match.start(),
             )
         )
     return mentions

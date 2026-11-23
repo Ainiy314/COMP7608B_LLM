@@ -72,6 +72,21 @@ def _trace(state: AnalysisState, answer: str, source_steps: list[int] | None):
     return result, result.evidence["provenance"]
 
 
+@pytest.mark.parametrize(
+    ("answer", "outcome"),
+    [
+        ("Mann-Whitney U test gives U = 30, p = 0.004329; Cohen's d = 3.459.", OUTCOME_PASS),
+        ("Mann-Whitney U = 30; t-test p = 0.004329; Cohen’s d = 3.459.", OUTCOME_UNABLE),
+        ("Mann-Whitney U = 30, p = 0.004329; Hedges' g = 3.459.", OUTCOME_UNABLE),
+    ],
+)
+def test_statistic_names_attach_to_their_own_numbers(answer, outcome):
+    state = _state()
+    _python(state, "result = {'mannwhitney_U': 30, 'mannwhitney_p': 0.004329, 'cohens_d': 3.459}")
+    result, _ = _trace(state, answer, [1])
+    assert result.outcome == outcome
+
+
 def _call(tool: str, **arguments) -> str:
     return json.dumps({"action": "call_tool", "tool": tool, "arguments": arguments, "reason": f"use {tool}"})
 

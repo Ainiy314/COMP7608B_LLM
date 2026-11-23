@@ -70,6 +70,12 @@ _GENERIC_NAME_TOKENS = frozenset(
 )
 _TOKEN_RE = re.compile(r"[a-z]{3,}")
 _MAX_LABEL_CHARS = 60
+_MANN_WHITNEY = r"mann[\s_\-–—]*whitney"
+_STATISTIC_LABELS = {
+    "mannwhitney_u": rf"{_MANN_WHITNEY}(?:\s+u\s+test\s+(?:gives|yielded|returned))?[\s_]+u\s*[:=]\s*$",
+    "mannwhitney_p": rf"{_MANN_WHITNEY}(?:\s+u\s+test\s+(?:gives|yielded|returned))?[\s_]+(?:u\s*[:=]\s*-?\d+(?:\.\d+)?\s*[,;]\s*)?p(?:[- ]value)?\s*[:=]\s*$",
+    "cohens_d": r"cohen(?:['’]s|s)?[\s_]+d\s*[:=]\s*$",
+}
 
 
 def normalize_declared_steps(raw: Any) -> list[int] | None:
@@ -216,7 +222,8 @@ def trace_answer(
 
     verified: list[int] = []
     for mention in extract_numbers(answer):
-        entry = _classify(mention, declared_observations, other_observations, task_values, context, exempt(mention))
+        prefix = answer[max(0, mention.start - 120):mention.start].lower()
+        entry = _classify(mention, declared_observations, other_observations, task_values, context, prefix, exempt(mention))
         record["numbers"].append(entry)
         if entry["status"] in (SUPPORTED, SUPPORTED_BY_VALUE):
             verified.extend(s for s in entry["steps"] if s not in verified)
@@ -363,6 +370,7 @@ def _classify(
     others: list["Observation"],
     task_values: list[float],
     context: str,
+    prefix: str,
     is_exempt: bool,
 ) -> dict[str, Any]:
     entry: dict[str, Any] = {"text": mention.text, "status": UNSUPPORTED, "steps": [], "names": [], "elsewhere_steps": []}
@@ -376,7 +384,7 @@ def _classify(
             for names, value in output_named_numbers(obs)
             if is_supported(mention, [value])
         ]
-        linked = [n for names in occurrences for n in names if _mentioned(n, context)]
+        linked = [n for names in occurrences for n in names if _mentioned(n, context, prefix)]
         if linked:
             linked_steps.append(obs.step)
             entry["names"].extend(n for n in linked if n not in entry["names"])
@@ -464,9 +472,12 @@ def _name_tokens(name: str) -> set[str]:
     return {t for t in _TOKEN_RE.findall(name.lower()) if t not in _GENERIC_NAME_TOKENS}
 
 
-def _mentioned(name: str, context: str) -> bool:
+def _mentioned(name: str, context: str, prefix: str) -> bool:
     """Whether the answer or the task uses a word of this name (compared on the
     first six letters, so 'percentage' matches 'percent')."""
+    statistic_label = _STATISTIC_LABELS.get(name.lower())
+    if statistic_label:
+        return re.search(rf"\b{statistic_label}", prefix) is not None
     return any(token[:6] in context for token in _name_tokens(name))
 
 
