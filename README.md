@@ -1,5 +1,18 @@
 # Adaptive Data Analysis Agent
 
+COMP7608B Final Project - Group 69
+
+Project title: Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification.
+Members: Ruixin Gu (3036807210), Zihan Miao (3036864270), Jinyan Shen (3036863305).
+Submission release: group69-submission-2026-11-23. SUBMISSION_MANIFEST.json in
+the ZIP records the base commit and exact packaged file hashes, including
+uncommitted release changes. Formal experiments remain freeze-v5.
+
+Final report: the Group 69 PDF in docs/report/. AI attribution and available
+prompts: AI_USE_DECLARATION.txt and AI_PROMPTS.txt. Historical team/slide notes
+can predate the final guideline: the presentation requires a two-minute pitch,
+a live demo and Q&A.
+
 Research prototype studying whether dynamic tool selection, agent-chosen
 verification, and a pre-answer review improve LLM-based data-analysis
 agents. Final design (round 5, tag `freeze-v5`): [`docs/design/ARCHITECTURE.md`](docs/design/ARCHITECTURE.md)
@@ -31,14 +44,17 @@ changed, verification, revision, plots) and a separate collapsible
 
 ### 1. First-time setup
 
-第一步，将根目录中的.env.example,改为.env，然后填入真实的API(发群里了)
-API不能上传到git里面哦，不过不小心传了也没啥。
+Prerequisites: Python 3.13 (tested locally), Node.js 22.22.2+ (or 24.15+) with npm, and
+Windows PowerShell. Install Python/Node on PATH before running the helpers.
+Dependencies are pinned in requirements.txt and frontend/package-lock.json.
+Installation needs internet access. Live analysis requires your own paid/quota
+DeepSeek API access. Local computation runs on CPU; no GPU is required.
+Optional reviewer experiments need separate service access.
 
-第一次运行，打开终端先输入这个
+From the project root:
 ```powershell
 .\setup.bat
 ```
-每次启动输出这个
 After the initial setup, run:
 ```powershell
 .\run.bat
@@ -80,7 +96,7 @@ py -m venv .venv
 copy .env.example .env
 
 cd frontend
-npm install
+npm ci
 ```
 
 ## Running things individually
@@ -284,3 +300,57 @@ frontend's test fixtures from the real backend code path, and
 Out of scope: MCP, RAG, fine-tuning, long-term memory across runs,
 packaging/deployment. Multi-agent collaboration exists only as an optional
 second role (an independent reviewer, `agent/reviewer.py`, off by default).
+
+
+## Submission setup and reproducible cases
+
+Copy .env.example to .env; do not rename the template. Never submit .env.
+For real analysis set LLM_PROVIDER=deepseek, DEEPSEEK_API_KEY to your own key,
+DEEPSEEK_MODEL=deepseek-chat and DEEPSEEK_BASE_URL=https://api.deepseek.com.
+Restart the backend after changes. Existing shell variables override .env;
+clear LLM_PROVIDER in the launching shell if it was previously set to demo.
+If py cannot find Python, replace it with the absolute installed Python path
+in the manual setup. On Linux/macOS use python3 -m venv .venv,
+.venv/bin/python -m pip install -r requirements.txt, and cp .env.example .env.
+Start .venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000;
+in a second terminal run npm ci and npm run dev in frontend.
+
+Select sample data and B4 (full_system_v5). Inputs are also in
+examples/submission_cases.json:
+
+1. Ordinary: "For each department, compute total sales, mean sales and the
+   count of non-missing sales. Ignore missing sales."
+   Electronics: 1477.1, 246.1833333, 6; Grocery: 577.1, 115.42, 5.
+2. Changed request: "Using the same sample dataset, restrict to Chicago.
+   Compute total sales by department, excluding missing sales."
+   Electronics: 536.3; Grocery: 225.6. Submit the full question and dataset
+   again: each request starts a fresh run, without conversational carry-over.
+3. Controlled failure: set LLM_PROVIDER=demo, restart the backend and ask
+   "Do Electronics and Grocery differ in satisfaction?" The scripted decision
+   requests absent satisfaction_score, then corrects it to satisfaction.
+   Real tools run the Welch test and draw a box plot. This checks recovery
+   plumbing, not live-model recovery accuracy. Restore live mode afterwards.
+
+Offline checks: .venv/Scripts/python -m pytest -q from the root; npm test and
+npm run build from frontend. Data access/provenance is in data/public/README.md
+and data/dsbench/README.md. Formal summaries are in results/formal-v5;
+success/failure traces are in results/formal-v4/demo_runs and backup/eval.
+
+A small paid evaluation from the root:
+
+```powershell
+.venv/Scripts/python scripts/run_eval.py --config configs/experiment_v5.json --systems full_system_v5 --limit 1 --repeats 1 --out outputs/eval/submission-smoke
+```
+
+Remove --limit 1 --repeats 1 for all 40 tasks with three repeats (additional
+API cost). Offline demo/mock results are not benchmark measurements.
+
+Build the submission with .venv/Scripts/python scripts/build_submission.py.
+It writes outputs/submission/Group69_Code.zip, Group69_Final_Report.pdf and
+SUBMISSION_MANIFEST.json. Extract to a new directory and follow this README
+before uploading the PDF and ZIP separately to the course submission portal.
+The ZIP includes source; a repository link is not a substitute. Do not zip
+the entire working folder, which includes local environments and credentials.
+
+
+Validation results and environment caveats are recorded in SUBMISSION_CHECKS.txt.

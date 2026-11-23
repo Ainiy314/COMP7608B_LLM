@@ -1,0 +1,33 @@
+Group 69 — local submission validation, 23 November 2026
+
+Source package: outputs/submission/Group69_Code.zip (generated artifact).
+Per-file hashes and source provenance: SUBMISSION_MANIFEST.json inside the ZIP.
+
+Completed checks on an extracted source package:
+- All packaged file hashes matched the generated manifest.
+- Separately exported report matched the report embedded in the source package.
+- No .env, .git, installed environments, local tooling or node_modules in ZIP.
+- Credential-pattern scan passed for supported text extensions; this is a
+  heuristic check, not proof that every historical log is free of sensitive data.
+- Backend: 620 tests passed, 6 data-type/statistical warnings.
+- Frontend: clean npm ci --offline from local cache succeeded; 94 tests passed;
+  production build succeeded in the extracted directory.
+
+Backend tests used installed Python 3.13 dependencies from the existing local
+virtual environment against the extracted source. This is source-package
+validation, not a new clean-machine Python dependency installation. The team
+separately confirmed its clean-package README run on 23 November; those records
+are outside this repository. No new paid model calls were made for packaging.
+
+Node 22.14.0/npm 10.9.2 were used for the frontend verification. Two transitive
+dependencies declared engines ^22.22.2 || ^24.15.0 || >=26.0.0, producing warnings;
+installation, tests and build still succeeded. Prefer a Node version meeting
+these declared engines for a new installation. No dependency upgrades were made.
+
+The .env.example template now contains empty credential fields. Historical
+commits may still contain previously exposed credentials; the submission ZIP
+contains no Git history. Owners must revoke/rotate any formerly valid keys.
+
+The development-assistance prompt record is explicitly partial; missing
+historical prompts/model versions are declared rather than reconstructed.
+See AI_USE_DECLARATION.txt and AI_PROMPTS.txt. Mock/demo modes are disclosed.

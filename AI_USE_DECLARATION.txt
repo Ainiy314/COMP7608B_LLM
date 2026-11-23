@@ -1,0 +1,45 @@
+Group 69 — Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
+Members: Ruixin Gu, Zihan Miao, Jinyan Shen
+Date: 23 November 2026
+
+Human-led design and development
+
+The team conceived the overall project framework, including the user problem,
+the adaptive analysis workflow and the comparison of fixed and dynamic tool
+use with result verification. AI tools were used to assist specific tasks
+within this team-defined framework. Team responsibilities included design
+decisions, integration, reviewing implementation behavior, evaluating results,
+interpreting failure cases and preparing the final presentation of the work.
+
+Task-specific AI assistance
+
+Different tools were used for different tasks. Claude assisted implementation
+of the core workflow and experimental components. Codex assisted code review,
+debugging, benchmark and reviewer-extension work, local setup and testing,
+checking recorded evidence, and report/documentation revision. Assistance
+included generating or revising code and text, so the contribution is not
+limited to language proofreading. The team selected and assessed proposed
+changes and remains responsible for the submitted system and its conclusions.
+Exact historical Claude/Codex model versions were not reliably recorded.
+
+Runtime models are separate: the formal analyst used the API alias
+deepseek-chat at temperature 0; the provider backend is not separately pinned.
+The 40-task reviewer comparison included Qwen v7 and Gemini v9. The 20-task
+confirmation compared the control, Qwen v6 and Qwen v7. These v-numbers denote
+system configurations, not foundation-model versions. See configs and results.
+
+MockLLM returns canned responses; demo mode uses scripted sample-data decisions
+with real tools. Neither is represented as a live-model benchmark. System
+boundaries and prototype restrictions are disclosed in the report and README.
+
+Prompt records and disclosure
+
+AI_PROMPTS.txt distinguishes available historical/source prompts from
+representative development-task examples prepared for this disclosure. Those
+examples describe how assistance can be requested within the project framework;
+they are not claimed to be verbatim historical messages or proof that a
+particular exchange occurred. The complete historical development-assistance
+prompt archive is unavailable. Available originals should accompany the
+submission; representative examples do not replace missing records.
+AI responses are not separately supplied. Credentials and unnecessary personal
+information must be redacted before sharing prompt records.

@@ -1,0 +1,9 @@
+{
+  "dataset": "data/sample.csv",
+  "system": "full_system_v5",
+  "cases": [
+    {"kind": "ordinary", "provider": "deepseek", "question": "For each department, compute total sales, mean sales and the count of non-missing sales. Ignore missing sales.", "expected": {"Electronics": {"sum": 1477.1, "mean": 246.1833333333333, "count": 6}, "Grocery": {"sum": 577.1, "mean": 115.42, "count": 5}}},
+    {"kind": "changed_request", "provider": "deepseek", "question": "Using the same sample dataset, restrict to Chicago. Compute total sales by department, excluding missing sales.", "expected": {"Electronics": 536.3, "Grocery": 225.6}, "note": "New run with the sample dataset; no previous-state carry-over."},
+    {"kind": "controlled_failure", "provider": "demo", "question": "Do Electronics and Grocery differ in satisfaction?", "expected": "Unknown satisfaction_score column, then corrected satisfaction test and a box plot.", "note": "Scripted model decisions with real tools; see tests/test_demo_llm.py."}
+  ]
+}

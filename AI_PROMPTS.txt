@@ -1,0 +1,83 @@
+Group 69 — AI development assistance: prompt sources and task examples
+
+Historical assistance prompt: HANDOFF_PROMPT.md. Its presentation/deadline
+statements predate and are superseded by the final course guideline.
+
+Runtime prompt source files, included in full:
+agent/understanding.py — objective, expected output, ambiguity extraction.
+agent/selector.py — dynamic action JSON and fixed-policy arguments.
+agent/state_view.py — state rendered into decision context.
+agent/reviewer.py — candidate review and order consistency.
+agent/core.py — review context and best-effort answer prompt.
+baselines/no_tools.py — table-preview baseline.
+agent/demo_llm.py and agent/llm.py — disclosed scripted/demo substitutes.
+configs/ — system settings and ablations.
+
+Representative development-task examples
+
+The following examples were prepared for this disclosure to illustrate
+task-scoped assistance within the team's framework. They are not verbatim
+historical prompts and must not be presented as an original conversation log.
+They do not attribute a specific exchange to Claude or Codex.
+
+1. Reviewing the team-defined architecture
+"Our design uses a task-understanding stage, an explicit analysis state,
+an LLM tool selector, a tool executor and verification/revision components.
+Review the responsibilities and interfaces. Identify where execution results
+must update the state before the next decision, and explain the trade-offs."
+
+2. Implementing a tool interface
+"Using our existing Tool and ToolResult interfaces, help implement read-only
+SQLite analysis over the working dataframe. The table is named data. Validate
+the query, return a structured result and surface execution errors through the
+existing observation interface. Explain how this integrates with the registry."
+
+3. Constraining dynamic selection
+"Review the selector against our design: the model selects the next tool;
+code validates the returned JSON, registered tool name and required arguments.
+Suggest corrections for malformed responses and repeated failed actions.
+Do not introduce a code-based ranking policy that changes the experiment."
+
+4. Designing executable verification
+"Help implement sensitivity replay for a recorded analysis step using the
+data snapshot from that step. Compare the original and alternative results
+without changing the working dataset. Return evidence of sensitivity rather
+than automatically deciding that removing the affected rows is correct."
+
+5. Testing error recovery
+"Use a controlled model substitute to request an absent statistical column,
+then a corrected call. Check that the real tool error enters the state, a
+revision is recorded and the corrected result is available to later steps.
+Separate this plumbing test from claims about live-model recovery accuracy."
+
+6. Checking evaluation fairness
+"Review our fixed and dynamic baselines, repeat counts and scoring rules.
+Check that numerical answers use the declared final-answer field, requested
+chart capabilities are checked, and failed trials remain in the denominator.
+Identify comparisons confounded by different tool access or execution batches."
+
+7. Reviewing an independent-reviewer extension
+"Review the candidate comparison protocol. Swap candidate order across two
+review calls, map votes back to candidate identity and abstain on disagreement
+or uncertainty. Keep the experimental extension separate from the default
+system, and record reviewer calls and outcomes for later analysis."
+
+8. Integrating the application interface
+"Check the API response and Vue components against our execution records.
+The timeline should show actual tool decisions, arguments, observations,
+failures and revisions. Keep the final AnalysisState view distinct from the
+chronological trace; do not add fabricated steps for the demonstration."
+
+9. Interpreting results and revising the report
+"Compare our report claims with saved configurations and results. Distinguish
+the 40-task Qwen/Gemini model comparison from the 20-task Qwen v6/v7 mechanism
+confirmation. Preserve failures and uncertainty; do not attribute all final
+accuracy differences to self-correction. Suggest concise evidence-based edits."
+
+Record limitations
+
+Earlier Claude/Codex conversations are not comprehensively archived here.
+The examples above are illustrative, not reconstructed historical records.
+HANDOFF_PROMPT.md and the runtime source prompts are the available originals
+identified here. If additional original development prompts are available to
+team members, include redacted copies separately. See AI_USE_DECLARATION.txt.
