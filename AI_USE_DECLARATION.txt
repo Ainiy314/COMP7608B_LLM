@@ -1,6 +1,6 @@
 Group 69 — Adaptive Data Analysis Agent with Dynamic Tool Selection and Result Verification
 Members: Ruixin Gu, Zihan Miao, Jinyan Shen
-Date: 23 November 2026
+Date: 25 November 2026
 
 Human-led design and development
 
@@ -21,6 +21,13 @@ included generating or revising code and text, so the contribution is not
 limited to language proofreading. The team selected and assessed proposed
 changes and remains responsible for the submitted system and its conclusions.
 Exact historical Claude/Codex model versions were not reliably recorded.
+
+Presentation graphics
+
+ChatGPT was also used to help generate flowcharts for the presentation slides,
+illustrating the team's system framework and analysis workflow. This assistance
+concerned presentation graphics; the underlying project design is described
+above.
 
 Runtime models are separate: the formal analyst used the API alias
 deepseek-chat at temperature 0; the provider backend is not separately pinned.
